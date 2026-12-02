@@ -1,5 +1,13 @@
 # @epicparty/skills
 
+## 0.11.0
+
+### Minor Changes
+
+- [#33](https://github.com/epicparty/skills/pull/33) [`7ae96ef`](https://github.com/epicparty/skills/commit/7ae96ef377160ec1144b3439eb7c082f4bda3de7) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `ship`, `deliver`, `router`, `babysit`: a run ends only on an empty **Your turn**. Before any cleanup, `/ep-ship` writes the list its report closes with; every cleanup — switching back, deleting the branch, removing the checkout the session works in, settling its thread — waits until that list is empty. With items left, it keeps the checkout and the session, asks the user what to do with each, acts on the answers, and only then cleans up. "Nothing open for the user", in a setting or a launch prompt, means that empty list, not a clear merge gate. Under `/ep-deliver`, a worker with items left stops before any cleanup, posts them on the merged PR with the line `**A worker left this for you**`, and waits in its thread for the answers. The coordinator's table lists such stories under a new **Your turn** tail and relays answers left on the PR. Under **In sequence**, the run stops at a story with items left, unless you told it to carry on past them. A new `/ep-ship` setting, **Ignored items**, lists the recurring items you always ignore: they stay off **Your turn** and are named under **Details**, and never hold the end. Asked about a recurring item, you can answer **ignore it every time** to add it. A part of the story the work leaves out is now an **open question**, never **Found in passing**, and the merge gate moves it there.
+
+- [#34](https://github.com/epicparty/skills/pull/34) [`5afc002`](https://github.com/epicparty/skills/commit/5afc0029bf2ae4d9d357bd65a60140f17f4a1801) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `recap`, `implement`, `diagnose`, `router`: a new skill that writes a one-page HTML recap of a branch — what it does, its picture, the stories and their tests, the calls made for you, where to look, what was left out — so you stay in the loop on work an agent builds. Opt-in through the new **Recap** setting, which also says where the pages go: the OS temporary directory by default, or a folder in the repo that git ignores. `implement` runs it as a new § 7, between the check and the proof, and `diagnose` after its fix; **Write it and wait** pauses for your go before the work is proven.
+
 ## 0.10.0
 
 ### Minor Changes
