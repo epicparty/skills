@@ -95,7 +95,7 @@ Done when every queued story is free, or named with the signal that held it.
 ### 4. Deliver, per Orchestration
 
 - **In sequence, in this thread** — before the first claim, run the worker's [§ 1 check](#1-check-this-checkout) on this checkout: a dirty checkout stops the beat before a claim, not after. Then take the first free story, run the [worker](#the-worker) on it here, then come back to step 3. Stop when nothing is free.
-- **Parallel threads it starts** — count the stories in flight. For each free story, up to the setting's most workers at once: [claim it](#2-claim-it) in the name of the thread it is about to start, then start that thread with the harness's thread tool, running `/ep-deliver <issue>` in a checkout of the kind the **Checkout** setting gives a new story. Name each thread after its story, so the user can find it.
+- **Parallel threads it starts** — count the stories in flight. For each free story, up to the setting's most workers at once: [claim it](#2-claim-it) in the name of the thread it is about to start, then start that thread with the harness's thread tool, running `/ep-deliver <issue>` in a checkout of the kind the **Checkout** setting gives a new story. Name each thread after its story, so the user can find it. The thread's own end — its checkout removed, the thread settled — follows [`/ep-ship` § 3](../ship/SKILL.md#3-back-to-a-clean-slate): only on an empty **Your turn**, whatever the brief that starts it says.
 - **Parallel, started by you** — start nothing. Name each free story beside a free checkout of a kind the **Checkout** setting lists, so the user can run `/ep-deliver <issue>` there.
 
 Under **Parallel threads it starts**, a harness without a thread tool falls back to **Parallel, started by you** for this beat, and says so.
@@ -141,7 +141,7 @@ Done when every new comment on an in-flight story is relayed, answered or explic
 
 ### 7. End the beat
 
-Under either parallel option, print the loop line and stop: a beat that keeps running is a beat whose table is already out of date. Under **In sequence**, end with `/ep-ship`'s report shape for the run as a whole, the table in its details.
+Under either parallel option, print the loop line and stop: a beat that keeps running is a beat whose table is already out of date. Under **In sequence**, end with `/ep-ship`'s report shape for the run as a whole, the table in its details and every item a story left in its **Your turn**.
 
 Stop when the queue has nothing free, and say which: empty, everything blocked, or everything colliding with work in flight. **Do not idle waiting for a story.** You are a session the user started; ending cleanly costs them nothing, and a spinning coordinator costs them a checkout.
 
@@ -181,7 +181,7 @@ Done when you hold the claim, or have stopped and said why.
 
 Read each skill and follow it. Where one stops on a condition it cannot clear, that is a **park**, not a failure — see [Escalation](#escalation).
 
-Done when the story is deployed and the checkout is clean, or the story is parked with the branch pushed.
+Done when the story is deployed and the checkout is clean, or deployed with its checkout and thread kept for the **Your turn** items `/ep-ship` § 3 stopped on, or parked with the branch pushed.
 
 ## Escalation
 

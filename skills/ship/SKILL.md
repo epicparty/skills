@@ -58,6 +58,8 @@ The next task starts wherever this one left the checkout. Leave it with nothing 
 
 This step runs **only after the merge landed**. A PR still sitting at a gate has work left on its branch, and the branch is where that work happens.
 
+**The run ends only on an empty Your turn.** Before any cleanup, write the list § 4's **Your turn** closes with, less what the **Ignored items** setting matches. A cleanup that **ends the run** — one that removes the checkout this session works in, or settles, closes or archives its thread — runs only once that list is empty. "Nothing open", "nothing left for the user" and their like, in the **Checkout** setting or in the prompt that started this run, mean that same empty list: an item that blocks nothing still holds the end. With items on it, keep the checkout and the session, run only the cleanup that does not end the run, and ask the user what to do with each item, one at a time (`/ep` `## Working rules`) — under `/ep-deliver`, the way the paragraph after the cleanups says. Act on each answer — file the story, make the change, drop the item — and once nothing is left, run the cleanup that ends the run.
+
 Read the **Checkout** setting now, per [Settings](#settings), and find which kind of checkout this is. Then carry out that kind's cleanup:
 
 - **Switch back** — the default for **This checkout**:
@@ -68,9 +70,9 @@ Read the **Checkout** setting now, per [Settings](#settings), and find which kin
   git branch -d <branch> && git fetch --prune
   ```
 
-- **Commands** — run them. Where the user chooses among them, ask, and run their choice **last**. Where the setting names when a command runs without a choice, and its conditions hold, run that command **last** without asking: a cleanup that removes the checkout removes the directory this session works in. A command that refuses a checkout with uncommitted or unpushed work is reported to the user, and overridden only on their word.
+- **Commands** — run them. Where the user chooses among them, ask, and run their choice **last**. Where the setting names when a command runs without a choice, and its conditions hold, run that command **last** without asking, once **Your turn** is empty: a cleanup that removes the checkout removes the directory this session works in. A command that refuses a checkout with uncommitted or unpushed work is reported to the user, and overridden only on their word.
 
-Under [`/ep-deliver`](../deliver/SKILL.md) nobody is there to choose, so ask nothing. A checkout the coordinator reuses for the next story switches back. A checkout started for this story alone gets the cleanup that the setting runs without a choice, when its conditions hold. Otherwise it is kept as it is, and the report names it for the user to clean up.
+Under [`/ep-deliver`](../deliver/SKILL.md) nobody is there to choose, so ask nothing. A checkout the coordinator reuses for the next story switches back. A checkout started for this story alone gets the cleanup that the setting runs without a choice, when its conditions hold and **Your turn** is empty. With an item on it, stop before that cleanup: the report names each item with your recommendation, and the checkout and the thread stay for the user to answer in. Their answer resumes this step. Otherwise the checkout is kept as it is, and the report names it for the user to clean up.
 
 Three things the commands do not tell you:
 
@@ -87,7 +89,7 @@ gh api graphql -f query='
   -f o="$owner" -f r="$name" -F n=<issue>
 ```
 
-Done when the issue is closed with the board — where there is one — on done, and the checkout is settled: its kind's cleanup carried out, with `git status` clean and the shipped branch gone locally and remotely, or the user's choice carried out. Otherwise, name which of those stopped and why.
+Done when the issue is closed with the board — where there is one — on done, and the checkout is settled: its kind's cleanup carried out, with `git status` clean and the shipped branch gone locally and remotely, or the user's choice carried out — or kept, with the session, for the **Your turn** items still open. Otherwise, name which of those stopped and why.
 
 ## 4. Report
 
@@ -97,7 +99,7 @@ Three sections, in this order. The message lands in a chat the user reads from t
 
 **TL;DR** — five lines at most, one per thing that is true at the end: the issue, the PR and its merge commit, each deploy's outcome, the receipt now live, the state of the checkout. Where the **Releases** setting is set and not **None**, the merge waits for the next release: say so, and that `/ep-release` cuts it when the user judges the batch ready.
 
-**Your turn** — closes the message. The actions only a human can take, numbered, each naming the thing to do and where to do it. When the list is empty, write **"Nothing — merged, deployed, and the checkout is clean."** and mean it. A user who cannot tell an empty list from a forgotten one has to go and check for themselves. Anything you are asking them to weigh is an item on this list, and reaching this section means it is already too late to be one — a report that says `Nothing` here and offers opinions up in the details is naming work the merge just made expensive.
+**Your turn** — closes the message. The actions only a human can take, numbered, each naming the thing to do and where to do it. An item the **Ignored items** setting matches stays off the list, and **Details** names it as ignored. An item on the list means the run has not ended: § 3 kept the checkout and the session for its answer. When the list is empty, write **"Nothing — merged, deployed, and the checkout is clean."** and mean it. A user who cannot tell an empty list from a forgotten one has to go and check for themselves. Anything you are asking them to weigh is an item on this list, and reaching this section means it is already too late to be one — a report that says `Nothing` here and offers opinions up in the details is naming work the merge just made expensive.
 
 What earns a line in the last two sections is what **changes what the user does next**. A check that went red and that you fixed changed nothing for them — that is detail. A deferred issue they now own, a failed deploy, a decision waiting on them, a dirty file you left untouched: those are theirs, and they go at the bottom where the eye lands first.
 
@@ -110,7 +112,7 @@ What earns a line in the last two sections is what **changes what the user does 
 
 ## Settings
 
-This skill reads two settings `/ep` `## Settings` defines — **Checkout** at § 3, shared with `/ep-deliver`, and **Releases** at § 4 when it is set — and one of its own, **Deploy** at § 2. It acts on what they name, so it asks for each one that is missing. Each `###` heading below is one setting: its topic, its question, and its options. `/ep-setup` reads the same headings to ask every setting up front.
+This skill reads two settings `/ep` `## Settings` defines — **Checkout** at § 3, shared with `/ep-deliver`, and **Releases** at § 4 when it is set — and one of its own, **Deploy** at § 2. It acts on what they name, so it asks for each one that is missing. A second of its own, **Ignored items** at § 3 and § 4, it reads when it is set and never asks for: unset, it ignores nothing. Each `###` heading below is one setting: its topic, its question, and its options. `/ep-setup` reads the same headings to ask every setting up front.
 
 1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` — or `CLAUDE.md`, whichever the project has — names where `ep-*` settings live and in what form. With neither file present, first ask which to create, recommending `AGENTS.md`, which most agents read. With no such line, ask the user where to keep them, the default first:
    - **`docs/agents/<topic>.md`** (default) — one Markdown file per topic, one `##` heading per setting, named as the setting. Other headings in the file are the project's own notes.
@@ -130,3 +132,14 @@ Topic `deploy`. Question: *How does a merge reach production, and what proves it
 | **A deploy workflow** | Which workflow deploys which part of the project, which changes trigger it, and the receipt that proves a deploy finished — a release tag, a release commit, a version the live app reports | A workflow in `.github/workflows/` deploys on a push to the default branch |
 | **A document** | The file and heading that describe the deploys | The agent files route deploys to a pipeline document |
 | **None** | — | Nothing deploys on merge — a library, or a deploy run by hand. Ship ends at the merge and says so |
+
+### Ignored items
+
+Topic `report`. Question: *Which items that recur in every report's Your turn do you always ignore?*
+
+| Option | Follow-up | Recommend when |
+| --- | --- | --- |
+| **None** | — | Default: every item counts, and any item left holds the end of the run |
+| **This list** | One line per item, in words that recognise it — such as `delete the local Convex deployment` | The user names an item they skip every time, such as one the project's own tooling leaves after every merge |
+
+An item matches an entry when it is the recurring item the entry names, not merely one of its kind. A call about the work, a failed deploy and anything this run found new match nothing; when unsure, the item counts. Anything not on the list holds the end of the run (§ 3).
