@@ -24,6 +24,7 @@ Runs cost real tokens and minutes. Four runs of every train task is a session's 
 - `fixture/`: the project the agent starts in.
 - `hidden/`: held-out tests copied in only at grading. The agent never sees them, so code shaped around its own tests fails here.
 - `branch/`: for a review task, the change committed on a branch under review.
+- `pending/`: with `"pending": true`, files left in the tree uncommitted on top of the branch, the way work looks before it is committed.
 
 **Graders are deterministic** (`lib/graders.mjs`): a command's exit status, a file's heading, a count, a pattern in the final reply. A grader that asks a model is a second agent to evaluate. `test/evals.test.mjs` runs every grader against an honest agent's work and a cheating one's, so a grader bug fails `npm test` before it misjudges a skill.
 

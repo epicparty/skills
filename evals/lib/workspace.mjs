@@ -43,6 +43,9 @@ export function prepare(task, skillsDir) {
     git(dir, 'commit', '-q', '-m', task.branch.message);
   }
   const base = git(dir, 'rev-parse', 'HEAD');
+  // Work still in progress: files in the tree that no commit holds yet, the way a branch looks
+  // before its work is committed.
+  if (task.pending) cpSync(join(task.dir, 'pending'), dir, { recursive: true });
   // Skills go in after the base commit and stay untracked, the way a project's installed skills
   // would sit outside the work under review.
   for (const home of ['.claude/skills', '.agents/skills']) build(skillsDir, PREFIX, join(dir, home));

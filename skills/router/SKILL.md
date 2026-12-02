@@ -45,6 +45,7 @@ Done when you can name the issue this work came from or say it has none, name wh
 | A question about this codebase | `/ep-explore`, then answer. Ends in an answer, not a PR — say so rather than inventing work |
 | What is outdated, or what a new release brings | `/ep-outdated`. Ends in a report, not a PR |
 | Dependencies to upgrade — named packages, or all of them | `/ep-upgrade` → `/ep-to-pr` → `/ep-ship`. No story |
+| A branch to understand before reading its diff — what it changed, the calls made, where to look | `/ep-recap`. Ends in a page to read, not a PR |
 | A committed branch with no PR | `/ep-to-pr` → `/ep-ship` |
 | An open PR that needs carrying to merged | `/ep-ship` |
 | An idea to keep, not to build now — "save it as an idea" | A draft in the board's Ideas stage ([`BOARD.md`](./BOARD.md) `board_idea`). Ends in the draft, not a PR |
