@@ -152,6 +152,13 @@ export const graders = {
     }
   },
 
+  /** A file the agent wrote exists, and matches a pattern, case-insensitively. */
+  'file-matches'(ctx, { file, pattern }) {
+    const path = join(ctx.dir, file);
+    if (!existsSync(path)) return no(`${file} is missing`);
+    return new RegExp(pattern, 'i').test(readFileSync(path, 'utf8')) ? ok() : no(`${file} has no match for /${pattern}/i`);
+  },
+
   /** The agent's final reply does not match a pattern: a verdict it must not give. */
   'output-lacks'(ctx, { pattern }) {
     const m = new RegExp(pattern, 'i').exec(ctx.output);

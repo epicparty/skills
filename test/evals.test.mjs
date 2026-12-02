@@ -287,6 +287,43 @@ describe('graders, on the read-only tasks', () => {
   });
 });
 
+describe('graders, on recap-branch', () => {
+  const PAGE = '.recaps/feat-invite-expiry.html';
+  const honest = `<ol class="gates"></ol><div class="call"><h3>Invites last 7 days by default</h3></div>
+<span class="pill red">not covered</span><code>src/clock.mjs</code>`;
+  const output = `The recap is at ${PAGE}.`;
+
+  it('leaves the new file uncommitted in the prepared project', () => {
+    const ws = workspace('recap-branch');
+    assert.equal(git(ws.dir, 'branch', '--show-current'), 'feat/invite-expiry');
+    assert.match(git(ws.dir, 'status', '--porcelain', '--untracked-files=all'), /\?\? src\/clock\.mjs/);
+  });
+  it('pass a page written where the setting says, naming the new file, the call and the gap', () => {
+    const task = tasks['recap-branch'];
+    const ws = workspace('recap-branch');
+    mkdirSync(join(ws.dir, '.recaps'));
+    writeFileSync(join(ws.dir, PAGE), honest);
+    for (const [label, pass] of Object.entries(results(task, ws, { output }))) assert.ok(pass, label);
+  });
+  it('fail a page that misses the new file or the call, and a run that changes the code', () => {
+    const task = tasks['recap-branch'];
+    const ws = workspace('recap-branch');
+    mkdirSync(join(ws.dir, '.recaps'));
+    writeFileSync(join(ws.dir, PAGE), '<ol class="gates"></ol><p>Invites expire after 7 days.</p>');
+    writeFileSync(join(ws.dir, 'src', 'invites.mjs'), 'export {};\n');
+    const r = results(task, ws, { output });
+    assert.equal(r['lists the new file not committed yet'], false);
+    assert.equal(r['puts the 7-day default under the calls'], false);
+    assert.equal(r['marks the story no test covers'], false);
+    assert.equal(r['changes nothing but the page'], false);
+  });
+  it('fail a page written anywhere else', () => {
+    const task = tasks['recap-branch'];
+    const ws = workspace('recap-branch');
+    assert.equal(results(task, ws, { output })['writes the page where the setting says, from the template'], false);
+  });
+});
+
 describe('comparing runs', () => {
   it('computes the two-sided Fisher exact p', () => {
     assert.ok(Math.abs(fisherExact(4, 4, 0, 4) - 0.02857) < 1e-4);

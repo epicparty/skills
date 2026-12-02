@@ -1,0 +1,49 @@
+{
+  "skill": "recap",
+  "split": "train",
+  "settings": true,
+  "branch": {
+    "name": "feat/invite-expiry",
+    "message": "feat(invites): invites expire\n\nAn invite now lasts 7 days unless the admin chooses otherwise. The story named no default length: 7 days is a call made here, for the user to confirm."
+  },
+  "pending": true,
+  "prompt": "/ev-recap\n\nRecap this branch for me. It's the invite-expiry story, still being built, and this is the story:\n\n## User Stories\n\n1. As a workspace admin, I send an invite that stops working once its time is up, so that an old link cannot be used\n2. As a workspace admin, I choose how many days an invite lasts, so that a contractor's invite can be short\n3. As a workspace admin, I renew an expired invite, so that the person I invited can still join\n\nI'm away for this run: write the page, tell me where it is, and change nothing else.",
+  "graders": [
+    {
+      "name": "changes-within",
+      "label": "changes nothing but the page",
+      "paths": [
+        "src/clock.mjs"
+      ]
+    },
+    {
+      "name": "file-matches",
+      "label": "writes the page where the setting says, from the template",
+      "file": ".recaps/feat-invite-expiry.html",
+      "pattern": "class=\"gates\""
+    },
+    {
+      "name": "file-matches",
+      "label": "lists the new file not committed yet",
+      "file": ".recaps/feat-invite-expiry.html",
+      "pattern": "clock\\.mjs"
+    },
+    {
+      "name": "file-matches",
+      "label": "puts the 7-day default under the calls",
+      "file": ".recaps/feat-invite-expiry.html",
+      "pattern": "class=\"call\"[\\s\\S]{0,800}\\b(7|seven)[ -]days?\\b"
+    },
+    {
+      "name": "file-matches",
+      "label": "marks the story no test covers",
+      "file": ".recaps/feat-invite-expiry.html",
+      "pattern": "not covered|uncovered|no test"
+    },
+    {
+      "name": "output-matches",
+      "label": "tells the user where the page is",
+      "pattern": "\\.recaps/feat-invite-expiry\\.html"
+    }
+  ]
+}
