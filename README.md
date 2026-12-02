@@ -31,6 +31,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-implement` | Builds one story on one branch: test-first, proven on the user's surface, reviewed, committed. |
 | `<prefix>-diagnose` | Finds and fixes a failure with a loop that goes red on it before any theory. |
 | `<prefix>-architect` | Recommends how to architect a feature, or judges your design. |
+| `<prefix>-recap` | Writes a one-page HTML recap of a branch for you to read before it is proven. Opt-in, through the **Recap** setting. |
 | `<prefix>-code-review` | Reviews code against the project's standards and against the spec. |
 | `<prefix>-to-pr` | Opens a pull request with its proof, suite report and issue link. |
 | `<prefix>-babysit` | Sweeps an open PR toward merged. |

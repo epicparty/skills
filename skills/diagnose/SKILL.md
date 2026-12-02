@@ -106,9 +106,11 @@ With a correct seam:
 
 **A fix that leaves the test red** sends you back to § 3 with what it taught you. After two failed fixes that share a **premise** — the same belief about where the cause lives — write that premise down as a hypothesis with its prediction, and test it before a third fix: the premise is now the likeliest thing wrong.
 
-Then validate with `/ep-implement`'s **Scoped check** where it is set, or the project's own typecheck and test scripts, the way [its § 6](../implement/SKILL.md#6-validate) does, and review the diff as its § 8 does.
+Then validate with `/ep-implement`'s **Scoped check** where it is set, or the project's own typecheck and test scripts, the way [its § 6](../implement/SKILL.md#6-validate) does, and review the diff as its § 9 does.
 
-Done when the test is green, the original loop is green, and the check passes.
+With the **Recap** setting on, run [`/ep-recap`](../recap/SKILL.md) on the fix next, the way `/ep-implement` [§ 7](../implement/SKILL.md#7-recap-the-change) does: the user sees the fix, and the hypothesis that held, before it is committed.
+
+Done when the test is green, the original loop is green, the check passes, and — with **Recap** on — the user has the page.
 
 ## 6. Clean up and hand off
 
@@ -119,8 +121,8 @@ Done when the test is green, the original loop is green, and the check passes.
 
 Commit per `/ep`'s [`GIT.md`](../router/GIT.md) `## Commits`, and state the hypothesis that proved correct in the commit body, so the next debugger learns from it. Then [`/ep-to-pr`](../to-pr/SKILL.md) opens the pull request.
 
-Report the symptom, the loop, the hypothesis that held and the ones ruled out, the fix, and every finding and **open question** you are leaving. Name, as a finding, the cheap signal that would have shown this bug sooner — an assertion, a log line, a metric, a lint rule — weighed as `/ep` `## Working rules` says: a signal that costs more than the failure it catches stays a line in this report.
+Report the symptom, the loop, the hypothesis that held and the ones ruled out, the fix, the recap's path where one was written, and every finding and **open question** you are leaving. Name, as a finding, the cheap signal that would have shown this bug sooner — an assertion, a log line, a metric, a lint rule — weighed as `/ep` `## Working rules` says: a signal that costs more than the failure it catches stays a line in this report.
 
 ## Settings
 
-This skill asks for nothing. It reads, when they are set, the settings `/ep-implement` reads for the branch, the tests and the check — **Tracker**, **Checkout**, **Labels** and **Scopes** from `/ep` `## Settings`, **Test levels**, and `/ep-implement`'s **Scoped check**. Without them it uses GitHub where `gh repo view` finds the repo, and the project's own typecheck and test scripts.
+This skill asks for nothing. It reads, when they are set, the settings `/ep-implement` reads for the branch, the tests and the check — **Tracker**, **Checkout**, **Labels** and **Scopes** from `/ep` `## Settings`, **Test levels**, `/ep-implement`'s **Scoped check**, and `/ep-recap`'s **Recap**. Without them it uses GitHub where `gh repo view` finds the repo, and the project's own typecheck and test scripts.
