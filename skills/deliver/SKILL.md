@@ -94,7 +94,7 @@ Done when every queued story is free, or named with the signal that held it.
 
 ### 4. Deliver, per Orchestration
 
-- **In sequence, in this thread** — before the first claim, run the worker's [§ 1 check](#1-check-this-checkout) on this checkout: a dirty checkout stops the beat before a claim, not after. Then take the first free story, run the [worker](#the-worker) on it here, then come back to step 3. Stop when nothing is free.
+- **In sequence, in this thread** — before the first claim, run the worker's [§ 1 check](#1-check-this-checkout) on this checkout: a dirty checkout stops the beat before a claim, not after. Then take the first free story, run the [worker](#the-worker) on it here, then come back to step 3. Stop when nothing is free, or when a story ends with items under `/ep-ship`'s **Your turn**: the checkout waits for their answers, so the run ends on its report — unless the user told this run to carry on past them, and then the checkout switches back and the items go to the run's report.
 - **Parallel threads it starts** — count the stories in flight. For each free story, up to the setting's most workers at once: [claim it](#2-claim-it) in the name of the thread it is about to start, then start that thread with the harness's thread tool, running `/ep-deliver <issue>` in a checkout of the kind the **Checkout** setting gives a new story. Name each thread after its story, so the user can find it. The brief adds no cleanup of its own: the thread's end — its checkout removed, the thread settled — is [`/ep-ship` § 3](../ship/SKILL.md#3-back-to-a-clean-slate)'s, on an empty **Your turn** only.
 - **Parallel, started by you** — start nothing. Name each free story beside a free checkout of a kind the **Checkout** setting lists, so the user can run `/ep-deliver <issue>` there.
 
@@ -114,6 +114,7 @@ SHOP-177  shared/platform: port registry         Shipping  3m    #198  deploy ru
 
 Queued (3):  SHOP-205 · SHOP-206 (held — blocked by SHOP-205) · SHOP-211 (held — collides with SHOP-205, shared scope)
 Parked (1):  SHOP-199 — worker question, unanswered 40m
+Your turn (1): SHOP-170 — 2 items on #196, thread SHOP-170
 Not ready (1): SHOP-188 — fails the Ready bar: acceptance criteria name no test level
 ```
 
@@ -123,6 +124,7 @@ Every column comes from the tracker and `git`, with issues named by the **Tracke
 - **Waiting on** — the concrete blocker: a named failing check, an unresolved review thread, a deploy run id. `—` means nothing is blocking and the worker is simply working.
 - **Queued** — in claim order, and every held story names its cause.
 - **Parked** and **Not ready** — the stories waiting on you, and why.
+- **Your turn** — each merged story whose worker stopped on items ([`/ep-ship` § 3](../ship/SKILL.md#3-back-to-a-clean-slate)): its last `**A worker left this for you**` comment on the PR has no `**A worker settled what it left**` after it. On GitHub, `gh search prs --repo <owner>/<repo> --merged --match comments '"A worker left this for you"'`. Name the PR, the count of items, and where the worker waits.
 - **Ready, not queued** — when the queue is empty, the stories at the Ready stage, so you can see what you could queue next.
 
 Recompute the ordering every beat. Stories join the queue while workers run, so an order computed once is wrong by the next beat.
@@ -133,7 +135,7 @@ Done when every in-flight story has a row whose stage, age and blocker match the
 
 Steering is a **comment**. It survives a crashed session, it works from every tool, and it lands where the decision belongs.
 
-Each beat, read new comments on the in-flight issues and their PRs. A comment that changes what a worker should do gets relayed to the worker holding that story. A question counts as answered once a later comment answers it: written by a person with write access to the repository (on GitHub, `gh api repos/<owner>/<repo>/collaborators/<login>/permission`) — not a bot account, such as a review bot on the PR, and not one an agent wrote — a worker's, or a note from [`/ep-triage`](../triage/SKILL.md), each of which opens with a bold marker line — and taking a position on the question it follows. A comment that does not — a review, a thank-you, a note about something else — is relayed where it changes the work, and the story stays parked. An answer moves that story on: drop the label the question added, where it added one, move a Parked card to the stage its branch or PR reads in § 1, and say so in the report. The next free worker resumes it from there.
+Each beat, read new comments on the in-flight issues and their PRs, and on each PR under **Your turn** (§ 5). A comment that changes what a worker should do gets relayed to the worker holding that story, or waiting on it. A question counts as answered once a later comment answers it: written by a person with write access to the repository (on GitHub, `gh api repos/<owner>/<repo>/collaborators/<login>/permission`) — not a bot account, such as a review bot on the PR, and not one an agent wrote — a worker's, or a note from [`/ep-triage`](../triage/SKILL.md), each of which opens with a bold marker line — and taking a position on the question it follows. A comment that does not — a review, a thank-you, a note about something else — is relayed where it changes the work, and the story stays parked. An answer moves that story on: drop the label the question added, where it added one, move a Parked card to the stage its branch or PR reads in § 1, and say so in the report. The next free worker resumes it from there.
 
 Where a worker is reachable through the harness — a thread this coordinator started — relay immediately and say you did. Where it is not, the comment stands on the issue and the worker picks it up at its next stage boundary. Say that too, because the difference is whether your instruction lands in seconds or in twenty minutes.
 
@@ -181,7 +183,7 @@ Done when you hold the claim, or have stopped and said why.
 
 Read each skill and follow it. Where one stops on a condition it cannot clear, that is a **park**, not a failure — see [Escalation](#escalation).
 
-Done when the story is deployed and the checkout is clean, or deployed with its checkout and thread kept for the **Your turn** items `/ep-ship` § 3 stopped on, or parked with the branch pushed.
+Done when the story is deployed and the checkout is clean, or deployed with its checkout and thread kept for the **Your turn** items `/ep-ship` § 3 stopped on and posted on the PR, or parked with the branch pushed.
 
 ## Escalation
 
