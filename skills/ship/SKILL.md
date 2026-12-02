@@ -58,7 +58,7 @@ The next task starts wherever this one left the checkout. Leave it with nothing 
 
 This step runs **only after the merge landed**. A PR still sitting at a gate has work left on its branch, and the branch is where that work happens.
 
-**The run ends only on an empty Your turn.** Before any cleanup, write the list § 4's **Your turn** closes with, less what the **Ignored items** setting matches. A cleanup that **ends the run** — one that removes the checkout this session works in, or settles, closes or archives its thread — runs only once that list is empty. "Nothing open", "nothing left for the user" and their like, in the **Checkout** setting or in the prompt that started this run, mean that same empty list: an item that blocks nothing still holds the end. With items on it, keep the checkout and the session, run only the cleanup that does not end the run, and ask the user what to do with each item, one at a time (`/ep` `## Working rules`) — under `/ep-deliver`, the way the paragraph after the cleanups says. Act on each answer — file the story, make the change, drop the item — and once nothing is left, run the cleanup that ends the run.
+**The run ends only on an empty Your turn.** Before any cleanup, confirm the issue and the board (the last bullet of this step), then draw up the list § 4's **Your turn** closes with, less what the **Ignored items** setting matches. The cleanup itself — the user's choice among the commands, or a checkout kept for them to clean — is the end of the run, never an item on that list. A cleanup that **ends the run** — one that removes the checkout this session works in, or settles, closes or archives its thread — runs only once that list is empty. "Nothing open", "nothing left for the user" and their like, in the **Checkout** setting or in the prompt that started this run, mean that same empty list: an item that blocks nothing still holds the end. With items on it, keep the checkout and the session, run only the cleanup that does not end the run, and ask the user what to do with each item, one at a time (`/ep` `## Working rules`), offering **ignore it every time** where the item recurs — that answer adds it to **Ignored items**. Under `/ep-deliver`, its paragraph below says how. Act on each answer — file the story, make the change, drop the item — and once nothing is left, run the cleanup that ends the run.
 
 Read the **Checkout** setting now, per [Settings](#settings), and find which kind of checkout this is. Then carry out that kind's cleanup:
 
@@ -72,7 +72,7 @@ Read the **Checkout** setting now, per [Settings](#settings), and find which kin
 
 - **Commands** — run them. Where the user chooses among them, ask, and run their choice **last**. Where the setting names when a command runs without a choice, and its conditions hold, run that command **last** without asking, once **Your turn** is empty: a cleanup that removes the checkout removes the directory this session works in. A command that refuses a checkout with uncommitted or unpushed work is reported to the user, and overridden only on their word.
 
-Under [`/ep-deliver`](../deliver/SKILL.md) nobody is there to choose, so ask nothing. A checkout the coordinator reuses for the next story switches back. A checkout started for this story alone gets the cleanup that the setting runs without a choice, when its conditions hold and **Your turn** is empty. With an item on it, stop before that cleanup: the report names each item with your recommendation, and the checkout and the thread stay for the user to answer in. Their answer resumes this step. Otherwise the checkout is kept as it is, and the report names it for the user to clean up.
+Under [`/ep-deliver`](../deliver/SKILL.md) nobody is there to choose, so ask nothing. A checkout the coordinator reuses for the next story switches back, its items go to the coordinator's report, and the next story starts. A checkout started for this story alone gets the cleanup that the setting runs without a choice, when its conditions hold and **Your turn** is empty. With an item on it, stop before that cleanup: the report names each item with your recommendation, and the checkout and the thread stay for the user to answer in. Their answer resumes this step. Otherwise the checkout is kept as it is, and the report names it for the user to clean up.
 
 Three things the commands do not tell you:
 
@@ -139,7 +139,7 @@ Topic `report`. Question: *Which items that recur in every report's Your turn do
 
 | Option | Follow-up | Recommend when |
 | --- | --- | --- |
-| **None** | — | Default: every item counts, and any item left holds the end of the run |
+| **None** | — | Default: every item counts, and any item left holds the end of the run (§ 3) |
 | **This list** | One line per item, in words that recognise it — such as `delete the local Convex deployment` | The user names an item they skip every time, such as one the project's own tooling leaves after every merge |
 
-An item matches an entry when it is the recurring item the entry names, not merely one of its kind. A call about the work, a failed deploy and anything this run found new match nothing; when unsure, the item counts. Anything not on the list holds the end of the run (§ 3).
+An item matches an entry when it is the recurring item the entry names, not merely one of its kind. A call about the work, a failed deploy and anything this run found new match nothing; when unsure, the item counts.
