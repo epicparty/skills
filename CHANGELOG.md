@@ -1,5 +1,13 @@
 # @epicparty/skills
 
+## 0.12.0
+
+### Minor Changes
+
+- [#36](https://github.com/epicparty/skills/pull/36) [`be32a8a`](https://github.com/epicparty/skills/commit/be32a8a5abf3176b5591c19118ced743fd56e13c) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `orchestrate`, `router`, `babysit`, `ship`, `implement`, `triage`, `recap`, `retro`: **Action:** `/ep-deliver` is now `/ep-orchestrate`. Run `npx @epicparty/skills update`: it installs `<prefix>-orchestrate` and removes `<prefix>-deliver`. Then replace `/<prefix>-deliver` with `/<prefix>-orchestrate` in your own docs, prompts and `/loop` commands. The coordinator and worker roles, the **Ready signal**, **Orchestration** and the other settings are unchanged, and they stay in `docs/agents/delivery.md`.
+
+- [#36](https://github.com/epicparty/skills/pull/36) [`be32a8a`](https://github.com/epicparty/skills/commit/be32a8a5abf3176b5591c19118ced743fd56e13c) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `router`, `babysit`, `ship`, `to-pr`, `orchestrate`: a finding under **Found in passing** is settled before the merge. The user settles each one — fix it here, a follow-up PR, a story, or drop it — in one question that recommends a choice for each, and the merge gate holds until they answer. The answer **As you recommend** settles them all at once: the agent fixes on the branch what belongs there, groups related findings into one follow-up PR or one story, files each story and sets its **Ready signal**, and names them in its report so the `/ep-orchestrate` coordinator queues them. A new **Found in passing** setting gives that answer ahead of time, and the prompt that starts a run can override it, such as `/ep-orchestrate as you recommend`. Under **Ask me**, the default, a `/ep-orchestrate` worker asks on the PR and parks. A missing test, a second name or a copied check in code the branch wrote is now the change's own follow-through, which lands on the branch. `/ep-ship` merges only through `/ep-babysit`'s gate.
+
 ## 0.11.0
 
 ### Minor Changes
