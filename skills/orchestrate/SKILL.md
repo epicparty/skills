@@ -1,21 +1,21 @@
 ---
-name: deliver
-description: Delivers the stories you marked to start — in sequence in this thread, or across parallel workers — and prints where each one stands. Run it bare to coordinate the queue, or with one issue to deliver that story.
+name: orchestrate
+description: Orchestrates the stories you marked to start — in sequence in this thread, or across parallel workers — and prints where each one stands. Run it bare to coordinate the queue, or with one issue to deliver that story.
 disable-model-invocation: true
 metadata:
   pack: epicparty/skills
   version: 0.5.0
 ---
 
-# Deliver
+# Orchestrate
 
 Takes stories from ready to deployed with nobody driving each step. It has two roles, chosen by how it is run:
 
 | Run | Role |
 | --- | --- |
-| `/ep-deliver` | **Coordinator** over the stories the **Ready signal** marks |
-| `/ep-deliver SHOP-1 SHOP-7` — two or more issues | **Coordinator** over exactly those. Naming a story on the run is the intent, so the **Ready signal** is skipped |
-| `/ep-deliver SHOP-1` — one issue | **Worker** on that story, in this checkout. It is what the coordinator starts in each thread, and what you run by hand |
+| `/ep-orchestrate` | **Coordinator** over the stories the **Ready signal** marks |
+| `/ep-orchestrate SHOP-1 SHOP-7` — two or more issues | **Coordinator** over exactly those. Naming a story on the run is the intent, so the **Ready signal** is skipped |
+| `/ep-orchestrate SHOP-1` — one issue | **Worker** on that story, in this checkout. It is what the coordinator starts in each thread, and what you run by hand |
 
 The coordinator reconciles what is in flight, reads the queue for questions before work starts, delivers the free stories the way the **Orchestration** setting says, and prints one table. A **worker** claims one story and walks [`/ep-implement`](../implement/SKILL.md) → [`/ep-to-pr`](../to-pr/SKILL.md) → [`/ep-ship`](../ship/SKILL.md).
 
@@ -31,7 +31,7 @@ Read the **Tracker**, **Ready signal**, **Orchestration** and **Checkout** setti
 One invocation is one **beat**. Under **In sequence**, the beat lasts until the queue runs dry. Under either parallel option, the beat starts what it may, prints the table and ends, and the cadence is yours:
 
 ```
-/loop 10m /ep-deliver
+/loop 10m /ep-orchestrate
 ```
 
 A beat carries nothing between beats. Every beat re-derives its picture from the tracker, the branches and the open PRs, so ten beats or one, a crash between them or a week, the answer is the same.
@@ -95,8 +95,8 @@ Done when every queued story is free, or named with the signal that held it.
 ### 4. Deliver, per Orchestration
 
 - **In sequence, in this thread** — before the first claim, run the worker's [§ 1 check](#1-check-this-checkout) on this checkout: a dirty checkout stops the beat before a claim, not after. Then take the first free story, run the [worker](#the-worker) on it here, then come back to step 3. Stop when nothing is free, or when a story ends with items under `/ep-ship`'s **Your turn**: the checkout waits for their answers, so the run ends on its report — unless the user told this run to carry on past them, and then the checkout switches back and the items go to the run's report.
-- **Parallel threads it starts** — count the stories in flight. For each free story, up to the setting's most workers at once: [claim it](#2-claim-it) in the name of the thread it is about to start, then start that thread with the harness's thread tool, running `/ep-deliver <issue>` in a checkout of the kind the **Checkout** setting gives a new story. Name each thread after its story, so the user can find it. The brief carries the **Found in passing** choice the run's prompt made, where it made one (`/ep` `## Settings`). The brief adds no cleanup of its own: the thread's end — its checkout removed, the thread settled — is [`/ep-ship` § 3](../ship/SKILL.md#3-back-to-a-clean-slate)'s, on an empty **Your turn** only.
-- **Parallel, started by you** — start nothing. Name each free story beside a free checkout of a kind the **Checkout** setting lists, so the user can run `/ep-deliver <issue>` there.
+- **Parallel threads it starts** — count the stories in flight. For each free story, up to the setting's most workers at once: [claim it](#2-claim-it) in the name of the thread it is about to start, then start that thread with the harness's thread tool, running `/ep-orchestrate <issue>` in a checkout of the kind the **Checkout** setting gives a new story. Name each thread after its story, so the user can find it. The brief carries the **Found in passing** choice the run's prompt made, where it made one (`/ep` `## Settings`). The brief adds no cleanup of its own: the thread's end — its checkout removed, the thread settled — is [`/ep-ship` § 3](../ship/SKILL.md#3-back-to-a-clean-slate)'s, on an empty **Your turn** only.
+- **Parallel, started by you** — start nothing. Name each free story beside a free checkout of a kind the **Checkout** setting lists, so the user can run `/ep-orchestrate <issue>` there.
 
 Under **Parallel threads it starts**, a harness without a thread tool falls back to **Parallel, started by you** for this beat, and says so.
 

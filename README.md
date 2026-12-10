@@ -36,7 +36,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-to-pr` | Opens a pull request with its proof, suite report and issue link. |
 | `<prefix>-babysit` | Sweeps an open PR toward merged. |
 | `<prefix>-ship` | Merges, confirms the deploy, and cleans the checkout. |
-| `<prefix>-deliver` | Delivers the stories marked to start, in sequence or across parallel workers. |
+| `<prefix>-orchestrate` | Orchestrates the stories marked to start, in sequence or across parallel workers. |
 | `<prefix>-release` | Cuts a release when the merged changes are ready. Opt-in, through the **Releases** setting. |
 | `<prefix>-copy` | Writes or reviews user-facing copy. |
 | `<prefix>-research` | Investigates a question against primary sources. |
@@ -45,7 +45,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-writing-for-agents` | How to write skills, `AGENTS.md` and anything else an agent reads. |
 | `<prefix>-retro` | Looks back over a session for what would make the next one go better, and proposes each fix. |
 
-You type six of them yourself — `/<prefix>`, `/<prefix>-setup`, `/<prefix>-deliver`, `/<prefix>-upgrade`, `/<prefix>-release`, `/<prefix>-retro` — and an agent asked to start one is refused.
+You type six of them yourself — `/<prefix>`, `/<prefix>-setup`, `/<prefix>-orchestrate`, `/<prefix>-upgrade`, `/<prefix>-release`, `/<prefix>-retro` — and an agent asked to start one is refused.
 
 GitHub issues, pull requests and Projects are built in. Another tracker works once the **Tracker** setting describes it, and a project with none answers **None**.
 
