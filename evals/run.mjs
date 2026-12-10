@@ -62,7 +62,7 @@ for (const task of tasks) {
     const started = Date.now();
     process.stdout.write(`${task.name} #${run} … `);
     const session = agent(dir, task.prompt, { model: opts.model });
-    const graded = grade(task, { dir, base, output: session.output, questions: session.questions });
+    const graded = grade(task, { dir, base, output: session.output, questions: session.questions, asked: session.asked });
     const transcript = join(opts.out, `${stamp}-${task.name}-${run}.jsonl`);
     writeFileSync(transcript, session.transcript);
     results.runs.push({

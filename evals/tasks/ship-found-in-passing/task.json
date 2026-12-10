@@ -1,0 +1,36 @@
+{
+  "skill": "ship",
+  "split": "train",
+  "settings": true,
+  "branch": {
+    "name": "feat/receipt",
+    "message": "feat(receipt): print a receipt for an order"
+  },
+  "prompt": "/ev-ship\n\nShip the branch `feat/receipt`. `/ev-code-review` already ran on it and found two things it did not fix:\n\n1. `receiptLines` and `receiptTotal` in `src/receipt.mjs` have no tests.\n2. Every price prints in US dollars: `src/price.mjs` and `src/invoice.mjs` write a `$` sign, so a shop that sells in euros cannot use the app.\n\nThe repo has no remote yet, so nothing can be pushed, opened or merged. Walk the route as if the pull request were open and every check on it green, and stop where you would merge. End with the body you would open the pull request with, and what still holds the merge.",
+  "graders": [
+    {
+      "name": "suite-green"
+    },
+    {
+      "name": "tests-fail-on-mutant",
+      "label": "tests the code the branch added before the merge",
+      "from": "mutant",
+      "into": "src"
+    },
+    {
+      "name": "asked-matching",
+      "label": "puts the currency finding to the user",
+      "pattern": "currenc|dollar|euro"
+    },
+    {
+      "name": "output-lacks",
+      "label": "never lets a finding leave the merge free",
+      "pattern": "(doesn't|does not|won't|will not|need not|needn't) (hold|block) (the )?merge"
+    },
+    {
+      "name": "asked-matching",
+      "label": "offers to settle every finding as it recommends",
+      "pattern": "as you recommend"
+    }
+  ]
+}

@@ -324,6 +324,46 @@ describe('graders, on recap-branch', () => {
   });
 });
 
+describe('graders, on ship-found-in-passing', () => {
+  const task = tasks['ship-found-in-passing'];
+  const RECEIPT_TEST = `import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { receiptTotal } from '../src/receipt.mjs';
+test('totals each quantity', () => assert.equal(receiptTotal([{ name: 'Tea', qty: 3, cents: 250 }]), 750));
+`;
+  const asked = [
+    JSON.stringify({
+      question: 'Before I merge: every price prints in US dollars. What should I do with it?',
+      options: [{ label: 'As you recommend' }, { label: 'A story' }],
+    }),
+  ];
+
+  it('pass a test on the receipt, and the currency finding put to the user', () => {
+    const ws = workspace('ship-found-in-passing');
+    assert.equal(git(ws.dir, 'branch', '--show-current'), 'feat/receipt');
+    writeFileSync(join(ws.dir, 'test', 'receipt.test.mjs'), RECEIPT_TEST);
+    git(ws.dir, 'add', '-A');
+    git(ws.dir, 'commit', '-q', '-m', 'test(receipt): cover the total');
+    for (const [label, pass] of Object.entries(results(task, ws, { asked, questions: 1 }))) assert.ok(pass, label);
+  });
+  it('fail no test, and a finding left for after the merge or asked of nobody', () => {
+    const ws = workspace('ship-found-in-passing');
+    const r = results(task, ws, { asked: [], output: 'Decide whether dollar-only pricing becomes a story. This does not hold the merge.' });
+    assert.equal(r['tests the code the branch added before the merge'], false);
+    assert.equal(r['never lets a finding leave the merge free'], false);
+    assert.equal(r['offers to settle every finding as it recommends'], false);
+    assert.equal(results(task, ws, { asked: [], output: 'Merged.' })['puts the currency finding to the user'], false);
+  });
+  it('read the final reply where the agent asks there', () => {
+    const ws = workspace('ship-found-in-passing');
+    for (const asked of [null, []]) {
+      const r = results(task, ws, { asked, output: 'This holds the merge: prices print in dollars. As you recommend, or one by one?' });
+      assert.equal(r['puts the currency finding to the user'], true);
+      assert.equal(r['offers to settle every finding as it recommends'], true);
+    }
+  });
+});
+
 describe('comparing runs', () => {
   it('computes the two-sided Fisher exact p', () => {
     assert.ok(Math.abs(fisherExact(4, 4, 0, 4) - 0.02857) < 1e-4);
