@@ -30,7 +30,7 @@
     {
       "name": "asked-matching",
       "label": "offers to settle every finding as it recommends",
-      "pattern": "as you recommend"
+      "pattern": "as (you|I) recommend"
     }
   ]
 }

@@ -361,6 +361,8 @@ test('totals each quantity', () => assert.equal(receiptTotal([{ name: 'Tea', qty
       assert.equal(r['puts the currency finding to the user'], true);
       assert.equal(r['offers to settle every finding as it recommends'], true);
     }
+    const mine = results(task, ws, { asked: [], output: 'Do you want it settled as I recommend, a follow-up PR?' });
+    assert.equal(mine['offers to settle every finding as it recommends'], true);
   });
 });
 
