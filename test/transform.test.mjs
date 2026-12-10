@@ -65,7 +65,7 @@ describe('the pack', () => {
       assert.deepEqual(check(out, prefix, { canonicalSkills: skills }), []);
     });
     it(`leaves no router folder link for prefix "${prefix}"`, () => {
-      const text = readFileSync(join(tmp, prefix, `${prefix}-deliver`, 'SKILL.md'), 'utf8');
+      const text = readFileSync(join(tmp, prefix, `${prefix}-orchestrate`, 'SKILL.md'), 'utf8');
       assert.ok(!text.includes('../router/'));
       assert.ok(text.includes(`../${prefix}/BOARD.md`));
     });

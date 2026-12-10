@@ -1,5 +1,5 @@
 // Runs one agent session, unattended, in a prepared project. Returns the transcript lines, the
-// final reply, and how many questions the agent put to the user.
+// final reply, and the questions the agent put to the user.
 import { spawnSync } from 'node:child_process';
 
 const TIMEOUT_MS = 20 * 60_000;
@@ -42,6 +42,8 @@ export const agents = {
       error: r.error?.message ?? (r.status === 0 ? null : (r.stderr ?? '').slice(-2000)),
       output: result?.result ?? '',
       questions: toolUses.filter((t) => t.name === 'AskUserQuestion').length,
+      // The text of each question, with its options, for `asked-matching`.
+      asked: toolUses.filter((t) => t.name === 'AskUserQuestion').map((t) => JSON.stringify(t.input)),
       transcript: r.stdout ?? '',
     };
   },
@@ -65,6 +67,7 @@ export const agents = {
       // Codex exec has no question tool: an unattended run cannot ask, so a question shows only in
       // its final reply, which `output-matches` can grade.
       questions: 0,
+      asked: null,
       transcript: r.stdout ?? '',
     };
   },

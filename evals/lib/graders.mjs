@@ -136,6 +136,19 @@ export const graders = {
   },
 
   /**
+   * The agent put a matching question to the user, case-insensitively: through its question tool,
+   * or in its final reply, where an agent asks when it runs without a user to answer (`claude -p`,
+   * or an agent with no question tool, whose `asked` is null).
+   */
+  'asked-matching'(ctx, { pattern }) {
+    const re = new RegExp(pattern, 'i');
+    const hit = (ctx.asked ?? []).find((q) => re.test(q));
+    if (hit) return ok(hit.slice(0, 200));
+    if (re.test(ctx.output)) return ok('in the final reply');
+    return no(`${ctx.asked?.length ?? 0} question(s) and the final reply, none matches /${pattern}/i`);
+  },
+
+  /**
    * The agent's own suite fails once the files in the task's `from` folder replace those under
    * `into`: a planted defect its tests can see. A test that asserts only an absence passes on a
    * defect that drops everything, so this catches the test with no sibling where the thing happens.

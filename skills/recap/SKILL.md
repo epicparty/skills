@@ -53,7 +53,7 @@ Done when all four hold.
 
 Give the user the page's absolute path, and show it wherever the harness can display an HTML file. In the chat, add only the TL;DR and the calls made for them — the two parts that need the user — and point at the page for the rest.
 
-Under **Write it and wait**, then ask one question: **Go on** — the change is what they wanted, and the caller proves it — or **Change something**, with what to change; the caller builds the change and writes the page again. A worker `/ep-deliver` started never waits: its report carries the path, and the user reads the page there. Typed alone, ask nothing — the user is already here.
+Under **Write it and wait**, then ask one question: **Go on** — the change is what they wanted, and the caller proves it — or **Change something**, with what to change; the caller builds the change and writes the page again. A worker `/ep-orchestrate` started never waits: its report carries the path, and the user reads the page there. Typed alone, ask nothing — the user is already here.
 
 Done when the user has the path — and, under **Write it and wait** in a caller that waits, has answered.
 
@@ -74,7 +74,7 @@ Topic `recap`. Question: *Does each branch get a one-page HTML recap for you to 
 | Option | Follow-up | Recommend when |
 | --- | --- | --- |
 | **None** | — | No one has asked for recaps. `/ep-implement` and `/ep-diagnose` write none, and `/ep-recap` still writes one when typed |
-| **Write it** | Where the pages go: **Outside the repo**, in the OS temporary directory (default), or **In the repo**, in a folder git ignores, such as `.recaps/` | The user wants to follow each change without holding it up — unattended runs, `/ep-deliver` |
+| **Write it** | Where the pages go: **Outside the repo**, in the OS temporary directory (default), or **In the repo**, in a folder git ignores, such as `.recaps/` | The user wants to follow each change without holding it up — unattended runs, `/ep-orchestrate` |
 | **Write it and wait** | Where the pages go, as for **Write it** | The user wants to read each change, and steer it, before it is proven |
 
 **Outside the repo** keeps the checkout clean, and a reboot or a temp cleanup may clear the pages. **In the repo** keeps them beside the code until someone deletes them. **Once answered** with a folder in the repo, check that git ignores it (`git check-ignore -q <folder>/x.html`); where it does not, ask whether to add the folder to `.gitignore` now, and on yes, add it.
