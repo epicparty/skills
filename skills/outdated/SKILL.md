@@ -77,6 +77,8 @@ Done when each scoped dependency is used, or listed as unused with where it is d
 
 The report lives in the reply only — a later `/ep-upgrade` in the same thread reads it from there, and another thread runs this skill again. It is read top-down: the highlights first, the detail by family after them. Every line holds one fact, and every version is exact, because `/ep-upgrade` takes the report as its plan.
 
+The example shows the shape; its packages, versions and claims are illustrative, so a real report draws every fact from steps 2 to 5.
+
 ```markdown
 **Quarantine:** 3 days, from `minimumReleaseAge`. **Scope:** the whole workspace — 80 of 112 packages behind, 12 families.
 
