@@ -1,5 +1,7 @@
 # Board
 
+**Contents:** [Stages](#stages) · [Labels drive the status, until the work starts](#labels-drive-the-status-until-the-work-starts) · [Rules](#rules) · [When the user asks](#when-the-user-asks) · [Checking the board](#checking-the-board) · [GitHub Projects commands](#github-projects-commands)
+
 How the `ep-*` skills keep a project board, where the **Tracker** setting (`/ep` `## Settings`) names one. Without a board, every rule here is skipped: the labels, the branches and the PRs carry the state. The project's own rules add to these and win where they differ.
 
 ## Stages

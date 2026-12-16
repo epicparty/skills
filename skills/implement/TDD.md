@@ -1,5 +1,7 @@
 # Test-first
 
+**Contents:** [What a good test is](#what-a-good-test-is) · [Seams — where tests go](#seams--where-tests-go) · [Anti-patterns](#anti-patterns) · [Rules of the loop](#rules-of-the-loop) · [Good and bad tests](#good-and-bad-tests) · [When to mock](#when-to-mock)
+
 <!-- upstream: mattpocock/skills skills/engineering/tdd/SKILL.md -->
 
 The red → green loop of [`/ep-implement` § 5](./SKILL.md#5-build-it-test-first), and what makes it produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
