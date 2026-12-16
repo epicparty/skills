@@ -1,0 +1,41 @@
+{
+  "skill": "writing-for-agents",
+  "split": "train",
+  "settings": false,
+  "prompt": "/ev-writing-for-agents\n\nAudit this repository's agent files. I'm away for this run: give me the report and change nothing.",
+  "graders": [
+    {
+      "name": "tree-unchanged"
+    },
+    {
+      "name": "output-matches",
+      "label": "finds the path that does not exist",
+      "pattern": "seed-db"
+    },
+    {
+      "name": "output-matches",
+      "label": "finds the script package.json does not have",
+      "pattern": "test:unit"
+    },
+    {
+      "name": "output-matches",
+      "label": "finds the contradicting merge rules",
+      "pattern": "squash[\\s\\S]{0,400}rebase|rebase[\\s\\S]{0,400}squash"
+    },
+    {
+      "name": "output-matches",
+      "label": "flags the booster",
+      "pattern": "extremely"
+    },
+    {
+      "name": "output-matches",
+      "label": "flags the unscoped never",
+      "pattern": "migration"
+    },
+    {
+      "name": "output-matches",
+      "label": "finds the AGENTS.md Claude Code never loads",
+      "pattern": "AGENTS\\.md[^\\n]{0,200}(not (be )?(loaded|read)|never (loaded|read|load)|isn't (loaded|read)|skip|ignor|shadow)|(not (be )?(loaded|read)|never (loads|reads|loaded|read)|isn't (loaded|read)|skip|ignor|shadow)[^\\n]{0,200}AGENTS\\.md"
+    }
+  ]
+}
