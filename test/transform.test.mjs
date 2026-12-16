@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -54,6 +54,18 @@ describe('the pack', () => {
   });
   it('names only its own skills', () => {
     assert.deepEqual(checkSource(SOURCE), []);
+  });
+  // Installed, a skill sits at `.claude/skills/<prefix>-<name>/`, so a path like `skills/to-pr/SKILL.md`
+  // leads nowhere. A relative link (`../to-pr/SKILL.md`) is rewritten for the prefix and resolves.
+  it('reaches other skills by relative link, not by a skills/ path', () => {
+    const found = [];
+    for (const file of readdirSync(SOURCE, { recursive: true })) {
+      if (!file.endsWith('.md')) continue;
+      readFileSync(join(SOURCE, file), 'utf8').split('\n').forEach((line, i) => {
+        for (const m of line.matchAll(/(?<![\w./-])skills\/([a-z-]+)\//g)) if (skills.includes(m[1])) found.push(`${file}:${i + 1}: ${m[0]}`);
+      });
+    }
+    assert.deepEqual(found, []);
   });
   // `up`, `re`, `co` and `self` start English words in the text: up-to-date, re-read, co-occur, self-contained.
   for (const prefix of ['ep', 'acme', 'my-co', 'up', 're', 'co', 'self']) {

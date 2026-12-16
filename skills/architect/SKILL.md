@@ -14,7 +14,7 @@ It reads what the work touches, not the whole codebase. A scan for refactors hap
 
 Two vocabularies carry every recommendation:
 
-- **The architecture's** — [`SEAMS.md`](../to-story/SEAMS.md): module, interface, depth, seam, adapter, leverage, locality, and its principles — the deletion test, "the interface is the test surface", "one adapter is a hypothetical seam, two are a real one". Use those terms exactly; never "component", "service", "API" or "boundary" for a module — a framework's own construct, such as a React component, keeps its name.
+- **The architecture's** — [`SEAMS.md`](../to-story/SEAMS.md): module, interface, depth, seam, adapter, leverage, locality, and its principles — the deletion test, "the interface is the test surface", "one adapter is a hypothetical seam, two are a real one". Use those terms exactly; its [Glossary](../to-story/SEAMS.md#glossary) lists the words each one replaces.
 - **The domain's** — the glossary, which names the modules worth naming, and the ADRs and standards, which hold decisions this skill does not re-litigate. `/ep`'s [`DECISIONS.md`](../router/DECISIONS.md) says where they live.
 
 ## 1. Frame the question

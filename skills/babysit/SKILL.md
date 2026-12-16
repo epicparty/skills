@@ -24,7 +24,7 @@ Done when you have the PR's number, or know the branch hasn't got one.
 
 Skip this step when the PR already exists — which is the usual case, since a sweep is normally the second thing to happen to a branch.
 
-Otherwise the branch needs a PR before there is anything to babysit. Opening one is its own job with its own rules — the title, the reviewer-facing body, the suite report, the board — and they live in [`/ep-to-pr`](../to-pr/SKILL.md). Read `skills/to-pr/SKILL.md` and follow it, then come back with the PR number.
+Otherwise the branch needs a PR before there is anything to babysit. Opening one is its own job with its own rules — the title, the reviewer-facing body, the suite report, the board — and they live in [`/ep-to-pr`](../to-pr/SKILL.md). Read [its skill file](../to-pr/SKILL.md) and follow it, then come back with the PR number.
 
 Done when the PR exists and you have its number.
 

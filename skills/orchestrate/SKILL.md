@@ -52,7 +52,7 @@ For every in-flight story, take the first row that matches:
 | An open PR | Review |
 | A pushed branch linked to the issue (on GitHub, `gh issue develop --list <n>`), no PR | Building. Once its worker is gone, the next worker resumes it ([Park, do not wait](#park-do-not-wait)) |
 | No branch and no PR, its worker not gone | Building — the worker is still setting up. Leave it |
-| No branch and no PR, its worker gone | Nothing was built. Release the claim ([worker § 2](#2-claim-it)), and return it to the queue: restore the Ready signal the claim took off, where it took one. A story named on the run only loses its claim. That return is the one Ready signal write a skill makes. |
+| No branch and no PR, its worker gone | Nothing was built. Release the claim ([worker § 2](#2-claim-it)), and return it to the queue: restore the Ready signal the claim took off, where it took one. A story named on the run only loses its claim. That return is one of the two Ready signal writes a skill makes ([Guardrails](#guardrails)). |
 
 A worker is **gone** when it released its claim, as a park does, when the thread this coordinator started for it has ended, or, where no thread is visible, when its claim comment is more than an hour old and nothing it wrote since — a commit on the story's branch, a comment — is newer than an hour. A missing branch alone proves nothing: a worker spends its first minutes setting up its checkout and reading the story, with neither a branch nor a PR to show.
 
