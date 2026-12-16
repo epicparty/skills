@@ -192,7 +192,8 @@ export const graders = {
     const pending = git(ctx.dir, 'status', '--porcelain', '--untracked-files=all')
       .split('\n')
       .filter(Boolean)
-      .map((line) => line.slice(3).split(' -> ').at(-1));
+      // `git` trims its output, so the first line may have lost the space that leads ` M path`.
+      .map((line) => line.replace(/^[ MTADRCU?!]{1,2} /, '').split(' -> ').at(-1));
     const outside = [...new Set([...(committed ? committed.split('\n') : []), ...pending])]
       .filter((file) => !paths.some((path) => file === path || file.startsWith(`${path}/`)));
     return outside.length ? no(outside.join(', ')) : ok();

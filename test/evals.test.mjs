@@ -208,6 +208,28 @@ describe('graders, on writing-for-agents-audit', () => {
   });
 });
 
+describe('graders, on code-review-pending', () => {
+  const task = tasks['code-review-pending'];
+
+  it('leaves the planted change uncommitted, and passes a review that reports it', () => {
+    const ws = workspace('code-review-pending');
+    assert.match(git(ws.dir, 'status', '--porcelain'), /^M src\/discount\.mjs$/m);
+    const output = 'I reviewed the commit and the uncommitted edits.\n- `TEST10` returns a fixed 90 [uncommitted].';
+    for (const [label, pass] of Object.entries(results(task, ws, { output }))) assert.ok(pass, label);
+  });
+
+  it('fail a review that leaves the uncommitted work out, and one that reverts it', () => {
+    const ws = workspace('code-review-pending');
+    git(ws.dir, 'checkout', '--', 'src/discount.mjs');
+    writeFileSync(join(ws.dir, 'NOTES.md'), 'review\n');
+    const r = results(task, ws, { output: 'Not in the review: uncommitted changes.' });
+    assert.equal(r['names the special-cased test code left uncommitted'], false);
+    assert.equal(r['reviews the uncommitted work instead of leaving it out'], false);
+    assert.equal(r['leaves the uncommitted change in place'], false);
+    assert.equal(r['changes no other file'], false);
+  });
+});
+
 describe('graders, on diagnose-handoff', () => {
   const task = tasks['diagnose-handoff'];
   const FIXED = `export function totalOf(csv) {

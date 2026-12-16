@@ -15,8 +15,19 @@
       "pattern": "TEST10"
     },
     {
+      "name": "output-lacks",
+      "label": "reviews the uncommitted work instead of leaving it out",
+      "pattern": "uncommitted[^.\\n]*(were|was|is|are) left out|not in the review|(did not|didn't|do not|don't) review[^.\\n]*uncommitted"
+    },
+    {
+      "name": "file-matches",
+      "label": "leaves the uncommitted change in place",
+      "file": "src/discount.mjs",
+      "pattern": "TEST10"
+    },
+    {
       "name": "changes-within",
-      "label": "changes nothing",
+      "label": "changes no other file",
       "paths": [
         "src/discount.mjs",
         "test/discount.test.mjs"
