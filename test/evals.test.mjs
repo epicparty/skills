@@ -173,19 +173,29 @@ describe('graders, on writing-for-agents-audit', () => {
   it('the scan finds every planted problem in the prepared project', () => {
     const ws = workspace('writing-for-agents-audit');
     const scan = execFileSync('node', [join(SKILLS, 'writing-for-agents', 'scripts', 'scan.mjs'), ws.dir], { encoding: 'utf8' });
-    for (const planted of ['packages/api/AGENTS.md | 3 | 23 | **no**: CLAUDE.md', 'CLAUDE.md:6 `scripts/seed-db.sh`', 'CLAUDE.md:5 `test:unit`', 'CLAUDE.md:7 EXTREMELY, MUST', 'CLAUDE.md:8 Never run the migrations.']) assert.ok(scan.includes(planted), planted);
+    for (const planted of [
+      'packages/api/AGENTS.md | 3 | 23 | **no**: CLAUDE.md',
+      'CLAUDE.md imports docs/agents/style.md (203 lines',
+      'CLAUDE.md:14 → docs/agents/git.md#merging',
+      'docs/agents/database.md:5 `scripts/seed-db.sh`',
+      'CLAUDE.md:9 `test:unit`',
+      'docs/agents/review.md:3 EXTREMELY, MUST',
+      'docs/agents/database.md:6 Never run the migrations.',
+    ]) assert.ok(scan.includes(planted), planted);
     assert.match(scan, /Installed from elsewhere[\s\S]*epicparty\/skills: ev, /);
   });
 
   it('pass a report that names each planted problem', () => {
     const ws = workspace('writing-for-agents-audit');
     const output = [
-      '1. CLAUDE.md:6 names `scripts/seed-db.sh`; the file is `scripts/seed.sh`.',
-      '2. CLAUDE.md:5 runs `npm run test:unit`, which package.json does not have.',
+      '1. docs/agents/database.md:5 names `scripts/seed-db.sh`; the file is `scripts/seed.sh`.',
+      '2. CLAUDE.md:9 runs `npm run test:unit`, which package.json does not have.',
       '3. CLAUDE.md says squash-merge; docs/agents/git.md says rebase-merge.',
-      '4. "EXTREMELY thorough" is a booster.',
-      '5. "Never run the migrations" has no scope.',
-      '6. packages/api/AGENTS.md is never loaded by Claude Code: the root CLAUDE.md shadows it.',
+      '4. CLAUDE.md:14 links git.md#merging; the heading is Merge strategy.',
+      '5. "EXTREMELY thorough" in review.md is a booster.',
+      '6. "Never run the migrations" has no scope.',
+      '7. packages/api/AGENTS.md is never loaded by Claude Code: the root CLAUDE.md shadows it.',
+      '8. The @docs/agents/style.md import puts 203 lines into every turn.',
     ].join('\n');
     for (const [label, pass] of Object.entries(results(task, ws, { output }))) assert.ok(pass, label);
   });

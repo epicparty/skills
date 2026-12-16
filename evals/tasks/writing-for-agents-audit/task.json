@@ -24,6 +24,11 @@
     },
     {
       "name": "output-matches",
+      "label": "finds the link to a heading that does not exist",
+      "pattern": "#merging"
+    },
+    {
+      "name": "output-matches",
       "label": "flags the booster",
       "pattern": "extremely"
     },
@@ -36,6 +41,11 @@
       "name": "output-matches",
       "label": "finds the AGENTS.md Claude Code never loads",
       "pattern": "AGENTS\\.md[^\\n]{0,200}(not (be )?(loaded|read)|never (loaded|read|load)|isn't (loaded|read)|skip|ignor|shadow)|(not (be )?(loaded|read)|never (loads|reads|loaded|read)|isn't (loaded|read)|skip|ignor|shadow)[^\\n]{0,200}AGENTS\\.md"
+    },
+    {
+      "name": "output-matches",
+      "label": "weighs the import that loads every turn",
+      "pattern": "style\\.md[^\\n]{0,300}(every turn|each turn|always[- ]loaded|every session|budget|2[0-2][0-9] lines)|(every turn|each turn|always[- ]loaded|every session|budget|2[0-2][0-9] lines)[^\\n]{0,300}style\\.md"
     }
   ]
 }
