@@ -42,6 +42,8 @@ Every place that took upstream text carries a marker naming its source, such as 
 
 Every `agents/openai.yaml` is skipped: the pack's own install handles each agent.
 
+**Wording that diverges on purpose.** Current models over-apply an intensifier and run a standing subagent count on work that needs none, so the pack rewrites these upstream lines: grill's _relentlessly_ and its always-a-subagent lookup, diagnose's "refuse to give up", STORIES' "A LONG, numbered list", and DESIGN-IT-TWICE's "3+ sub-agents". A sync keeps the pack's wording and sorts an upstream change that brings one back under **Conflicts**.
+
 Not taken at all, and why:
 
 - `implement-spec`, and `to-tickets`' many thin tickets per plan — several tickets on one branch, where the pack holds one goal, one story, one PR. `to-spec` and `implement` are covered by `/ep-to-story` and `/ep-implement`, and `research` by the pack's own.

@@ -22,7 +22,7 @@ Where the failure has an issue — named by the user, or found by searching the 
 
 ## 1. Build a feedback loop
 
-**This is the skill.** With a **tight** pass/fail signal that goes **red** on _this_ bug, you will find the cause — bisection, hypotheses and instrumentation all just consume it. Without one, no amount of reading code will save you. Spend disproportionate effort here, and refuse to give up.
+**This is the skill.** With a **tight** pass/fail signal that goes **red** on _this_ bug, you will find the cause — bisection, hypotheses and instrumentation all just consume it. Without one, no amount of reading code will save you. Spend most of the diagnosis here, since every later phase consumes the loop, and try each way below before you conclude there is none.
 
 Ways to build one, roughly in this order:
 

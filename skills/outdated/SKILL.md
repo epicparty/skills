@@ -47,7 +47,7 @@ Done when every scoped package has a target with its publish date, or reads as c
 
 Read every release between the current version and the target. A breaking change ships in a middle release as often as in the last one. Sources, in order: the GitHub releases (`gh release list -R <owner>/<repo>`, the repository from `pnpm view <pkg> repository.url`), the `CHANGELOG.md`, then the migration guide of each major.
 
-Fan the reading out: subagents in parallel, one per large family and one per handful of small ones, each given its packages and their version spans. Each returns, per package:
+When the update spans several families, fan the reading out: subagents in parallel, one per large family and one per handful of small ones, each given its packages and their version spans. A single family you read yourself. Each returns, per package:
 
 - **Breaking** — each change that touches our code, with the files it hits (`rg` the imports).
 - **Deprecated** — each API we call that the span deprecates, with its replacement and the files that call it.

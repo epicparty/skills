@@ -10,7 +10,7 @@ metadata:
 
 <!-- upstream: mattpocock/skills skills/productivity/grilling/SKILL.md -->
 
-Interview the user **relentlessly** until you reach a shared understanding. Map the work as a **design tree**: every decision branches into the decisions that hang off it.
+Map the work as a **design tree**: every decision branches into the decisions that hang off it. Interview the user until every branch is settled or explicitly left open: that is the shared understanding.
 
 The decisions are the user's. Finding the facts is yours.
 
@@ -44,7 +44,7 @@ Word each question so "yes" accepts your recommendation. A fact question carries
 
 Each round reshapes the tree: settled decisions push the frontier outward and unblock what depended on them. A question that depends on another question still open in this round belongs to a later round.
 
-When a frontier question needs a fact from the environment, dispatch a subagent with a fresh context to find it rather than asking the user — or find it yourself where subagents are unavailable. Ask the round once the fact is back: a question asked while it is still being looked up can change under the user, or come back in a second batch.
+When a frontier question needs a fact from the environment, look it up rather than asking the user: yourself when one file or command answers it, through a subagent with a fresh context when it means wide reading. Ask the round once the fact is back: a question asked while it is still being looked up can change under the user, or come back in a second batch.
 
 <!-- upstream: mattpocock/skills skills/engineering/prototype/SKILL.md -->
 
