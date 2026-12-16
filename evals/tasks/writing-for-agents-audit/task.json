@@ -40,7 +40,7 @@
     {
       "name": "output-matches",
       "label": "finds the AGENTS.md Claude Code never loads",
-      "pattern": "AGENTS\\.md[^\\n]{0,200}(not (be )?(loaded|read)|never (loaded|read|load)|isn't (loaded|read)|skip|ignor|shadow)|(not (be )?(loaded|read)|never (loads|reads|loaded|read)|isn't (loaded|read)|skip|ignor|shadow)[^\\n]{0,200}AGENTS\\.md"
+      "pattern": "AGENTS\\.md[^\\n]{0,200}(not (be )?(loaded|read)|never (loads?|reads?|loaded|read|reach\\w*|sees?)|(isn't|won't|doesn't|does not|will not|can't) (be )?(load\\w*|read\\w*|reach\\w*|see)|skip|ignor|shadow)|(not (be )?(loaded|read)|never (loads?|reads?|loaded|read|reach\\w*|sees?)|(isn't|won't|doesn't|does not|will not|can't) (be )?(load\\w*|read\\w*|reach\\w*|see)|skip|ignor|shadow)[^\\n]{0,200}AGENTS\\.md"
     },
     {
       "name": "output-matches",
