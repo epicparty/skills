@@ -2,7 +2,7 @@
 
 Parts of this pack are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and from [backnotprop/pstack](https://github.com/backnotprop/pstack), each under its MIT license ([`NOTICE`](./NOTICE)). This file records where each upstream file went, and the upstream commit it was last synced from. It is for maintainers: the CLI does not install it.
 
-**Synced from:** `abeeaf95660ba9e8b7c753eb38f441ca707a8823` (2026-11-19).
+**Synced from:** `0cf239c83ccd814b53e8d526dd7bef0e9a49aca3` (2026-12-16).
 
 ## Where each file went
 
@@ -32,9 +32,10 @@ Every place that took upstream text carries a marker naming its source, such as 
 | `skills/engineering/resolving-merge-conflicts/SKILL.md` | `skills/router/GIT.md` `## Catching up with the default branch` | Merged. Deleted upstream at `daa01d8`; nothing left to sync. |
 | `skills/engineering/triage/SKILL.md`, `OUT-OF-SCOPE.md` | `skills/triage/SKILL.md` §§ 1, 2 and 7 | Ideas only, in the pack's words: resume from an earlier triage note; reproduce a bug's claim; surface an earlier refusal, kept as an ADR rather than in `.out-of-scope/`; the two-part needs-info note; a marker on every comment it posts. Its state machine and labels stay the pack's own. |
 | `skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md` | `skills/to-story/SPLITTING.md` `## GitHub mechanics`, and `skills/router/SKILL.md` **Tracker** | The native `gh` sub-issue and blocking flags, with the REST calls kept for an older `gh`; the fork check. |
+| `skills/engineering/code-review/SKILL.md` | `skills/code-review/SKILL.md` §§ 1 and 4 | Ideas only: the diff reads the working tree with the commits (`git diff --merge-base`) plus the untracked files, and the sub-agents' reports carry no word cap. The two-axis review itself is the pack's own. |
 | `skills/engineering/pr/SKILL.md` | `skills/to-pr/PICTURES.md`, and `skills/to-pr/SKILL.md` § 4 | Ideas only: the menu of pictures (by way of Dex Horthy's `show-me`, credited in upstream's `CREDITS.md`), before-and-after proof, and **Merge danger** — the door and the blast radius, fed by `/ep-code-review`. Its template is not taken: the pack's body keeps its own headings, and `/ep-babysit` holds a one-way door. |
 | `skills/engineering/retro/SKILL.md` | `skills/retro/SKILL.md` | Reshaped into the pack's steps: moments with citations, the lenses, each fix on `writing-for-agents`' rung ladder, accepted fixes leaving as stories or branches. The pack lens is new. |
-| `skills/in-progress/chief-of-staff/SKILL.md` | `skills/retro/SKILL.md` § 1 | One idea: retro the parked runs first, then one in five. |
+| `skills/in-progress/ea/SKILL.md` (was `chief-of-staff`) | `skills/retro/SKILL.md` § 1 | One idea: retro the parked runs first, then one in five. |
 | `skills/engineering/prototype/SKILL.md` | `skills/grill/SKILL.md` § 2 | Cut down to its shared rules, as a way to answer a question that has to be seen. `LOGIC.md` and `UI.md` are not taken. |
 | `skills/engineering/ask-matt/PHASE-BOUNDARIES.md` | `skills/router/SKILL.md` § 4, **Context hygiene** | The decision at a boundary, and its order: continue, clear, hand off, compact. |
 | `skills/in-progress/claude-handoff/SKILL.md` | `skills/router/SKILL.md` `## Hand off` | One idea: offer to start the fresh agent with the document. |
@@ -43,10 +44,10 @@ Every `agents/openai.yaml` is skipped: the pack's own install handles each agent
 
 Not taken at all, and why:
 
-- `implement-spec`, and `to-tickets`' many thin tickets per plan — several tickets on one branch, where the pack holds one goal, one story, one PR. `to-spec` and `implement` are covered by `/ep-to-story` and `/ep-implement`, and `code-review` and `research` by the pack's own.
+- `implement-spec`, and `to-tickets`' many thin tickets per plan — several tickets on one branch, where the pack holds one goal, one story, one PR. `to-spec` and `implement` are covered by `/ep-to-story` and `/ep-implement`, and `research` by the pack's own.
 - `wayfinder` — a map of decisions across many sessions; the pack writes an epic by hand ([`SPLITTING.md`](./skills/to-story/SPLITTING.md)).
 - `git-guardrails-claude-code` — it blocks `git push`, which `/ep-ship` runs.
-- `wizard`, `teach`, `wait-what`, `to-questionnaire`, `loop-me`, `software-factory`, `setup-pre-commit`, `setup-ts-deep-modules`, the `writing-*` skills and the `misc` course tooling — outside a delivery pack.
+- `wizard`, `teach`, `wait-what`, `to-questionnaire`, `loop-me`, `software-factory`, `setup-ts-deep-modules`, `ea`'s memory wiki and recurring jobs, `perfect-docs` (a human docs site's target state), the `writing-*` skills and the `misc` course tooling — outside a delivery pack.
 
 A project that wants one installs it from upstream.
 

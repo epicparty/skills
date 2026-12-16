@@ -44,7 +44,7 @@ Word each question so "yes" accepts your recommendation. A fact question carries
 
 Each round reshapes the tree: settled decisions push the frontier outward and unblock what depended on them. A question that depends on another question still open in this round belongs to a later round.
 
-When a frontier question needs a fact from the environment, dispatch a subagent with a fresh context to find it rather than asking the user — or find it yourself where subagents are unavailable. Do not block on it: only the questions downstream of that fact wait, and the rest of the frontier goes out now.
+When a frontier question needs a fact from the environment, dispatch a subagent with a fresh context to find it rather than asking the user — or find it yourself where subagents are unavailable. Ask the round once the fact is back: a question asked while it is still being looked up can change under the user, or come back in a second batch.
 
 <!-- upstream: mattpocock/skills skills/engineering/prototype/SKILL.md -->
 
@@ -56,7 +56,7 @@ When a frontier question needs a fact from the environment, dispatch a subagent 
 
 The question goes in the next round with the prototype beside it. The answer is the decision; the story names the branch so the next agent can open it.
 
-Done when the frontier is empty — every branch of the tree visited, nothing silently assumed — and the user confirms you have reached a shared understanding: list the decisions in a few lines and ask whether they capture it. Start no work on it — no story, no code — before that; the glossary and ADR writes of § 3 happen during the rounds.
+Done when the frontier is empty — every branch of the tree visited, every fact looked up, nothing silently assumed — and the user confirms you have reached a shared understanding: list the decisions in a few lines and ask whether they capture it. Start no work on it — no story, no code — before that; the glossary and ADR writes of § 3 happen during the rounds.
 
 ## 3. Hold the language, in every round
 
