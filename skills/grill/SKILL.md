@@ -69,7 +69,7 @@ The words settled in a grilling outlive it. Keep them sharp while you ask:
 - **Invent scenarios.** Stress-test the relationships between concepts with concrete edge cases that force the boundaries into the open.
 - **Check the code.** When the user states how something works, check whether the code agrees, and surface a contradiction: "Your code cancels whole Orders, but you said partial cancellation is possible — which is right?"
 
-Write as you go, never batched: a resolved term goes into the glossary at once, and a decision that meets the three-part test in [`DECISIONS.md`](../router/DECISIONS.md#writing-an-adr) is offered as an ADR. Most decisions belong in the story instead, and `DECISIONS.md` says which home is which.
+Write as you go, never batched: a resolved term goes into the glossary at once, in the shape of [`GLOSSARY-FORMAT.md`](../router/GLOSSARY-FORMAT.md), and a decision that meets the three-part test in [`DECISIONS.md`](../router/DECISIONS.md#writing-an-adr) is offered as an ADR. Most decisions belong in the story instead, and `DECISIONS.md` says which home is which.
 
 A request only to pin a term or record a decision is this step alone: settle it with the user, write it, and report where it went.
 

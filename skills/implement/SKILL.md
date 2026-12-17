@@ -64,7 +64,7 @@ Done when every numbered story has a row in the map naming its level and its set
 
 ## 5. Build it test-first
 
-Build at the seams the story agreed, by [`TDD.md`](./TDD.md) — one red-green slice at a time, working the map row by row. Read it before the first test.
+Build at the seams the story agreed — named in the terms of [`SEAMS.md`](../to-story/SEAMS.md) — by [`TDD.md`](./TDD.md) — one red-green slice at a time, working the map row by row. Read it before the first test.
 
 Test the externally observable behaviour, never the implementation. Reuse the fixtures, page objects and factories the suite already has, and copy the prior art the story pointed at rather than inventing a new test shape beside it.
 
