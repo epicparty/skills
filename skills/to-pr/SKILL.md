@@ -71,7 +71,7 @@ Done when a reviewer who has not seen the issue would know why the branch exists
 
 Push the branch, then open the PR against the base — **ready for review, not a draft**. A draft can never reach the gate, and a PR nobody was asked to review is a PR that sits.
 
-Then, where the project keeps a board, move the issue to the Review stage (`/ep`'s [`BOARD.md`](../router/BOARD.md)). Do it now rather than after CI goes green: review covers "PR open, awaiting CI and review", so an amber build belongs there too.
+Then, where the project keeps a board, move the issue to the Review stage now, not after CI goes green (`/ep`'s [`BOARD.md`](../router/BOARD.md) `## Rules` says why).
 
 Report the PR number and URL, then hand to [`/ep-ship`](../ship/SKILL.md), which sweeps it to merged and follows it into production.
 
