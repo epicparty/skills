@@ -39,8 +39,6 @@ Read each skill's `## Settings` section. A skill without one has nothing to ask,
 
 Two skills that declare the same topic and heading share one setting: propose it once. Where their questions or options differ, name both skills and show the difference under its row in § 5, because one of them has drifted.
 
-Compare the numbered steps at the top of each `## Settings` section that has them, too. They are copies of one procedure, so each skill runs alone. A copy that differs from the others is drift: name the skill and the step in the report.
-
 Done when every setting is listed with its topic, its heading and the skills that declare it.
 
 ## 3. Find the settings home
