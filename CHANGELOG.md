@@ -1,5 +1,13 @@
 # @epicparty/skills
 
+## 0.13.1
+
+### Patch Changes
+
+- [#56](https://github.com/epicparty/skills/pull/56) [`9cbab9f`](https://github.com/epicparty/skills/commit/9cbab9fc41826b13dbde6d0defc3def8077215fc) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `diagnose`: asks for several ranked hypotheses instead of three to five, and for one when the repro already points at a single cause.
+
+- [#53](https://github.com/epicparty/skills/pull/53) [`fab3b9c`](https://github.com/epicparty/skills/commit/fab3b9c7fdd0a40b84b896add98192708e20d032) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `setup`: no longer compares the settings steps each skill carries; the pack's tests keep those copies identical before a release.
+
 ## 0.13.0
 
 ### Minor Changes
