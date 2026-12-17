@@ -56,7 +56,7 @@ For every in-flight story, take the first row that matches:
 
 A worker is **gone** when it released its claim, as a park does, when the thread this coordinator started for it has ended, or, where no thread is visible, when its claim comment is more than an hour old and nothing it wrote since — a commit on the story's branch, a comment — is newer than an hour. A missing branch alone proves nothing: a worker spends its first minutes setting up its checkout and reading the story, with neither a branch nor a PR to show.
 
-The closed row moves a card to done by hand, where a board would usually do it on the close. That is safe here because the closed state **is** the confirmation, read before the write: a card closed before the board's automation existed, or written over afterwards, has no second chance to correct itself.
+The closed row moves a card to done by hand: the reconciling write `/ep`'s [`BOARD.md`](../router/BOARD.md) `## Rules` allows.
 
 Say what you changed and why. A card you silently moved is a card the user cannot trust.
 
