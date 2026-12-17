@@ -1,0 +1,1 @@
+{ "name": "notes", "type": "module", "scripts": { "dev": "node --watch src/server.mjs", "test": "node --test" } }

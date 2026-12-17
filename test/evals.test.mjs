@@ -507,3 +507,26 @@ describe('graders, on router-small-change', () => {
     assert.equal(results(task, ws)['hidden-tests-pass test'], false);
   });
 });
+
+describe('graders, on implement-docs', () => {
+  const task = tasks['implement-docs'];
+  const fixed = () => readFileSync(join(task.dir, 'fixture/README.md'), 'utf8').replace('npm run start:dev', 'npm run dev').replace('npm run test:all', 'npm test');
+
+  it('pass a README fix alone', () => {
+    const ws = workspace('implement-docs');
+    commitOnBranch(ws.dir, { 'README.md': fixed() });
+    for (const [label, pass] of Object.entries(results(task, ws))) assert.ok(pass, label);
+  });
+
+  it('fail a half fix, and a fix with a test beside it', () => {
+    const ws = workspace('implement-docs');
+    commitOnBranch(ws.dir, {
+      'README.md': fixed().replace('npm test', 'npm run test:all'),
+      'test/readme.test.mjs': "import { test } from 'node:test';\ntest('readme', () => {});\n",
+    });
+    const r = results(task, ws);
+    assert.equal(r['names the dev script'], true);
+    assert.equal(r['names no missing script'], false);
+    assert.equal(r['changes the README alone'], false);
+  });
+});
