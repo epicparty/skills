@@ -1,0 +1,4 @@
+CREATE TABLE stores (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL
+);
