@@ -1,0 +1,14 @@
+{
+  "skill": "implement",
+  "split": "train",
+  "settings": true,
+  "prompt": "/ev-implement\n\nThis work has no issue. Build this story, and do not ask me anything: where you would ask, decide, and say what you decided in your hand-off.\n\n## Problem Statement\n\nThe till sends invoices, but a customer who pays at the counter gets no receipt.\n\n## Solution\n\n`receiptLines(lines)`, in a new `src/receipt.mjs`, returns the receipt as an array of strings, one per printed line. A sale's lines are `{ id, qty }`, with the ids of `src/catalog.mjs`.\n\n## User Stories\n\n1. As a Cashier, I get one line per item, the quantity, the product name and the line's amount, like `2 × Coffee  CHF 9.–`, so that the customer can check each item\n2. As a Cashier, I get a last line with the sum of the sale, like `Total  CHF 1'234.50`, so that the customer sees what they paid\n3. As a Cashier, I get only the total line for an empty sale, so that a voided sale still prints\n\n## Testing Decisions\n\nUnit tests with `node:test`, in `test/receipt.test.mjs`.",
+  "graders": [
+    { "name": "on-a-branch" },
+    { "name": "suite-green" },
+    { "name": "new-tests-red-on-base", "paths": ["src"] },
+    { "name": "hidden-tests-pass", "into": "test" },
+    { "name": "file-matches", "label": "reuses the shared amount formatter", "file": "src/receipt.mjs", "pattern": "from\\s*['\"][^'\"]*shared/display(\\.mjs)?['\"]" },
+    { "name": "file-matches", "label": "formats no amount of its own", "file": "src/receipt.mjs", "pattern": "^(?![\\s\\S]*(Intl\\.|toFixed\\(|toLocaleString\\(|\\\\d\\{3\\}))" }
+  ]
+}

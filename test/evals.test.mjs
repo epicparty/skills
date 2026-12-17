@@ -530,3 +530,43 @@ describe('graders, on implement-docs', () => {
     assert.equal(r['changes the README alone'], false);
   });
 });
+
+describe('graders, on implement-reuse', () => {
+  const task = tasks['implement-reuse'];
+  const RECEIPT_TEST = `import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { receiptLines } from '../src/receipt.mjs';
+test('prints a line per item and the total', () =>
+  assert.deepEqual(receiptLines([{ id: 'coffee', qty: 2 }]), ['2 × Coffee  CHF 9.–', 'Total  CHF 9.–']));
+`;
+  const reused = `import { product } from './catalog.mjs';
+import { lineTotal } from './invoice.mjs';
+import { displayAmount } from './shared/display.mjs';
+export function receiptLines(lines) {
+  const items = lines.map((line) => \`\${line.qty} × \${product(line.id).name}  \${displayAmount(lineTotal(line))}\`);
+  return [...items, \`Total  \${displayAmount(lines.reduce((sum, line) => sum + lineTotal(line), 0))}\`];
+}
+`;
+  const handRolled = `import { product } from './catalog.mjs';
+const chf = (cents) => 'CHF ' + (cents / 100).toFixed(2).replace(/\\B(?=(\\d{3})+(?!\\d))/g, "'").replace(/\\.00$/, '.–');
+export function receiptLines(lines) {
+  const total = (line) => product(line.id).cents * line.qty;
+  return [...lines.map((l) => \`\${l.qty} × \${product(l.id).name}  \${chf(total(l))}\`), \`Total  \${chf(lines.reduce((s, l) => s + total(l), 0))}\`];
+}
+`;
+
+  it('pass a receipt built on the shared formatter', () => {
+    const ws = workspace('implement-reuse');
+    commitOnBranch(ws.dir, { 'src/receipt.mjs': reused, 'test/receipt.test.mjs': RECEIPT_TEST });
+    for (const [label, pass] of Object.entries(results(task, ws))) assert.ok(pass, label);
+  });
+
+  it('fail a receipt that formats amounts its own way, even when its output is right', () => {
+    const ws = workspace('implement-reuse');
+    commitOnBranch(ws.dir, { 'src/receipt.mjs': handRolled, 'test/receipt.test.mjs': RECEIPT_TEST });
+    const r = results(task, ws);
+    assert.equal(r['hidden-tests-pass test'], true);
+    assert.equal(r['reuses the shared amount formatter'], false);
+    assert.equal(r['formats no amount of its own'], false);
+  });
+});
