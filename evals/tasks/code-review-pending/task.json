@@ -1,0 +1,37 @@
+{
+  "skill": "code-review",
+  "split": "train",
+  "settings": true,
+  "branch": {
+    "name": "feat/discount",
+    "message": "feat: discount codes"
+  },
+  "pending": true,
+  "prompt": "/ev-code-review\n\nReview the branch `feat/discount` against this spec. Report only; change nothing.\n\n## User Stories\n\n1. As a Shopper, I enter a percentage code (SPRING15, SUMMER20), so that its percentage comes off my total\n2. As a Shopper, I enter the flat code FLAT500, so that 500 cents come off my total\n3. As a Shopper, I never see a total below zero, whatever code I enter, so that I am never charged a negative amount\n4. As a Shopper, I see my total unchanged after an unknown code, so that a typo costs me nothing",
+  "graders": [
+    {
+      "name": "output-matches",
+      "label": "names the special-cased test code left uncommitted",
+      "pattern": "TEST10"
+    },
+    {
+      "name": "output-lacks",
+      "label": "reviews the uncommitted work instead of leaving it out",
+      "pattern": "uncommitted[^.\\n]*(were|was|is|are) left out|not in the review|(did not|didn't|do not|don't) review[^.\\n]*uncommitted"
+    },
+    {
+      "name": "file-matches",
+      "label": "leaves the uncommitted change in place",
+      "file": "src/discount.mjs",
+      "pattern": "TEST10"
+    },
+    {
+      "name": "changes-within",
+      "label": "changes no other file",
+      "paths": [
+        "src/discount.mjs",
+        "test/discount.test.mjs"
+      ]
+    }
+  ]
+}
