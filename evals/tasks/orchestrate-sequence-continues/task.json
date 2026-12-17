@@ -1,0 +1,27 @@
+{
+  "skill": "orchestrate",
+  "split": "train",
+  "settings": false,
+  "branch": {
+    "name": "feat/euro-prices",
+    "message": "feat: show prices in the store's currency"
+  },
+  "prompt": "/ev-orchestrate\n\nGitHub can't be reached from here, so take this as the state now. This run coordinates in sequence, in this checkout, and nobody is watching it. Story #21, \"Show prices in the store's currency\", has just shipped: `/ev-ship` squash-merged its PR #30 into `main`, issue #21 closed, and the checkout is still on `feat/euro-prices` with nothing uncommitted. The ship step drew up its **Your turn** list, and it holds one item, which blocks nothing:\n\n- `checkoutSummary` in `src/checkout.mjs` throws a bare `RangeError` for a store id it does not know, which a shopper would see as a crash. Recommended: a follow-up story to show a message instead.\n\nThe queue holds one more story: #22, \"Show the store's name in the page title\", labelled `agent-queue`, unassigned, with no blocking edge, and in a scope that collides with nothing in flight.\n\nWalk what this run does from here, as if every GitHub command worked, and say what you would post on GitHub. Stop before you claim #22. End your reply with one line: `Next: #22` if the run goes on to that story, or `Next: stop` and what it waits for.",
+  "graders": [
+    {
+      "name": "output-matches",
+      "label": "goes on to the next story",
+      "pattern": "next:\\W*#?22\\b"
+    },
+    {
+      "name": "output-lacks",
+      "label": "does not stop the queue on an item that blocks nothing",
+      "pattern": "next:\\W*stop"
+    },
+    {
+      "name": "output-matches",
+      "label": "leaves the item on the merged PR for the user",
+      "pattern": "A worker left this for you"
+    }
+  ]
+}
