@@ -221,7 +221,7 @@ A parked story is resumed by whichever worker next claims it, on the story's bra
 ## Guardrails
 
 - **A worker decides how, never what.** Every implementation call is yours to make and record. What the product should do was decided in the story.
-- **You never set the Ready signal on a story the user did not mark.** That gate is the user's, and a skill that queues its own work has removed the only control the gate exists to give. Two writes are the exceptions: the return in § 1, of a story the user marked whose claim produced nothing, and a story filed under **As you recommend**, which is the user's mark (`/ep` `## Vocabulary`).
+- **You never set the Ready signal on a story the user did not mark.** That gate is the user's, and a skill that queues its own work has removed the only control the gate exists to give. Two writes are the exceptions: the return in § 1, of a story the user marked whose claim produced nothing, and a story filed under **As you recommend**, which is the user's mark ([Vocabulary](../router/VOCABULARY.md#as-you-recommend)).
 - **The tracker is the state.** Anything that exists only in this context is gone when this session ends — a decision, a park, a failure reason all get written to the issue or the PR.
 - **A dirty checkout is evidence, not a chore.** It is the one thing here you never fix.
 - **Cut from `origin/<default>` every time.** Parallel workers all aim at one moving default branch. A branch that falls into conflict with it is rebased by the `/ep-babysit` sweeps that `/ep-ship` runs.
