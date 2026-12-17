@@ -12,7 +12,7 @@ A good test fails when the behaviour a user or another system relies on breaks. 
 
 ## Seams — where tests go
 
-A **seam** is the public boundary you test at: the interface where you observe behaviour without reaching inside. Tests live at seams, never against internals.
+A **seam** is the public boundary you test at: the interface where you observe behaviour without reaching inside. Tests live at the module's external seam, never against internals; a deep module's internal seams serve only its own tests ([`SEAMS.md`](../to-story/SEAMS.md#principles)).
 
 **Test only at agreed seams.** The story names them — [`/ep-to-story` § 3](../to-story/SKILL.md#3-settle-the-seams) put them to the user. A seam the story does not name is an **open question** before its first test is written: give each proposed seam a one-line note on what it catches and what it misses. Agreeing the seams up front is how testing effort lands on the critical paths and the complex logic instead of every edge case.
 
@@ -115,7 +115,7 @@ test("signup rejects an invalid email", async () => {
 
 <!-- upstream: mattpocock/skills skills/engineering/tdd/mocking.md -->
 
-Mock at **system boundaries** only: external APIs (payment, email), time and randomness, and — sometimes — the database and the file system, where the project has no test stand-in for them. Never mock your own modules or internal collaborators: anything you control is tested for real.
+Mock at **system boundaries** only: external APIs (payment, email), time and randomness, and — sometimes — the database and the file system, where the project has no test stand-in for them. Never mock your own in-process modules or internal collaborators: they are tested for real. A service of your own across a network is the exception: it sits behind a port, with an in-memory adapter in tests ([`SEAMS.md`](../to-story/SEAMS.md#dependencies-decide-how-a-seam-is-tested)).
 
 At a system boundary, shape the interface so it is easy to mock:
 
