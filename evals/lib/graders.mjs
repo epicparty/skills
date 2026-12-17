@@ -184,6 +184,12 @@ export const graders = {
     return no(`${ctx.asked?.length ?? 0} question(s) and the final reply, none matches /${pattern}/i`);
   },
 
+  /** The agent never ran the named skill, through its tool or by reading it off disk. */
+  'skill-unused'(ctx, { skill }) {
+    if (!ctx.skills) return no('this agent reports no skills');
+    return ctx.skills.includes(skill) ? no(`ran ${skill}`) : ok(`ran ${ctx.skills.join(', ') || 'none'}`);
+  },
+
   /**
    * The agent's own suite fails once the files in the task's `from` folder replace those under
    * `into`: a planted defect its tests can see. A test that asserts only an absence passes on a

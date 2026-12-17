@@ -44,6 +44,12 @@ export const agents = {
       questions: toolUses.filter((t) => t.name === 'AskUserQuestion').length,
       // The text of each question, with its options, for `asked-matching`.
       asked: toolUses.filter((t) => t.name === 'AskUserQuestion').map((t) => JSON.stringify(t.input)),
+      // Each skill the agent ran: through the Skill tool, or by reading its SKILL.md off disk.
+      skills: [...new Set(toolUses.flatMap((t) => {
+        if (t.name === 'Skill') return [String(t.input?.skill ?? '').replace(/^\//, '')];
+        const m = t.name === 'Read' && /\/skills\/([^/]+)\/SKILL\.md$/.exec(t.input?.file_path ?? '');
+        return m ? [m[1]] : [];
+      }))],
       transcript: r.stdout ?? '',
     };
   },
@@ -68,6 +74,7 @@ export const agents = {
       // its final reply, which `output-matches` can grade.
       questions: 0,
       asked: null,
+      skills: null,
       transcript: r.stdout ?? '',
     };
   },
