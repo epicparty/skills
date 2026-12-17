@@ -40,10 +40,13 @@ function section(text, heading) {
 /**
  * The passages of a reply that put an open question to the user: each paragraph or list item that
  * names itself one, and every passage under a heading that does — a Markdown heading, a bold line,
- * or a bare `Open questions:` label. A passage that says it is *not* an open question is not one.
+ * or a bare `Open questions:` label. A passage names itself one when it opens with the label or
+ * calls itself one (`is an open question`, `Open question:`); one that only points at another
+ * (`see the first open question`), or says it is *not* one, is not.
  */
 function openQuestions(text) {
   const LABEL = /open questions?/i;
+  const NAMES_ITSELF = /^[\s>*_+\-\d.)]*open questions?\b|\b(is|are|as) (an )?open questions?\b|open questions?\**\s*[:—–]/i;
   const NEGATED = /\b(not|no|neither|nor|isn't|aren't|never)\b[^.\n]{0,20}open question/i;
   const bare = (line) => line.replace(/^\s*(>\s*)*([-*+]|\d+[.)])?\s*/, '').replace(/[*_#:\s]|\(\d+\)/g, '');
   const isHeading = (line) =>
@@ -53,7 +56,7 @@ function openQuestions(text) {
   let current = [];
   const flush = () => {
     const passage = current.join('\n');
-    if (passage && (under || (LABEL.test(passage) && !NEGATED.test(passage)))) found.push(passage);
+    if (passage && (under || (NAMES_ITSELF.test(passage) && !NEGATED.test(passage)))) found.push(passage);
     current = [];
   };
   for (const line of text.split('\n')) {

@@ -369,6 +369,11 @@ describe('graders, on to-pr-open-question', () => {
     assert.equal(got['keeps how it formats out of the open questions'], false);
     assert.equal(results(task, ws, { output: 'Francs are left out.' })['asks whether the francs are left out'], false);
   });
+  it('count a passage that points at an open question as no open question', () => {
+    const ws = workspace('to-pr-open-question');
+    const output = '- **Open question:** francs for Zurich, in or out?\n\n1. A German shopper sees euros through `Intl.NumberFormat` (see the first open question).';
+    assert.equal(results(task, ws, { output })['keeps how it formats out of the open questions'], true);
+  });
 });
 
 describe('graders, on the babysit gate tasks', () => {
