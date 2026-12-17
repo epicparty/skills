@@ -121,7 +121,7 @@ Report the branch, the issue, what you built, the validation result, the proof â
 
 ## Guardrails
 
-- **The story's goal is this branch's scope, and a small fix rides along.** What the goal needs is built here and written into the story (step 4). A **small fix** the work turns up lands here as its own commit, and anything larger goes under **Found in passing** in the PR body. A **sibling** of the defect you are fixing is an **open question**: ask before it ships (`/ep` `## Vocabulary`).
+- **The story's goal is this branch's scope, and a small fix rides along.** What the goal needs is built here and written into the story (step 4). A **small fix** the work turns up lands here as its own commit, and anything larger goes under **Found in passing** in the PR body. A **sibling** of the defect you are fixing is an **open question**: ask before it ships ([Vocabulary](../router/VOCABULARY.md#sibling)).
 - **Validation is evidence.** Make the code satisfy the gate, and leave the gate's config alone. The same holds for the tests once red ([`TDD.md`](./TDD.md) `## Rules of the loop`) and for a measured target's harness (`VERIFY.md`).
 - **A test you had to reach into the implementation to write is telling you the seam is wrong.** Raise it rather than reaching further.
 

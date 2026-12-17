@@ -58,7 +58,7 @@ This step runs **only after the merge landed**. A PR still sitting at a gate has
 
 **The run ends only on an empty Your turn.** In this order:
 
-1. Carry out what **As you recommend** left for after the merge: its follow-up PRs and its stories (`/ep` `## Vocabulary`).
+1. Carry out what **As you recommend** left for after the merge: its follow-up PRs and its stories ([Vocabulary](../router/VOCABULARY.md#as-you-recommend)).
 2. Confirm the issue and the board (the last bullet of this step).
 3. Draw up the list § 4's **Your turn** closes with, less what the **Ignored items** setting matches. The cleanup itself — the user's choice among the commands, or a checkout kept for them to clean — is the end of the run, never an item on that list. "Nothing open", "nothing left for the user" and their like, in the **Checkout** setting or in the prompt that started this run, mean that list is empty: an item that blocks nothing still holds the end.
 4. With items on it, keep the checkout, its branch and the session as they are, and ask the user what to do with each item, one at a time (`/ep` `## Working rules`), offering **ignore it every time** where the item recurs — that answer adds it to **Ignored items**. Act on each answer — file the story, make the change, drop the item. Under `/ep-orchestrate`, its paragraph below says how.
