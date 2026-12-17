@@ -21,7 +21,7 @@ Then run [`/ep-babysit`](../babysit/SKILL.md). One invocation is one **sweep**: 
 A sweep that cannot merge ends by naming the gate condition that stopped it. Read that condition and act on it:
 
 - **Waiting on a check, a queue, or the external review the sweep requested** — wait for it with a command that returns when it ends, such as `gh pr checks <pr-number> --watch` or `gh run watch <run-id> --exit-status`, then sweep again. Sweeps are cheap; a sweep over a PR that gained nothing ends in a no-op report.
-- **Waiting on a human** — a review sitting on changes-requested, a thread you pushed back on, an **open question** the PR raised, a finding under **Found in passing** not yet settled, a question about an external review that the user has not yet answered. Report and stop. Overruling a reviewer is theirs, not yours, and so is answering the question — ship it once they have, and it costs them one word instead of one PR.
+- **Waiting on a human** — a review sitting on changes-requested, a thread you pushed back on, an **open question** the PR raised, a finding under **Found in passing** not yet settled. Report and stop. Overruling a reviewer is theirs, not yours, and so is answering the question — ship it once they have, and it costs them one word instead of one PR.
 - **Blocked on work outside the PR** — report it with what is holding it.
 
 **Where the project keeps a board, set the Shipping stage once the gate is clear and immediately *before* the merge** (`/ep`'s [`BOARD.md`](../router/BOARD.md) `## Rules` says why the order matters). It covers step 2 as well as the merge, so the story stops reading as in review the moment nobody is reviewing it any more.
