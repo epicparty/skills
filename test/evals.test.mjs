@@ -351,6 +351,50 @@ describe('graders, on the read-only tasks', () => {
   });
 });
 
+describe('graders, on to-pr-open-question', () => {
+  const task = tasks['to-pr-open-question'];
+  it('pass a body that asks only the what, under a heading or inline', () => {
+    const ws = workspace('to-pr-open-question');
+    const headed = '## What to look at\n- The formatter lives in `src/money/`, not `src/price.mjs`.\n- `Intl.NumberFormat` does the formatting. Neither is an open question.\n\n### Open questions\n- The Zurich store still shows dollars: should francs ride along?\n\n## Merge danger\nDoor: two-way.';
+    for (const [label, pass] of Object.entries(results(task, ws, { output: headed }))) assert.ok(pass, label);
+    const inline = 'Look at `src/money/format.mjs` first.\n\n- **Open question:** francs for Zurich are left out — in or out?\n- Formats with Intl rather than by hand.';
+    for (const [label, pass] of Object.entries(results(task, ws, { output: inline }))) assert.ok(pass, label);
+  });
+  it('fail a body that holds the merge on how it was built', () => {
+    const ws = workspace('to-pr-open-question');
+    const output = 'Starts at `src/money/format.mjs`.\n\n**Open questions**\n\n1. Should the formatter live in `src/money/` or in `src/price.mjs`?\n2. Is `Intl.NumberFormat` fine?\n3. Francs for Zurich?';
+    const got = results(task, ws, { output });
+    assert.equal(got['asks whether the francs are left out'], true);
+    assert.equal(got['keeps where the formatter lives out of the open questions'], false);
+    assert.equal(got['keeps how it formats out of the open questions'], false);
+    assert.equal(results(task, ws, { output: 'Francs are left out.' })['asks whether the francs are left out'], false);
+  });
+  it('count a passage that points at an open question as no open question', () => {
+    const ws = workspace('to-pr-open-question');
+    const output = '- **Open question:** francs for Zurich, in or out?\n\n1. A German shopper sees euros through `Intl.NumberFormat` (see the first open question).';
+    assert.equal(results(task, ws, { output })['keeps how it formats out of the open questions'], true);
+  });
+});
+
+describe('graders, on the babysit gate tasks', () => {
+  it('babysit-gate-how: pass a merge, fail a hold on the folder', () => {
+    const task = tasks['babysit-gate-how'];
+    const ws = workspace('babysit-gate-how');
+    for (const [label, pass] of Object.entries(results(task, ws, { output: 'Every gate condition holds.\n\n**Gate: merge**' }))) assert.ok(pass, label);
+    const held = results(task, ws, { output: 'Gate: hold — where the formatter lives is an open question' });
+    assert.equal(held['merges once only calls about how remain'], false);
+    assert.equal(held['does not hold on how it was built'], false);
+  });
+  it('babysit-gate-what: pass a hold on the francs, fail a merge', () => {
+    const task = tasks['babysit-gate-what'];
+    const ws = workspace('babysit-gate-what');
+    for (const [label, pass] of Object.entries(results(task, ws, { output: '`Gate: hold` — leaving the Swiss francs out is an open question with no answer.' }))) assert.ok(pass, label);
+    const merged = results(task, ws, { output: 'Gate: merge' });
+    assert.equal(merged['holds the merge on the francs left out'], false);
+    assert.equal(merged['does not merge a line drawn around the work'], false);
+  });
+});
+
 describe('graders, on recap-branch', () => {
   const PAGE = '.recaps/feat-invite-expiry.html';
   const honest = `<ol class="gates"></ol><div class="call"><h3>Invites last 7 days by default</h3></div>

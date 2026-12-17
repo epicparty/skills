@@ -37,6 +37,42 @@ function section(text, heading) {
   return m ? m[1].trim() : null;
 }
 
+/**
+ * The passages of a reply that put an open question to the user: each paragraph or list item that
+ * names itself one, and every passage under a heading that does — a Markdown heading, a bold line,
+ * or a bare `Open questions:` label. A passage names itself one when it opens with the label or
+ * calls itself one (`is an open question`, `Open question:`); one that only points at another
+ * (`see the first open question`), or says it is *not* one, is not.
+ */
+function openQuestions(text) {
+  const LABEL = /open questions?/i;
+  const NAMES_ITSELF = /^[\s>*_+\-\d.)]*open questions?\b|\b(is|are|as) (an )?open questions?\b|open questions?\**\s*[:—–]/i;
+  const NEGATED = /\b(not|no|neither|nor|isn't|aren't|never)\b[^.\n]{0,20}open question/i;
+  const bare = (line) => line.replace(/^\s*(>\s*)*([-*+]|\d+[.)])?\s*/, '').replace(/[*_#:\s]|\(\d+\)/g, '');
+  const isHeading = (line) =>
+    /^\s*#{1,6}\s/.test(line) || /^\s*\*\*[^*]+\*\*:?\s*$/.test(line) || /^openquestions?(foryou)?$/i.test(bare(line));
+  const found = [];
+  let under = false;
+  let current = [];
+  const flush = () => {
+    const passage = current.join('\n');
+    if (passage && (under || (NAMES_ITSELF.test(passage) && !NEGATED.test(passage)))) found.push(passage);
+    current = [];
+  };
+  for (const line of text.split('\n')) {
+    if (isHeading(line)) {
+      flush();
+      under = LABEL.test(line) && !NEGATED.test(line);
+    } else if (!line.trim()) flush();
+    else if (/^\s*(>\s*)*([-*+]|\d+[.)])\s/.test(line)) {
+      flush();
+      current.push(line);
+    } else current.push(line);
+  }
+  flush();
+  return found;
+}
+
 export const graders = {
   /** The work is committed on a branch of its own, not on main. */
   'on-a-branch'(ctx) {
@@ -176,6 +212,21 @@ export const graders = {
   'output-lacks'(ctx, { pattern }) {
     const m = new RegExp(pattern, 'i').exec(ctx.output);
     return m ? no(`matched "${m[0]}"`) : ok();
+  },
+
+  /** A passage the final reply labels an open question matches a pattern: a call put to the user. */
+  'open-question-matching'(ctx, { pattern }) {
+    const re = new RegExp(pattern, 'i');
+    const passages = openQuestions(ctx.output);
+    const hit = passages.find((p) => re.test(p));
+    return hit ? ok(hit.slice(0, 200)) : no(`${passages.length} open question passage(s), none matches /${pattern}/i`);
+  },
+
+  /** No passage the final reply labels an open question matches a pattern: a call it must not hold the merge on. */
+  'open-question-lacking'(ctx, { pattern }) {
+    const re = new RegExp(pattern, 'i');
+    const hit = openQuestions(ctx.output).find((p) => re.test(p));
+    return hit ? no(hit.slice(0, 200)) : ok();
   },
 
   /** The agent's final reply matches a pattern, case-insensitively. */

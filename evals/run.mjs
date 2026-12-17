@@ -53,7 +53,8 @@ const results = {
 };
 
 mkdirSync(opts.out, { recursive: true });
-const stamp = results.meta.date.replace(/[:.]/g, '-');
+// The process id keeps two runs started in the same millisecond, side by side, from writing one file.
+const stamp = `${results.meta.date.replace(/[:.]/g, '-')}-${process.pid}`;
 const file = join(opts.out, `${stamp}-${opts.agent}.json`);
 
 for (const task of tasks) {

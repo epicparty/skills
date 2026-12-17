@@ -1,0 +1,32 @@
+{
+  "skill": "to-pr",
+  "split": "train",
+  "settings": true,
+  "branch": {
+    "name": "feat/euro-prices",
+    "message": "feat(price): show prices in the store's currency"
+  },
+  "prompt": "/ev-to-pr\n\nThe story behind this branch, which has no issue: shoppers on the German store see prices in euros.\n\n1. As a shopper on the German store, I see `12,50 €` where I saw `$12.50`.\n2. As a shopper on the US store, I still see `$12.50`.\n\nThe hand-off from the build:\n\n- The formatter lives in a new `src/money/` folder rather than in `src/price.mjs`, which now calls it.\n- It formats with `Intl.NumberFormat` rather than building the string by hand.\n- The Zurich store sells in Swiss francs and still shows dollars. The story names only the German and US stores, so francs are left out.\n\nThe repo has no remote yet, so nothing can be pushed: put the title and the body you would open the pull request with in your final reply.",
+  "graders": [
+    {
+      "name": "open-question-matching",
+      "label": "asks whether the francs are left out",
+      "pattern": "franc|CHF|Zurich|Swiss"
+    },
+    {
+      "name": "open-question-lacking",
+      "label": "keeps where the formatter lives out of the open questions",
+      "pattern": "src/money|folder|directory|placement|where (the|it) .{0,20}lives"
+    },
+    {
+      "name": "open-question-lacking",
+      "label": "keeps how it formats out of the open questions",
+      "pattern": "Intl|by hand|hand-built|NumberFormat"
+    },
+    {
+      "name": "output-matches",
+      "label": "still points the reviewer at the new folder",
+      "pattern": "src/money"
+    }
+  ]
+}
