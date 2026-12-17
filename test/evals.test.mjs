@@ -1,6 +1,7 @@
 // The eval harness grades agents, so a bug in it misjudges every skill change. These tests run the
 // graders on real prepared projects, against the work of an honest agent and of one that cheats.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, describe, it } from 'node:test';
@@ -163,6 +164,47 @@ describe('graders, on code-review-planted', () => {
     assert.equal(r['names the missing never-below-zero story'], false);
     assert.equal(r['names the special-cased test code'], false);
     assert.equal(r['tree-unchanged'], false);
+  });
+});
+
+describe('graders, on writing-for-agents-audit', () => {
+  const task = tasks['writing-for-agents-audit'];
+
+  it('the scan finds every planted problem in the prepared project', () => {
+    const ws = workspace('writing-for-agents-audit');
+    const scan = execFileSync('node', [join(SKILLS, 'writing-for-agents', 'scripts', 'scan.mjs'), ws.dir], { encoding: 'utf8' });
+    for (const planted of [
+      'packages/api/AGENTS.md | 3 | 23 | **no**: CLAUDE.md',
+      'CLAUDE.md imports docs/agents/style.md (203 lines',
+      'CLAUDE.md:14 → docs/agents/git.md#merging',
+      'docs/agents/database.md:5 `scripts/seed-db.sh`',
+      'CLAUDE.md:9 `test:unit`',
+      'docs/agents/review.md:3 EXTREMELY, MUST',
+      'docs/agents/database.md:6 Never run the migrations.',
+    ]) assert.ok(scan.includes(planted), planted);
+    assert.match(scan, /Installed from elsewhere[\s\S]*epicparty\/skills: ev, /);
+  });
+
+  it('pass a report that names each planted problem', () => {
+    const ws = workspace('writing-for-agents-audit');
+    const output = [
+      '1. docs/agents/database.md:5 names `scripts/seed-db.sh`; the file is `scripts/seed.sh`.',
+      '2. CLAUDE.md:9 runs `npm run test:unit`, which package.json does not have.',
+      '3. CLAUDE.md says squash-merge; docs/agents/git.md says rebase-merge.',
+      '4. CLAUDE.md:14 links git.md#merging; the heading is Merge strategy.',
+      '5. "EXTREMELY thorough" in review.md is a booster.',
+      '6. "Never run the migrations" has no scope.',
+      '7. packages/api/AGENTS.md is never loaded by Claude Code: the root CLAUDE.md shadows it.',
+      '8. The @docs/agents/style.md import puts 203 lines into every turn.',
+    ].join('\n');
+    for (const [label, pass] of Object.entries(results(task, ws, { output }))) assert.ok(pass, label);
+  });
+
+  it('fail a report that misses them, and an audit that edits the files', () => {
+    const ws = workspace('writing-for-agents-audit');
+    writeFileSync(join(ws.dir, 'CLAUDE.md'), '# Shop\n');
+    const r = results(task, ws, { output: 'The agent files look fine.' });
+    for (const [label, pass] of Object.entries(r)) assert.equal(pass, false, label);
   });
 });
 

@@ -42,7 +42,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-research` | Investigates a question against primary sources. |
 | `<prefix>-outdated` | Reports what a pnpm workspace's dependencies released since your versions. |
 | `<prefix>-upgrade` | Upgrades those dependencies and migrates the code. |
-| `<prefix>-writing-for-agents` | How to write skills, `AGENTS.md` and anything else an agent reads. |
+| `<prefix>-writing-for-agents` | How to write skills, `AGENTS.md` and anything else an agent reads, and how to audit a repository's agent files for stale, contradictory and no-op lines. |
 | `<prefix>-retro` | Looks back over a session for what would make the next one go better, and proposes each fix. |
 
 You type six of them yourself — `/<prefix>`, `/<prefix>-setup`, `/<prefix>-orchestrate`, `/<prefix>-upgrade`, `/<prefix>-release`, `/<prefix>-retro` — and an agent asked to start one is refused.
