@@ -56,7 +56,7 @@ The solution to that problem, from the user's perspective. Still no implementati
 
 ## User Stories
 
-A LONG, numbered list. Each one:
+A numbered list covering the whole surface: one story per distinct behaviour, the edge cases included. Each one:
 
 1. As a &lt;Role&gt;, I &lt;capability&gt;, so that &lt;outcome&gt;
 

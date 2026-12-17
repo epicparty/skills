@@ -14,7 +14,7 @@ The decision belongs on the issue or in the ADR. The evidence belongs in the not
 
 ## 1. Investigate
 
-Spin up a **background agent** so you keep working while it reads. Its brief: primary sources first — official docs, source code, specs, first-party help centres — and a secondary source only where no primary exists, labelled as such. Every claim carries its source. A page that blocks fetching is cited from its search snippet and marked `(snippet)`; a claim with no source at all is marked `(unverified)`.
+When the question needs many sources, spin up a **background agent** so you keep working while it reads; one that a source or two settles, read yourself. Either way, primary sources first — official docs, source code, specs, first-party help centres — and a secondary source only where no primary exists, labelled as such. Every claim carries its source. A page that blocks fetching is cited from its search snippet and marked `(snippet)`; a claim with no source at all is marked `(unverified)`.
 
 Done when every claim in the findings has a source or a mark.
 
