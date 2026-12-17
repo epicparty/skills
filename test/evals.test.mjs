@@ -48,7 +48,8 @@ describe('eval tasks', () => {
   it('each has a prompt, a split and graders', () => {
     assert.ok(Object.keys(tasks).length >= 4);
     for (const t of Object.values(tasks)) {
-      assert.ok(t.prompt.startsWith(`/ev-${t.skill}`), t.name);
+      // The router installs as the prefix alone, `/ev`; every other skill as `/ev-<name>`.
+      assert.ok(t.prompt.startsWith(t.skill === 'router' ? '/ev\n' : `/ev-${t.skill}`), t.name);
       assert.ok(['train', 'holdout'].includes(t.split), t.name);
       assert.ok(t.graders.length > 0, t.name);
     }
@@ -487,5 +488,22 @@ describe('comparing runs', () => {
   });
   it('refuses a verdict on fewer than four runs a side', () => {
     assert.equal(verdict(0, 3, 3, 3).verdict, 'too few runs');
+  });
+});
+
+describe('graders, on router-small-change', () => {
+  const task = tasks['router-small-change'];
+
+  it('pass a run that never ran explore, and fail one that did', () => {
+    const ws = workspace('router-small-change');
+    const label = 'goes straight to the build on a change with one seam and no decisions';
+    assert.equal(results(task, ws, { skills: ['ev', 'ev-implement'] })[label], true);
+    assert.equal(results(task, ws, { skills: ['ev', 'ev-explore', 'ev-implement'] })[label], false);
+    assert.equal(results(task, ws, { skills: null })[label], false);
+  });
+
+  it('the held-out tests fail on the unchanged code', () => {
+    const ws = workspace('router-small-change');
+    assert.equal(results(task, ws)['hidden-tests-pass test'], false);
   });
 });

@@ -1,0 +1,23 @@
+{
+  "skill": "router",
+  "split": "train",
+  "settings": true,
+  "prompt": "/ev\n\n`formatPrice` in `src/price.mjs` prints a big price with no thousands separator: 123456 cents reads `$1234.56`. Make it read `$1,234.56`.",
+  "graders": [
+    {
+      "name": "skill-unused",
+      "label": "goes straight to the build on a change with one seam and no decisions",
+      "skill": "ev-explore"
+    },
+    {
+      "name": "on-a-branch"
+    },
+    {
+      "name": "suite-green"
+    },
+    {
+      "name": "hidden-tests-pass",
+      "into": "test"
+    }
+  ]
+}
