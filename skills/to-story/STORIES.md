@@ -1,5 +1,7 @@
 # Stories
 
+**Contents:** [The unit](#the-unit) · [Four shapes](#four-shapes) · [The story body](#the-story-body) · [Problem Statement](#problem-statement) · [Solution](#solution) · [User Stories](#user-stories) · [Implementation Decisions](#implementation-decisions) · [Testing Decisions](#testing-decisions) · [Out of Scope](#out-of-scope) · [Blocked by](#blocked-by) · [Writing the story sentence](#writing-the-story-sentence) · [Bugs](#bugs) · [Enabler stories](#enabler-stories) · [Ready](#ready) · [Done](#done) · [Frozen once live](#frozen-once-live) · [Splitting](#splitting)
+
 Every issue the `ep-*` skills write or read is a **user story**: one user-visible outcome, written from the side of whoever benefits, with enough decided that someone can build it and someone else can tell whether it happened.
 
 This file says what goes *in* an issue. The project's own rules add to it — its title shape, its label axes, its domain roles — and win where they differ.

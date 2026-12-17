@@ -67,6 +67,19 @@ describe('the pack', () => {
     }
     assert.deepEqual(found, []);
   });
+  // A partial read of a long reference file still sees its shape.
+  it('opens every reference file over 100 lines with a contents list of its sections', () => {
+    for (const s of skills) {
+      for (const file of readdirSync(join(SOURCE, s)).filter((f) => f.endsWith('.md') && f !== 'SKILL.md')) {
+        const text = readFileSync(join(SOURCE, s, file), 'utf8');
+        if (text.split('\n').length <= 100) continue;
+        const sections = text.replace(/^```[\s\S]*?^```/gm, '').match(/^## .+$/gm).map((h) => slug(h.slice(3)));
+        const contents = text.split('\n').slice(0, 10).find((line) => line.startsWith('**Contents:**'));
+        assert.ok(contents, `${s}/${file} has no **Contents:** line at the top`);
+        assert.deepEqual([...contents.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]), sections, `${s}/${file}`);
+      }
+    }
+  });
   // `up`, `re`, `co` and `self` start English words in the text: up-to-date, re-read, co-occur, self-contained.
   for (const prefix of ['ep', 'acme', 'my-co', 'up', 're', 'co', 'self']) {
     it(`builds consistently for prefix "${prefix}"`, () => {
