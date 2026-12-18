@@ -1,5 +1,11 @@
 # @epicparty/skills
 
+## 0.13.2
+
+### Patch Changes
+
+- [#58](https://github.com/epicparty/skills/pull/58) [`a63a962`](https://github.com/epicparty/skills/commit/a63a962095f0d58960b5a3532ebd18b812afa13f) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `writing-for-agents`: the scan audits the docs a file names in a code span, not only in a link, and the docs those name in turn. It checks scripts and Vite+ `run.tasks` in the package that runs them, follows `--filter`, and says which package has a script. It lists paths outside the repository that are not on this machine, bare file names and partial paths with the one file they can mean, and skills whose `name` differs from their folder or link.
+
 ## 0.13.1
 
 ### Patch Changes
