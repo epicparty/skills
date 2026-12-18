@@ -1,5 +1,11 @@
 # @epicparty/skills
 
+## 0.13.3
+
+### Patch Changes
+
+- [#60](https://github.com/epicparty/skills/pull/60) [`07bb12e`](https://github.com/epicparty/skills/commit/07bb12e10218dd92ce88513fa1343b4dea893a85) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `writing-for-agents`: the scan no longer reports a link's text, such as [`checkout.md`](../agents/checkout.md), as a bare file name or a path that does not resolve. The link check already checks its target.
+
 ## 0.13.2
 
 ### Patch Changes
