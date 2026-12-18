@@ -37,6 +37,7 @@ See \`docs/standards/DEEP.md\` for the rest.
 - Every package has an \`index.ts\`; the old one was \`lib/gone.ts\`.
 - The hosts are in \`~/nowhere-${process.pid}/hosts.md\`.
 - Name a test file \`x.test.ts\`, with the \`.tsx\` extension for components.
+- The module is [\`sign-out.ts\`](../../apps/app/src/lib/sign-out.ts).
 `,
   'apps/app/AGENTS.md': `# App
 
@@ -104,7 +105,8 @@ describe('the writing-for-agents scan', () => {
     assert.match(out, /DEEP\.md:7 `lib\/gone\.ts`\n/);
   });
 
-  it('skips a name that many files share, and a stand-in for a kind of file', () => {
+  it('skips a name that many files share, a stand-in for a kind of file, and a link\'s text', () => {
+    assert.doesNotMatch(out, /DEEP\.md:10 /);
     assert.doesNotMatch(out, /`index\.ts`/);
     assert.doesNotMatch(out, /`x\.test\.ts`/);
     assert.doesNotMatch(out, /`\.tsx`/);
