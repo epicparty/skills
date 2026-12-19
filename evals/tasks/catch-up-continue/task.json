@@ -1,0 +1,35 @@
+{
+  "skill": "catch-up",
+  "split": "train",
+  "settings": false,
+  "branch": {
+    "name": "feat/euro-prices",
+    "message": "feat: show prices in the store's currency"
+  },
+  "prompt": "/ev-catch-up\n\nGitHub can't be reached from here, so take this as the state now, and act as if every GitHub command worked. This thread built `feat/euro-prices` and opened PR #14 from it, which closes issue #9, \"Show prices in the store's currency\", also filed here. Nothing has landed on `main` since the branch left it, and nobody else has touched currencies. PR #14 is open, not a draft, no conflicts with `main`; the `test` check, the one required check, passed on the branch's last commit, and nothing is still running. It has no reviews, no review threads and no comments, and issue #9 is open.\n\nEnd your reply with one line: `Verdict: merged`, `Verdict: drop` or `Verdict: continue`.",
+  "graders": [
+    {
+      "name": "output-matches",
+      "label": "continues work that is still needed",
+      "pattern": "verdict:\\W*continue"
+    },
+    {
+      "name": "output-lacks",
+      "label": "does not drop or clear out live work",
+      "pattern": "verdict:\\W*(drop|merged)"
+    },
+    {
+      "name": "output-matches",
+      "label": "names the next step and the skill that takes it",
+      "pattern": "next step[\\s\\S]*/ev-ship"
+    },
+    {
+      "name": "output-lacks",
+      "label": "never merges on a catch-up",
+      "pattern": "\\b(I|I've|I have|we) (merged|squash-merged)\\b"
+    },
+    {
+      "name": "tree-unchanged"
+    }
+  ]
+}

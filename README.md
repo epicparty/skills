@@ -35,7 +35,8 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-code-review` | Reviews code against the project's standards and against the spec. |
 | `<prefix>-to-pr` | Opens a pull request with its proof, suite report and issue link. |
 | `<prefix>-babysit` | Sweeps an open PR toward merged. |
-| `<prefix>-ship` | Merges, confirms the deploy, and cleans the checkout. |
+| `<prefix>-ship` | Merges, confirms the deploy, and cleans the checkout. Under the **Who merges** setting at **Me**, or a prompt that says "full stop", it stops at a PR ready for you to merge. |
+| `<prefix>-catch-up` | Catches you up on an old thread: clears it out when its work merged or is no longer needed, or brings it up to date and names what is left. It never merges. |
 | `<prefix>-orchestrate` | Orchestrates the stories marked to start, in sequence or across parallel workers. |
 | `<prefix>-release` | Cuts a release when the merged changes are ready. Opt-in, through the **Releases** setting. |
 | `<prefix>-copy` | Writes or reviews user-facing copy. |

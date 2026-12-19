@@ -1,6 +1,6 @@
 # Upstream
 
-Parts of this pack are adapted from [mattpocock/skills](https://github.com/mattpocock/skills) and from [backnotprop/pstack](https://github.com/backnotprop/pstack), each under its MIT license ([`NOTICE`](./NOTICE)). This file records where each upstream file went, and the upstream commit it was last synced from. It is for maintainers: the CLI does not install it.
+Parts of this pack are adapted from [mattpocock/skills](https://github.com/mattpocock/skills), from [backnotprop/pstack](https://github.com/backnotprop/pstack) and from [t3dotgg/tstack](https://github.com/t3dotgg/tstack), each under its MIT license ([`NOTICE`](./NOTICE)). This file records where each upstream file went, and the upstream commit it was last synced from. It is for maintainers: the CLI does not install it.
 
 **Synced from:** `0cf239c83ccd814b53e8d526dd7bef0e9a49aca3` (2026-12-16).
 
@@ -88,3 +88,27 @@ Ask an agent to sync this pack with upstream, pointing it at this file. It:
 5. **Checks the pack** — `npm test`, then a build — and updates **Synced from** and this table.
 
 Done when every upstream change since the last sync is adopted, covered or rejected with a reason, and **Synced from** names the new commit.
+
+## t3dotgg/tstack
+
+[t3dotgg/tstack](https://github.com/t3dotgg/tstack) is Theo Browne's set of everyday skills. The pack adapted one of them and took a few ideas from others, in its own words. Its markers name the file by URL, since its paths would read as the pack's own skills.
+
+**Read at:** `b4260d887cf22bd26617cdf86847138577d46414` (2026-12-13).
+
+| Upstream file | Went to | How |
+| --- | --- | --- |
+| `skills/catch-up/SKILL.md` | `skills/catch-up/SKILL.md` | Adapted. The verdicts gain **Merged**, which follows the PR home through `/ep-ship` § 2 and § 3; dropping needs linked evidence, and whether work is still worth doing is the user's call. Cleanup goes through the **Checkout** setting, the summary's next step names the skill that takes it, and `/ep-orchestrate` sends it to the threads its workers leave. Never merges, as upstream |
+| `skills/modernize/SKILL.md` | `skills/catch-up/SKILL.md` § 3C | Ideas only: a clean rebase does not prove the design still fits; check what landed since the branch left, and stop before pushing when it no longer fits |
+| `skills/full-send/SKILL.md`, `skills/babysit-pr/SKILL.md` | `skills/babysit/SKILL.md` § 9, `skills/ship/SKILL.md` § 1 | Ideas only: a PR behind its base, or whose files the base changed since, is rebased before the merge; never `--admin`; wait with the harness's PR watcher, and unwatch before asking or stopping |
+| `skills/full-stop/SKILL.md` | `skills/babysit/SKILL.md` **Who merges**, and its guardrails | Ideas only: a run can stop at a PR ready for the user to merge, by a setting or a prompt that says "full stop", with auto-merge turned off; a PR the user pushes back on is a draft until it is settled. The `WIP:` title prefix is not taken: the PR title is a conventional commit that a squash merge keeps |
+| `skills/file-pr/SKILL.md` | `skills/router/GIT.md` `## Naming an issue, a PR and a branch` | Ideas only: a title names the outcome, not the mechanism |
+| `skills/babysit-pr/SKILL.md`, `skills/file-pr/SKILL.md` | `skills/router/SKILL.md` `## Working rules` | Ideas only: under a spent GraphQL rate limit, carry on through REST |
+
+Not taken, and why:
+
+- `scripts/pr-wait` — a Python watcher in a Node pack; the harness's PR watcher covers T3 Code, and `gh … --watch` the rest.
+- `council`, `sol-loop` — review by models from other providers; a possible kind of **External reviewers** later, not part of this adoption.
+- `leaving-pr-comments` — the pack's comments open with a bold marker line of their own.
+- `takeover` — finishing someone else's work is a route through `/ep-catch-up` and `/ep-ship` today.
+- Stopping when review fixes grow the PR — the pack lands a fix the goal needs, and defers the rest under **Found in passing**.
+
