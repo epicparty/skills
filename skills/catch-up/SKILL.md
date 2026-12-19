@@ -3,7 +3,7 @@ name: catch-up
 description: Catches the user up on an old thread — where its work stands against the live PR and the default branch — then clears it out when the work is merged or no longer needed, or brings it up to date and says what is left. Use when asked to catch up, or whether anything is left before a thread is settled.
 metadata:
   pack: epicparty/skills
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Catch up

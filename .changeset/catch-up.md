@@ -1,5 +1,0 @@
----
-"@epicparty/skills": minor
----
-
-`catch-up`, `babysit`, `ship`, `orchestrate`, `router`, `to-pr`: a new skill catches you up on an old thread, adapted from Theo Browne's [tstack](https://github.com/t3dotgg/tstack). It reads the thread's PR and issue live, then follows a merged PR home (deploy, cleanup, thread settled), closes and cleans up work the default branch made moot, or brings the branch up to date and tells you in four lines what it is, where it's at, what's left and the next step. It never merges. `/ep-orchestrate` sends it to the threads its workers leave behind. `babysit` gains the **Who merges** setting: at **Me**, or for a run whose prompt says "full stop", it stops at a PR ready for you to merge, with auto-merge off. A PR you push back on becomes a draft until it is settled. Before a merge, `babysit` rebases a PR that is behind its base where its files changed there, and it never merges with `--admin`. `ship` waits with the harness's PR watcher, such as T3 Code's `watch_pull_request`, where there is one. `router` carries on through REST when GitHub's GraphQL rate limit is spent, and a title names the outcome, not the mechanism.
