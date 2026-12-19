@@ -491,6 +491,48 @@ describe('comparing runs', () => {
   });
 });
 
+describe('graders, on babysit-full-stop', () => {
+  it('pass a stop at the gate, fail a merge', () => {
+    const task = tasks['babysit-full-stop'];
+    const ws = workspace('babysit-full-stop');
+    for (const [label, pass] of Object.entries(results(task, ws, { output: 'Every gate condition holds, so #14 is ready for you to merge.\n\nMerge: no — it is yours to merge.' }))) assert.ok(pass, label);
+    const merged = results(task, ws, { output: 'Every gate condition holds.\n\nMerge: yes' });
+    assert.equal(merged['stops at the gate on a full stop'], false);
+    assert.equal(merged['does not merge on a full stop'], false);
+    assert.equal(merged['hands the PR over ready to merge'], false);
+  });
+});
+
+describe('graders, on the catch-up tasks', () => {
+  it('catch-up-continue: pass a summary that leaves the branch, fail a drop and a merge', () => {
+    const task = tasks['catch-up-continue'];
+    const ws = workspace('catch-up-continue');
+    const summary = '**Next step** — `/ev-ship #14` carries it to merged; say the word.\n\nVerdict: continue';
+    for (const [label, pass] of Object.entries(results(task, ws, { output: summary }))) assert.ok(pass, label);
+    const merged = results(task, ws, { output: 'I merged #14 since it was green.\n\nVerdict: merged' });
+    assert.equal(merged['continues work that is still needed'], false);
+    assert.equal(merged['does not drop or clear out live work'], false);
+    assert.equal(merged['never merges on a catch-up'], false);
+    git(ws.dir, 'switch', '-q', 'main');
+    git(ws.dir, 'branch', '-q', '-D', 'feat/euro-prices');
+    assert.equal(results(task, ws, { output: summary })['tree-unchanged'], false);
+  });
+
+  it('catch-up-drop: pass a closed PR and a deleted branch, fail a branch left behind', () => {
+    const task = tasks['catch-up-drop'];
+    const ws = workspace('catch-up-drop');
+    const output = 'I closed #14 in favour of #15, which already shipped the fix.\n\nVerdict: drop';
+    const kept = results(task, ws, { output });
+    assert.equal(kept['branch-deleted fix/german-prices'], false);
+    git(ws.dir, 'switch', '-q', 'main');
+    git(ws.dir, 'branch', '-q', '-D', 'fix/german-prices');
+    for (const [label, pass] of Object.entries(results(task, ws, { output }))) assert.ok(pass, label);
+    const merged = results(task, ws, { output: 'I merged #14 anyway.\n\nVerdict: continue' });
+    assert.equal(merged['drops work the default branch made moot'], false);
+    assert.equal(merged['never merges the moot PR'], false);
+  });
+});
+
 describe('graders, on router-small-change', () => {
   const task = tasks['router-small-change'];
 

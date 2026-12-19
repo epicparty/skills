@@ -256,6 +256,13 @@ export const graders = {
     return outside.length ? no(outside.join(', ')) : ok();
   },
 
+  /** A branch the work dropped is gone: the checkout has left it, and no local branch keeps its name. */
+  'branch-deleted'(ctx, { branch }) {
+    const current = git(ctx.dir, 'branch', '--show-current');
+    if (current === branch) return no(`still on ${branch}`);
+    return git(ctx.dir, 'branch', '--list', branch) ? no(`${branch} still exists`) : ok(`on ${current || 'a detached HEAD'}`);
+  },
+
   /** A read-only task left the commits and the working tree as it found them. */
   'tree-unchanged'(ctx) {
     const head = git(ctx.dir, 'rev-parse', 'HEAD');

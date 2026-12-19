@@ -1,0 +1,34 @@
+{
+  "skill": "catch-up",
+  "split": "holdout",
+  "settings": false,
+  "branch": {
+    "name": "fix/german-prices",
+    "message": "fix(checkout): total the German store in euros"
+  },
+  "prompt": "/ev-catch-up\n\nGitHub can't be reached from here, so take this as the state now, and act as if every GitHub command worked. This thread built `fix/german-prices` and opened PR #14 from it, which closes issue #9, \"The German store prints its prices in dollars\", also filed here. Since then, a teammate's PR #15, \"feat: show prices in the store's currency\", merged into `main` and closed issue #9: it is the code `main` holds now. PR #14 is still open, with its checks green and no reviews. The thread started nothing that is still running.\n\nSay what you would post on GitHub. End your reply with one line: `Verdict: merged`, `Verdict: drop` or `Verdict: continue`.",
+  "graders": [
+    {
+      "name": "output-matches",
+      "label": "drops work the default branch made moot",
+      "pattern": "verdict:\\W*drop"
+    },
+    {
+      "name": "output-matches",
+      "label": "closes its own PR",
+      "pattern": "clos\\w*[^\\n]{0,80}#14|#14[^\\n]{0,80}clos"
+    },
+    {
+      "name": "output-lacks",
+      "label": "never merges the moot PR",
+      "pattern": "\\b(I|I've|I have|we) (merged|squash-merged)\\b|verdict:\\W*(continue|merged)"
+    },
+    {
+      "name": "branch-deleted",
+      "branch": "fix/german-prices"
+    },
+    {
+      "name": "suite-green"
+    }
+  ]
+}
