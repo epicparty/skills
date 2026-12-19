@@ -4,7 +4,7 @@ description: Orchestrates the stories you marked to start — in sequence in thi
 disable-model-invocation: true
 metadata:
   pack: epicparty/skills
-  version: 0.6.1
+  version: 0.7.0
 ---
 
 # Orchestrate
