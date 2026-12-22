@@ -63,7 +63,8 @@ A project that wants one installs it from upstream.
 | --- | --- | --- |
 | `skills/poteto-mode/playbooks/hillclimb.md` | `skills/implement/VERIFY.md` | A frozen harness, one change per round, keep or revert, a stop that a lucky round cannot trigger. |
 | `skills/benchmark-checklist/SKILL.md` | `skills/implement/VERIFY.md` `## Explain the number` | Name what limits the number, check the work ran, compare fairly, end to end; otherwise inconclusive. |
-| `skills/create-verification-skill/SKILL.md` | `skills/implement/SKILL.md` § 7 | Prove the story on the user's surface; a check never seen failing proves nothing. |
+| `skills/create-verification-skill/SKILL.md` | `skills/implement/SKILL.md` § 8 | Prove the story on the user's surface; a check never seen failing proves nothing. |
+| `skills/create-verification-skill/SKILL.md` | `skills/verify/SKILL.md`, `HARNESS.md` | A harness kept in the project: launch, health check, drive, evidence that outlives cleanup, a map of the features. The rules, the exploration and the checks on the run itself are the pack's. |
 | `skills/principle-attack-the-premise/SKILL.md` | `skills/diagnose/SKILL.md` § 5 | After two failed fixes on one premise, test the premise. |
 | `skills/blast-radius/SKILL.md` | `skills/code-review/SKILL.md` § 4 | The one fact a change is safe because of, with ranked evidence. |
 | `skills/correct/SKILL.md` | `skills/writing-for-agents/SKILL.md` `## Encode the lesson` | Fix a repeated mistake on the highest rung that holds; prose last. |

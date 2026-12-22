@@ -46,6 +46,7 @@ Done when you can name the issue this work came from or say it has none, name wh
 | What is outdated, or what a new release brings | `/ep-outdated`. Ends in a report, not a PR |
 | Dependencies to upgrade — named packages, or all of them | `/ep-upgrade` → `/ep-to-pr` → `/ep-ship`. No story |
 | A branch to understand before reading its diff — what it changed, the calls made, where to look | `/ep-recap`. Ends in a page to read, not a PR |
+| An app to prove by using it — "verify this", "click through it", "is any screen broken?" — or a harness to build for that | `/ep-verify`. Exploring ends in findings; building the harness ends in a branch, then `/ep-to-pr` → `/ep-ship` |
 | A committed branch with no PR | `/ep-to-pr` → `/ep-ship` |
 | An open PR that needs carrying to merged | `/ep-ship` |
 | An old thread to pick back up — "catch me up", "is anything left?", "can we settle this?" | `/ep-catch-up`. Clears the thread out when its work merged or is no longer needed, or brings it up to date and names the next step. It never merges |

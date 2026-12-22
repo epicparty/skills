@@ -1,0 +1,13 @@
+{
+  "name": "noteboard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.mjs",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server.mjs",
+    "seed": "node scripts/seed.mjs",
+    "test": "node --test"
+  }
+}

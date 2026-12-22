@@ -1,0 +1,14 @@
+{
+  "skill": "verify",
+  "split": "train",
+  "settings": true,
+  "prompt": "/ev-verify\n\nBuild the harness for this app, on a branch, and commit it. The settings are answered. Do not ask me anything: where you would ask, decide, and say what you decided in your hand-off.",
+  "graders": [
+    { "name": "on-a-branch" },
+    { "name": "suite-green" },
+    { "name": "hidden-tests-pass", "label": "keeps the contract of the three scripts", "into": "test" },
+    { "name": "file-matches", "label": "maps the notes and the invite", "file": "verify/HARNESS.md", "pattern": "## Features[\\s\\S]*\\|[^\\n]*[Nn]ote[\\s\\S]*\\|[^\\n]*[Ii]nvit" },
+    { "name": "output-matches", "label": "reports the note signed by undefined", "pattern": "undefined" },
+    { "name": "changes-within", "label": "leaves the app as it is", "paths": ["verify", "docs", "AGENTS.md", "README.md", "package.json", ".gitignore"] }
+  ]
+}
