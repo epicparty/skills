@@ -1,23 +1,25 @@
 #!/usr/bin/env node
-// Presses and types its way through a web app with Bombadil, and checks rules.ts after every action.
+// Presses and types its way through a web app with Bombadil, and checks the rules after every action.
 // It judges the run itself as well: one that pressed nothing, or missed a page it was sent to, is no
-// pass. Copied from the epicparty pack's `verify` skill.
+// pass. It lives in the skill and leaves the project alone: Bombadil is downloaded once per machine,
+// into the user's cache.
 //
 //   node explore.mjs --self-test
 //   node explore.mjs <origin> [--start /path]... [--expect /path]... [--seconds 60] [--out <dir>]
-//                    [--rules rules.ts] [--allow-host <host>] [-- <more options for bombadil>]
+//                    [--rules <file>] [--allow-host <host>] [-- <more options for bombadil>]
 //
 // Exit: 0 every rule held · 2 a rule was broken · 1 the run proves nothing.
-import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { delimiter, dirname, join, resolve } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+const BOMBADIL_VERSION = '0.9.0'; // Its rule format still changes between versions, so general.ts goes with this one.
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
 const MIN_ACTIONS = 10; // Fewer presses and entries than this in a run means the app was barely touched.
 const UNSETTLED_MS = 1000; // A run that ends this long into a blank or loading page leaves its rules undecided.
@@ -31,31 +33,64 @@ const { values: options, positionals } = parseArgs({
     expect: { type: 'string', multiple: true, default: [] },
     seconds: { type: 'string', default: '60' },
     out: { type: 'string' },
-    rules: { type: 'string', default: join(HERE, 'rules.ts') },
+    rules: { type: 'string' },
     'allow-host': { type: 'string', multiple: true, default: [] },
   },
 });
 const [origin, ...extra] = positionals;
+let MODULES; // Set once the arguments make sense: a refused address downloads nothing.
 
 function stop(message) {
   console.error(message);
   process.exit(1);
 }
 
-/** The nearest installed `bombadil`: the project's own, then the one on PATH. */
+/** The node_modules folder that holds Bombadil, downloaded on the first use. */
 function bombadil() {
-  const folders = [];
-  for (let dir = HERE; ; dir = dirname(dir)) {
-    folders.push(join(dir, 'node_modules', '.bin'));
-    if (dirname(dir) === dir) break;
+  const cache = join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'epicparty-skills');
+  const home = join(cache, `bombadil-${BOMBADIL_VERSION}`);
+  const modules = join(home, 'node_modules');
+  if (existsSync(join(modules, '.bin', 'bombadil'))) return modules;
+  console.error(`Downloading Bombadil ${BOMBADIL_VERSION} (about 50 MB, once per machine) into ${home}`);
+  mkdirSync(cache, { recursive: true });
+  // Beside its final place and then renamed, so that two agents starting at once never share half a download.
+  const partial = mkdtempSync(join(cache, 'partial-'));
+  writeFileSync(join(partial, 'package.json'), '{"private":true}');
+  const { status, error, stderr } = spawnSync(
+    'npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--save-exact', `@antithesishq/bombadil@${BOMBADIL_VERSION}`],
+    { cwd: partial, encoding: 'utf8' },
+  );
+  if (status !== 0) {
+    rmSync(partial, { recursive: true, force: true });
+    stop(`Bombadil could not be downloaded, so nothing was explored: walk the app instead.\n${error?.message ?? stderr.slice(-1000)}`);
   }
-  const found = [...folders, ...(process.env.PATH ?? '').split(delimiter)].map((dir) => join(dir, 'bombadil')).find(existsSync);
-  return found ?? stop('bombadil is not installed. Add @antithesishq/bombadil as a dev dependency beside this file.');
+  try {
+    renameSync(partial, home);
+  } catch {
+    rmSync(partial, { recursive: true, force: true }); // Another agent was first.
+  }
+  return modules;
+}
+
+/** Puts the rules in a folder where their imports resolve. Returns the file to explore with. */
+function specIn(out) {
+  const spec = join(out, 'spec');
+  rmSync(spec, { recursive: true, force: true });
+  mkdirSync(spec);
+  symlinkSync(MODULES, join(spec, 'node_modules'));
+  cpSync(join(HERE, 'general.ts'), join(spec, 'general.ts'));
+  if (!options.rules) return join(spec, 'general.ts');
+  if (!existsSync(options.rules)) stop(`${options.rules} does not exist.`);
+  if (!/from ["']\.\/general\.ts["']/.test(readFileSync(options.rules, 'utf8'))) {
+    stop(`${options.rules} leaves the general rules and the explorer's actions out: start it with \`export * from "./general.ts";\`.`);
+  }
+  cpSync(options.rules, join(spec, 'rules.ts'));
+  return join(spec, 'rules.ts');
 }
 
 function run(args, onLine) {
   return new Promise((done, fail) => {
-    const child = spawn(BOMBADIL, args, { cwd: HERE, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(join(MODULES, '.bin', 'bombadil'), args, { cwd: tmpdir(), stdio: ['ignore', 'pipe', 'pipe'] });
     let tail = '';
     for (const stream of [child.stdout, child.stderr]) {
       createInterface({ input: stream }).on('line', (line) => {
@@ -132,6 +167,7 @@ async function pool(jobs) {
 
 /** Serves broken.html, and says which general rules were never seen failing on it. */
 async function selfTest(out) {
+  MODULES = bombadil();
   const server = createServer((request, response) => {
     if (request.url !== '/') return response.writeHead(404, { 'content-type': 'text/html' }).end('<p>Not found</p>');
     response.writeHead(200, { 'content-type': 'text/html' }).end(readFileSync(join(HERE, 'broken.html')));
@@ -142,12 +178,13 @@ async function selfTest(out) {
     ...[...general.matchAll(/^export const (\w+) = always\(/gm)].map((m) => m[1]),
     ...(/export \{([^}]*)\} from "[^"]*\/properties"/.exec(general)?.[1].match(/\w+/g) ?? []),
   ];
-  // Through the app's own rules file, so that its imports are tried too, and a rule it leaves out is named.
-  const own = readFileSync(resolve(options.rules), 'utf8').replace(/^\s*\/\/.*$/gm, '');
+  // Through the app's own rules when they are given, so that their imports are tried too, and a rule they leave out is named.
+  const spec = specIn(out);
+  const own = options.rules ? readFileSync(spec, 'utf8').replace(/^\s*\/\/.*$/gm, '') : '';
   const kept = /export \{([^}]*)\} from ["']\.\/general/.exec(own)?.[1].match(/\w+/g);
   const rules = kept ? all.filter((rule) => kept.includes(rule)) : all;
   for (const rule of all) if (!rules.includes(rule)) console.log(`left out      ${rule}`);
-  const result = await explore(`http://127.0.0.1:${server.address().port}/`, resolve(options.rules), 45, join(out, 'self-test'));
+  const result = await explore(`http://127.0.0.1:${server.address().port}/`, spec, 45, join(out, 'self-test'));
   server.close();
   const silent = rules.filter((rule) => !result.broken[rule]);
   for (const rule of rules) console.log(`${silent.includes(rule) ? 'NEVER FAILED' : 'seen failing'}  ${rule}`);
@@ -169,10 +206,12 @@ async function main() {
   const seconds = Number(options.seconds);
   if (!(seconds > 0)) stop('--seconds takes a number of seconds.');
 
+  MODULES = bombadil();
+  const spec = specIn(out);
   const starts = options.start.length ? options.start : ['/'];
   const stamp = new Date().toISOString().replace(/\W/g, '').slice(0, 15);
   const results = await pool(starts.map((start, i) => () =>
-    explore(new URL(start, origin).href, resolve(options.rules), seconds, join(out, `${stamp}-${i + 1}`))));
+    explore(new URL(start, origin).href, spec, seconds, join(out, `${stamp}-${i + 1}`))));
 
   const reached = {};
   const doubts = [];
@@ -194,11 +233,13 @@ async function main() {
   for (const { rule, times, first, from } of broken) {
     console.log(`\nBROKEN ${rule}, ${times} time(s), from ${new URL(from.url).pathname}\n${first}`);
   }
+  if (broken.length) {
+    console.log(`\nSee the states of a trace, with pictures:\n  ${join(MODULES, '.bin', 'bombadil')} trace --json --state <from>..<to> --screenshots ${join(out, 'pictures')} <trace>`);
+  }
   if (doubts.length) console.log(`\nThis run proves nothing about what it missed:\n${doubts.map((doubt) => `- ${doubt}`).join('\n')}`);
   if (broken.length) process.exitCode = 2;
   else if (doubts.length) process.exitCode = 1;
   else console.log('\nEvery rule held on the pages above.');
 }
 
-const BOMBADIL = bombadil();
 await main();

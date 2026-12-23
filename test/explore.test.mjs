@@ -2,10 +2,10 @@
 // these need no browser: each one is a run that the script must not mistake for another.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
 const SCRIPT = new URL('../skills/verify/web/explore.mjs', import.meta.url).pathname;
@@ -32,8 +32,12 @@ let server;
 let origin;
 before(async () => {
   bin = mkdtempSync(join(tmpdir(), 'explore-test-'));
-  writeFileSync(join(bin, 'bombadil'), STAND_IN);
-  chmodSync(join(bin, 'bombadil'), 0o755);
+  // Where the script keeps the Bombadil it downloaded, so nothing here goes to the network.
+  const version = /BOMBADIL_VERSION = '([^']+)'/.exec(readFileSync(SCRIPT, 'utf8'))[1];
+  const cached = join(bin, 'epicparty-skills', `bombadil-${version}`, 'node_modules', '.bin');
+  mkdirSync(cached, { recursive: true });
+  writeFileSync(join(cached, 'bombadil'), STAND_IN);
+  chmodSync(join(cached, 'bombadil'), 0o755);
   server = createServer((_, response) => response.end('ok'));
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready));
   origin = `http://127.0.0.1:${server.address().port}`;
@@ -47,7 +51,7 @@ after(() => {
 function explore(run, args = [origin]) {
   return new Promise((done) => {
     const child = spawn(process.execPath, [SCRIPT, ...args, '--out', join(bin, 'out')], {
-      env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}`, RUN: JSON.stringify(run) },
+      env: { ...process.env, XDG_CACHE_HOME: bin, RUN: JSON.stringify(run) },
     });
     let output = '';
     for (const stream of [child.stdout, child.stderr]) stream.on('data', (data) => (output += data));
@@ -112,6 +116,16 @@ describe('an exploration', () => {
     const { code, output } = await explore({ states: [] }, ['https://app.example.com']);
     assert.equal(code, 1, output);
     assert.match(output, /not this machine/);
+  });
+
+  it('refuses rules that leave the general ones out', async () => {
+    const own = join(bin, 'own.ts');
+    writeFileSync(own, 'export const mine = 1;\n');
+    const { code, output } = await explore({ states: presses(12) }, [origin, '--rules', own]);
+    assert.equal(code, 1, output);
+    assert.match(output, /leaves the general rules .* out/);
+    writeFileSync(own, 'export * from "./general.ts";\n');
+    assert.equal((await explore({ states: presses(12) }, [origin, '--rules', own])).code, 0);
   });
 
   it('says that the app does not answer', async () => {

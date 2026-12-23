@@ -2,6 +2,4 @@
 
 ## App harness
 
-**Walk**.
-
-- Noteboard: harness folder `verify/`, walked with `curl`.
+- Noteboard, at the root: **Walk**, with `curl`. Its file is `docs/agents/apps/noteboard.md`.

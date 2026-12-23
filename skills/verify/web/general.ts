@@ -1,6 +1,5 @@
-// Rules any web app keeps, whatever its user does. Nothing in here knows the app: its own rules go
-// in rules.ts, which re-exports these. Copied from the epicparty pack's
-// `verify` skill; explore.mjs --self-test shows each one failing on broken.html.
+// Rules any web app keeps, whatever its user does. Nothing in here knows the app: a file of its own
+// rules re-exports these, per WEB.md. explore.mjs --self-test shows each one failing on broken.html.
 import { always, eventually, next, now } from "@antithesishq/bombadil";
 import { actions, extract, weighted } from "@antithesishq/bombadil/browser";
 import { back, clicks, inputs, lastAction, scroll, waitOnce } from "@antithesishq/bombadil/browser/defaults/actions";

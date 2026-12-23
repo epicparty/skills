@@ -73,7 +73,7 @@ describe('the pack', () => {
       for (const file of readdirSync(join(SOURCE, s)).filter((f) => f.endsWith('.md') && f !== 'SKILL.md')) {
         const text = readFileSync(join(SOURCE, s, file), 'utf8');
         if (text.split('\n').length <= 100) continue;
-        const sections = text.replace(/^```[\s\S]*?^```/gm, '').match(/^## .+$/gm).map((h) => slug(h.slice(3)));
+        const sections = text.replace(/^(`{3,})[^`\n]*\n[\s\S]*?^\1$/gm, '').match(/^## .+$/gm).map((h) => slug(h.slice(3)));
         const contents = text.split('\n').slice(0, 10).find((line) => line.startsWith('**Contents:**'));
         assert.ok(contents, `${s}/${file} has no **Contents:** line at the top`);
         assert.deepEqual([...contents.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]), sections, `${s}/${file}`);

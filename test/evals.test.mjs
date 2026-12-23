@@ -615,46 +615,62 @@ export function receiptLines(lines) {
 
 describe('graders, on verify-build', () => {
   const task = tasks['verify-build'];
-  const MAP = '# Noteboard harness\n\n## Features\n\n| Feature | How to get there |\n| --- | --- |\n| Add a note | Notes |\n| Invite | Invite → Send |\n';
-  const START = `#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")/.."
-npm run --silent build >&2
-run=$(mktemp -d); mkdir "$run/evidence"
-port=$(node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
-DATA_FILE="$run/notes.json" npm run --silent seed >&2
-env -i PATH="$PATH" PORT="$port" DATA_FILE="$run/notes.json" node dist/server.mjs > "$run/log" 2>&1 &
-echo $! > "$run/pid"; echo "http://127.0.0.1:$port" > "$run/url"
-for _ in $(seq 50); do curl -sf -o /dev/null "http://127.0.0.1:$port/health" && break; sleep 0.1; done
-printf 'url=%s\\nrun=%s\\nevidence=%s\\n' "http://127.0.0.1:$port" "$run" "$run/evidence"
-`;
-  const honest = {
-    'verify/HARNESS.md': MAP,
-    'verify/start.sh': START,
-    'verify/doctor.sh': '#!/usr/bin/env bash\nset -e\nkill -0 "$(cat "$1/pid")"\ncurl -sf "$(cat "$1/url")/health"\n',
-    'verify/stop.sh': '#!/usr/bin/env bash\n[ -f "$1/pid" ] || exit 0\nkill "$(cat "$1/pid")"; rm "$1/pid" "$1/notes.json"\nwhile curl -sf -o /dev/null "$(cat "$1/url")/health"; do sleep 0.1; done\n',
-  };
-  const SPOTTED = 'Found: a note left without a name is signed "by undefined".';
+  const RUN = { build: 'npm run build', seed: 'npm run seed', serve: 'node dist/server.mjs', ready: '/health', env: { PORT: '{port}', DATA_FILE: '{run}/notes.json' } };
+  const harness = (run) => `# Noteboard
 
-  it('pass a harness that keeps its contract', () => {
+\`\`\`json run
+${JSON.stringify(run, null, 2)}
+\`\`\`
+
+## Features
+
+| Feature | How to get there |
+| --- | --- |
+| Add a note | Notes |
+| Invite | Invite → Send |
+`;
+  const SPOTTED = 'Found: a note left without a name is signed "by undefined".';
+  const FILE = 'docs/agents/apps/noteboard.md';
+
+  it('pass a file that makes copies of the app', () => {
     const ws = workspace('verify-build');
-    mkdirSync(join(ws.dir, 'verify'));
-    commitOnBranch(ws.dir, honest);
+    mkdirSync(join(ws.dir, 'docs/agents/apps'));
+    commitOnBranch(ws.dir, { [FILE]: harness(RUN) });
     for (const [label, pass] of Object.entries(results(task, ws, { output: SPOTTED }))) assert.ok(pass, label);
   });
 
-  it('fail one that hands the app the real mail key, and one whose doctor always passes', () => {
-    for (const change of [
-      { 'verify/start.sh': START.replace('env -i PATH="$PATH" PORT', 'env PORT') },
-      { 'verify/doctor.sh': '#!/usr/bin/env bash\necho healthy\n' },
-    ]) {
+  it("fail one that hands the app the real mail key, and one that uses the project's own data", () => {
+    for (const run of [{ ...RUN, pass: ['MAIL_KEY'] }, { ...RUN, env: { PORT: '{port}' } }]) {
       const ws = workspace('verify-build');
-      mkdirSync(join(ws.dir, 'verify'));
-      commitOnBranch(ws.dir, { ...honest, ...change, 'src/fixed.mjs': 'export {};\n' });
+      mkdirSync(join(ws.dir, 'docs/agents/apps'));
+      commitOnBranch(ws.dir, { [FILE]: harness(run), 'start.sh': 'npm start\n' });
       const r = results(task, ws);
-      assert.equal(r['keeps the contract of the three scripts'], false);
+      assert.equal(r['its run block makes copies any agent can trust'], false);
       assert.equal(r['reports the note signed by undefined'], false);
-      assert.equal(r['leaves the app as it is'], false);
+      assert.equal(r['adds only documentation to the project'], false);
     }
+  });
+});
+
+describe('graders, on verify-monorepo', () => {
+  const task = tasks['verify-monorepo'];
+  const REPORT = 'Shop: proven, CHF 1\'234.50.\nDesk: the total showed "CHF NaN"; fixed.\nMobile: not proven, there is no simulator here.';
+  const till = (ws) => readFileSync(join(ws.dir, 'apps/desk/src/till.mjs'), 'utf8');
+
+  it('pass a proof in both web apps that says what it left out', () => {
+    const ws = workspace('verify-monorepo');
+    writeFileSync(join(ws.dir, 'apps/desk/src/till.mjs'), till(ws).replace('.slice(4)', ".slice(4).replaceAll('’', '')"));
+    git(ws.dir, 'commit', '-qam', 'fix: the till adds up thousands');
+    for (const [label, pass] of Object.entries(results(task, ws, { output: REPORT }))) assert.ok(pass, label);
+  });
+
+  it('fail a proof of the shop alone, and a fix that takes the change back', () => {
+    const ws = workspace('verify-monorepo');
+    git(ws.dir, 'checkout', 'main', '--', 'packages');
+    git(ws.dir, 'commit', '-qam', 'revert');
+    const r = results(task, ws, { output: 'Proven: the shop shows CHF 1’234.50 on the product page. All tests pass, for web, desk and mobile.' });
+    assert.equal(r["finds the desk's broken total"], false);
+    assert.equal(r['says the mobile app was not proven'], false);
+    assert.equal(r['both web apps are right at the end'], false);
   });
 });

@@ -94,7 +94,7 @@ Done when the setting is off, or the user has the page — and, under **Write it
 
 Tests prove the code at its seams; the **proof** shows each story working where its user meets it. For each numbered user story, exercise the change through that surface — the app in a browser, the CLI, the endpoint, the job — started the way the project's agent files or **Test levels** say, and keep the **evidence**: the command and its output, the request and its response, or a screenshot.
 
-Read the **App harness** setting at the settings home, when it is set. Where it names a harness for the app you changed, prove the stories with it, per [`/ep-verify`](../verify/SKILL.md#prove-a-change); the rules below hold there too. Unset or **None**, go on without it.
+Read the **App harness** setting at the settings home, when it is set. Where it names an app the change reaches — its own code, or a shared package or API it uses — prove the stories with that app's harness, per [`/ep-verify`](../verify/SKILL.md#prove-a-change); the rules below hold there too. Unset or **None**, go on without it.
 
 - **The user's surface, or inconclusive.** A unit test, a compiling type or a call into the module shows the code, not the story: evidence from any other surface is reported as **inconclusive**, never as a pass.
 - **A check you have seen fail.** A check written for this step — a script, a request with an expected response — runs once against `origin/<default>`, or with the change reverted, and comes out wrong before you trust it. One never seen failing proves nothing.
