@@ -3,7 +3,7 @@ name: verify
 description: Proves a change by using the running app, on a disposable copy, and keeps one file per app that says how to run it, where its features are and which rules must always hold. Use to verify a change by using the app, to explore an app for broken screens, or when an app's harness is missing or out of date.
 metadata:
   pack: epicparty/skills
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Verify
