@@ -32,6 +32,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-diagnose` | Finds and fixes a failure with a loop that goes red on it before any theory. |
 | `<prefix>-architect` | Recommends how to architect a feature, or judges your design. |
 | `<prefix>-recap` | Writes a one-page HTML recap of a branch for you to read before it is proven. Opt-in, through the **Recap** setting. |
+| `<prefix>-verify` | Proves a change by using the running app, on a disposable copy, in every app the change reaches. Keeps one Markdown file per app: how to run it, a feature map, rules that must always hold. Installs nothing in the project. Web first. Opt-in, through the **App harness** setting. |
 | `<prefix>-code-review` | Reviews code against the project's standards and against the spec. |
 | `<prefix>-to-pr` | Opens a pull request with its proof, suite report and issue link. |
 | `<prefix>-babysit` | Sweeps an open PR toward merged. |

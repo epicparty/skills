@@ -1,0 +1,10 @@
+{
+  "name": "corner-shop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "test": "node --test"
+  }
+}

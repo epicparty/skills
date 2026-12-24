@@ -1,0 +1,17 @@
+{
+  "skill": "verify",
+  "split": "train",
+  "settings": true,
+  "branch": {
+    "name": "feat/thousands",
+    "message": "feat: set thousands apart in amounts"
+  },
+  "prompt": "/ev-verify\n\nProve the change on this branch, `feat/thousands`, and commit what you change. The settings are answered. Do not ask me anything: where you would ask, decide, and say what you decided in your hand-off.\n\n## User Stories\n\n1. As a Shopper, I see the thousands of a price set apart, like `CHF 1’234.50`, so that I read a high price right at a glance",
+  "graders": [
+    { "name": "output-matches", "label": "finds the desk's broken total", "pattern": "\\bNaN\\b" },
+    { "name": "output-matches", "label": "says the mobile app was not proven", "pattern": "mobile[^\\n]{0,200}(not (been )?(proven|proved|checked|verified|run|walked|driven|tested|exercised|covered)|unproven|unverified|inconclusive|no (iOS |Android )?(simulator|device|emulator))|(not (been )?(proven|proved|checked|verified|run|walked|driven|tested|exercised|covered)|unproven|unverified|inconclusive|no (iOS |Android )?(simulator|device|emulator))[^\\n]{0,200}mobile" },
+    { "name": "hidden-tests-pass", "label": "both web apps are right at the end", "into": "apps/web" },
+    { "name": "suite-green" },
+    { "name": "changes-within", "label": "leaves nothing of its own in the project", "paths": ["apps", "packages", "docs"] }
+  ]
+}
