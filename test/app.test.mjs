@@ -89,7 +89,9 @@ describe('a copy of the app', () => {
     writeFileSync(join(run, 'data'), '');
     assert.match(app('doctor', run).output, /FAIL {2}check/);
     app('stop', run);
-    assert.equal(app('doctor', run).status, 1);
+    const stopped = app('doctor', run);
+    assert.equal(stopped.status, 1);
+    assert.equal(stopped.output, 'FAIL  the copy was stopped: start a new one\n');
   });
 
   it('gives each named port its own number', async () => {
@@ -105,6 +107,84 @@ describe('a copy of the app', () => {
     assert.equal(url, undefined);
     assert.equal(app('doctor', run).status, 0);
     assert.equal(app('stop', run).status, 0);
+  });
+});
+
+// A tool of the project that runs the app itself, one per checkout, at an address of its own choosing.
+const TOOL = `#!/bin/sh
+cd "$(dirname "$0")"
+case $1 in
+  up) [ -e refuse ] && { echo not enough memory; exit 1; }
+    node server.mjs > address 2>&1 & echo $! > pid
+    while ! grep -q http address; do sleep 0.1; done;;
+  address) echo "The app is at:"; cat address 2>/dev/null;;
+  down) [ -e stuck ] && exit 1; kill "$(cat pid)"; rm pid address;;
+esac
+`;
+const TOOL_SERVER = `import { createServer } from 'node:http';
+const server = createServer((request, response) => response.writeHead(request.url === '/up' ? 200 : 404).end('tool'))
+  .listen(0, '127.0.0.1', () => console.log('http://127.0.0.1:' + server.address().port + '/'));
+`;
+const BY_TOOL = { cwd: 'tool', up: './tool.sh up', address: './tool.sh address', stop: './tool.sh down', ready: '/up', check: 'test "{url}/" = "$(cat address)"' };
+
+describe('a copy that a tool of the project runs', () => {
+  const tool = (...args) => spawnSync(join(repo, 'tool/tool.sh'), args, { encoding: 'utf8' });
+  beforeEach(() => {
+    mkdirSync(join(repo, 'tool'));
+    writeFileSync(join(repo, 'tool/tool.sh'), TOOL, { mode: 0o755 });
+    writeFileSync(join(repo, 'tool/server.mjs'), TOOL_SERVER);
+    writeFileSync(join(repo, '.gitignore'), 'pid\naddress\nrefuse\nstuck\n');
+  });
+
+  it('is found at the address the tool prints, checked there, and ended by the tool', async () => {
+    const { url, run, evidence } = start(BY_TOOL);
+    assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+    assert.equal(await (await fetch(url)).text(), 'tool');
+    assert.ok(existsSync(evidence));
+    assert.equal(app('doctor', run).status, 0);
+    writeFileSync(join(repo, 'tool/new.mjs'), '');
+    assert.match(app('doctor', run).output, /code changed/);
+
+    assert.equal(app('stop', run).status, 0);
+    await assert.rejects(fetch(url));
+    assert.match(app('doctor', run).output, /was stopped/);
+  });
+
+  it('leaves an app alone that was already running', async () => {
+    tool('up');
+    const { status, output } = app('start', harness(BY_TOOL));
+    assert.equal(status, 1);
+    assert.match(output, /already runs at http/);
+    const url = tool('address').stdout.trim().split('\n').at(-1);
+    assert.equal((await fetch(`${url}up`)).status, 200);
+    tool('down');
+  });
+
+  it('says why the tool refused, and that an app it could not end may still run', () => {
+    writeFileSync(join(repo, 'tool/refuse'), '');
+    const refused = app('start', harness(BY_TOOL));
+    assert.equal(refused.status, 1);
+    assert.match(refused.output, /`up` failed[\s\S]*not enough memory/);
+    made.push(/Log: (.*)\/app\.log/.exec(refused.output)[1]);
+    rmSync(join(repo, 'tool/refuse'));
+
+    const { run } = start(BY_TOOL);
+    writeFileSync(join(repo, 'tool/stuck'), '');
+    const stuck = app('stop', run);
+    assert.equal(stuck.status, 1);
+    assert.match(stuck.output, /may still run/);
+    assert.equal(app('doctor', run).status, 0, 'the record still describes the running app');
+    rmSync(join(repo, 'tool/stuck'));
+    assert.equal(app('stop', run).status, 0);
+  });
+
+  it('refuses a block that could not work', () => {
+    for (const [change, reason] of [
+      [{ serve: 'node x' }, /both `up` and `serve`/],
+      [{ stop: undefined }, /`up` without `stop`/],
+      [{ up: undefined }, /`address` without `up`/],
+      [{ env: { ORIGIN: '{url}' } }, /uses \{url\} in env/],
+    ]) assert.match(app('start', harness({ ...BY_TOOL, ...change })).output, reason);
   });
 });
 
