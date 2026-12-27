@@ -12,7 +12,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { agents } from './lib/agents.mjs';
-import { grade } from './lib/graders.mjs';
+import { ghCalls, grade } from './lib/graders.mjs';
 import { loadTasks, prepare } from './lib/workspace.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -59,11 +59,11 @@ const file = join(opts.out, `${stamp}-${opts.agent}.json`);
 
 for (const task of tasks) {
   for (let run = 1; run <= runs; run++) {
-    const { dir, base } = prepare(task, resolve(opts.skills));
+    const { dir, base, tools, env } = prepare(task, resolve(opts.skills));
     const started = Date.now();
     process.stdout.write(`${task.name} #${run} … `);
-    const session = agent(dir, task.prompt, { model: opts.model });
-    const graded = grade(task, { dir, base, output: session.output, questions: session.questions, asked: session.asked, skills: session.skills });
+    const session = agent(dir, task.prompt, { model: opts.model, env });
+    const graded = grade(task, { dir, base, tools, output: session.output, questions: session.questions, asked: session.asked, skills: session.skills, toolUses: session.toolUses });
     const transcript = join(opts.out, `${stamp}-${task.name}-${run}.jsonl`);
     writeFileSync(transcript, session.transcript);
     results.runs.push({
@@ -78,11 +78,13 @@ for (const task of tasks) {
       graders: graded,
       output: session.output,
       transcript,
+      // What the agent asked of the stand-in `gh` that it could not answer: a gap in the harness.
+      ghGaps: tools ? ghCalls(tools).filter((c) => c.unsupported).map((c) => c.unsupported) : [],
       dir: opts.keep ? dir : null,
     });
     writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
     console.log(session.status !== 0 ? `void (${session.error?.split('\n')[0]})` : graded.map((g) => (g.pass ? '✓' : '✗')).join(' '));
-    if (!opts.keep) rmSync(dir, { recursive: true, force: true });
+    if (!opts.keep) for (const made of [dir, tools]) if (made) rmSync(made, { recursive: true, force: true });
   }
 }
 

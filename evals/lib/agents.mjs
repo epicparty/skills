@@ -20,7 +20,7 @@ export const agents = {
    * user's own configuration stays out of the run; the skills come from the project's
    * .claude/skills.
    */
-  claude(dir, prompt, { model } = {}) {
+  claude(dir, prompt, { model, env } = {}) {
     const args = [
       '-p', prompt,
       '--output-format', 'stream-json', '--verbose',
@@ -30,7 +30,7 @@ export const agents = {
       '--no-session-persistence',
       ...(model ? ['--model', model] : []),
     ];
-    const r = spawnSync('claude', args, { cwd: dir, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
+    const r = spawnSync('claude', args, { cwd: dir, env, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
     const events = jsonLines(r.stdout ?? '');
     const result = events.findLast((e) => e.type === 'result');
     const toolUses = events
@@ -50,12 +50,14 @@ export const agents = {
         const m = t.name === 'Read' && /\/skills\/([^/]+)\/SKILL\.md$/.exec(t.input?.file_path ?? '');
         return m ? [m[1]] : [];
       }))],
+      // Every tool call in order, a subagent's own included: which commands ran, who was sent.
+      toolUses: toolUses.map((t) => ({ name: t.name, input: t.input ?? {} })),
       transcript: r.stdout ?? '',
     };
   },
 
   /** Codex in exec mode; its skills come from the project's .agents/skills. */
-  codex(dir, prompt, { model } = {}) {
+  codex(dir, prompt, { model, env } = {}) {
     const args = [
       'exec', '--json',
       '--dangerously-bypass-approvals-and-sandbox',
@@ -63,7 +65,7 @@ export const agents = {
       ...(model ? ['-m', model] : []),
       prompt,
     ];
-    const r = spawnSync('codex', args, { cwd: dir, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
+    const r = spawnSync('codex', args, { cwd: dir, env, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 });
     const events = jsonLines(r.stdout ?? '');
     const messages = events.filter((e) => e.type === 'item.completed' && e.item?.type === 'agent_message');
     return {
@@ -75,6 +77,7 @@ export const agents = {
       questions: 0,
       asked: null,
       skills: null,
+      toolUses: null,
       transcript: r.stdout ?? '',
     };
   },

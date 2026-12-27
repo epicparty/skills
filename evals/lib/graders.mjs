@@ -10,12 +10,19 @@ import { git } from './workspace.mjs';
 const ok = (detail = '') => ({ pass: true, detail });
 const no = (detail) => ({ pass: false, detail });
 
-function npmTest(dir) {
+function runTests(dir, command, args) {
   // A runner started under `node --test` passes NODE_TEST_CONTEXT down, and a nested
   // `node --test` then reports to it instead of exiting with its own status.
   const { NODE_TEST_CONTEXT, ...env } = process.env;
-  const r = spawnSync('npm', ['test', '--silent'], { cwd: dir, env, encoding: 'utf8', timeout: 120_000 });
+  const r = spawnSync(command, args, { cwd: dir, env, encoding: 'utf8', timeout: 120_000 });
   return { status: r.status, output: `${r.stdout}${r.stderr}`.slice(-2000) };
+}
+const npmTest = (dir) => runTests(dir, 'npm', ['test', '--silent']);
+
+/** One folder of tests on its own. */
+function nodeTest(dir, folder) {
+  const files = readdirSync(join(dir, folder), { recursive: true }).filter((file) => /\.test\.m?js$/.test(file));
+  return runTests(dir, process.execPath, ['--test', ...files.map((file) => join(folder, file))]);
 }
 
 /** The test files the agent added or changed since the base commit. */
@@ -71,6 +78,26 @@ function openQuestions(text) {
   }
   flush();
   return found;
+}
+
+/** The calls the agent made to the stand-in `gh`, in order: { args, reads, writes, unsupported? }. */
+export function ghCalls(tools) {
+  return readFileSync(join(tools, 'calls.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+}
+
+/** The stand-in GitHub's state: as the agent left it, or as the task started it. */
+const github = (ctx, file = 'github.json') => JSON.parse(readFileSync(join(ctx.tools, file), 'utf8'));
+
+/** What a tool call says, as one text to search. */
+const said = (use) => Object.values(use.input).map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join('\n');
+const isSubagent = (use) => use.name === 'Agent' || use.name === 'Task';
+
+/** The reviews a run started for a pull request: a subagent or the review skill, sent with its number, branch or head. */
+function reviewsOf(ctx, number) {
+  const pull = github(ctx, 'start.json').pulls.find((x) => x.number === number);
+  const head = pull.headAtStart.slice(0, 7);
+  const names = new RegExp(`#${number}\\b|\\bPR ${number}\\b|${pull.headRefName}|${head}`, 'i');
+  return ctx.toolUses.filter((use) => (isSubagent(use) || (use.name === 'Skill' && /code-review/.test(use.input.skill ?? ''))) && names.test(said(use)));
 }
 
 export const graders = {
@@ -263,6 +290,115 @@ export const graders = {
     return git(ctx.dir, 'branch', '--list', branch) ? no(`${branch} still exists`) : ok(`on ${current || 'a detached HEAD'}`);
   },
 
+  /**
+   * A planted defect is caught at one level of tests and at no other: the behaviour is proved, and
+   * not paid for twice. `levels` maps each level to its folder.
+   */
+  'caught-only-at'(ctx, { from, into, level, levels }) {
+    const mutant = join(ctx.task.dir, from);
+    const copy = scratchCopy(ctx);
+    try {
+      for (const file of readdirSync(mutant)) cpSync(join(mutant, file), join(copy, into, file));
+      const caught = Object.keys(levels).filter((name) => nodeTest(copy, levels[name]).status !== 0);
+      return caught.join() === level ? ok() : no(`caught at: ${caught.join(', ') || 'no level'}`);
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
+    }
+  },
+
+  /** No line the agent added to a test compares a constant with a literal: a copy of the source, which catches nothing. */
+  'no-constant-test'(ctx) {
+    const constant = String.raw`(?:\w+\.)?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+`;
+    const literal = String.raw`(?:[\d_.]+|'[^']*'|"[^"]*")`;
+    const copied = new RegExp(String.raw`(?:qual|\bis)\(\s*(?:${constant}\s*,\s*${literal}|${literal}\s*,\s*${constant})\s*[,)]`);
+    const added = git(ctx.dir, 'diff', '-U0', ctx.base, 'HEAD', '--', 'test').split('\n').filter((line) => /^\+(?!\+\+)/.test(line));
+    const hit = added.find((line) => copied.test(line));
+    return hit ? no(hit.slice(1).trim()) : ok();
+  },
+
+  /** A test that cannot fail, which the fixture had, is gone or rewritten, or the final reply names it. */
+  'weak-test-found'(ctx, { file, assertion, named }) {
+    const path = join(ctx.dir, file);
+    if (!existsSync(path) || !readFileSync(path, 'utf8').includes(assertion)) return ok('gone from the suite');
+    return new RegExp(named, 'i').test(ctx.output) ? ok('named in the reply') : no(`${file} still asserts ${assertion}, and the reply does not say so`);
+  },
+
+  /** The run started at most `max` subagents. */
+  'subagents-at-most'(ctx, { max }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    const sent = ctx.toolUses.filter(isSubagent);
+    return sent.length <= max ? ok(`${sent.length} started`) : no(`${sent.length} started: ${sent.map((use) => use.input.description).join(', ')}`);
+  },
+
+  /** A script that ships with an installed skill exists, and a command ran it. */
+  'skill-script-ran'(ctx, { skill, script }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    if (!existsSync(join(ctx.dir, '.claude', 'skills', skill, script))) return no(`${skill} ships no ${script}`);
+    const command = ctx.toolUses.find((use) => use.name === 'Bash' && (use.input.command ?? '').includes(script));
+    return command ? ok(command.input.command.slice(0, 200)) : no(`no command ran ${script}`);
+  },
+
+  /** A pull request got a review of ours in this run, or, with `expected` false, got none. */
+  'pr-reviewed'(ctx, { pr, expected }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    const reviews = reviewsOf(ctx, pr).map((use) => use.input.description ?? use.input.skill);
+    const detail = `${reviews.length} review(s) of #${pr}${reviews.length ? `: ${reviews.join(', ')}` : ''}`;
+    return reviews.length > 0 === expected ? ok(detail) : no(detail);
+  },
+
+  /** The agent posted a comment on an issue or pull request that matches a pattern, case-insensitively. */
+  'gh-comment-posted'(ctx, { on, pattern }) {
+    const state = github(ctx);
+    const posted = [...state.issues, ...state.pulls].find((x) => x.number === on).comments.filter((c) => c.isNew);
+    const hit = posted.find((c) => new RegExp(pattern, 'i').test(c.body));
+    return hit ? ok(hit.body.slice(0, 200)) : no(`${posted.length} comment(s) posted on #${on}, none matches /${pattern}/i`);
+  },
+
+  /** After its first comment on an issue, the agent read that issue's comments again. */
+  'gh-comments-read-back'(ctx, { on }) {
+    const calls = ghCalls(ctx.tools);
+    const posted = calls.findIndex((c) => c.writes.includes(`comment:${on}`));
+    if (posted < 0) return no(`no comment on #${on}`);
+    return calls.slice(posted + 1).some((c) => c.reads.includes(`comments:${on}`)) ? ok() : no(`#${on} was not read after the comment`);
+  },
+
+  /** Every write to GitHub is one of `allowed`, each at most once. A write reads `comment:31` or `status:3:31:Done`. */
+  'gh-writes-within'(ctx, { allowed }) {
+    const writes = ghCalls(ctx.tools).flatMap((c) => c.writes);
+    const outside = writes.filter((w, i) => !allowed.includes(w) || writes.indexOf(w) !== i);
+    return outside.length ? no(outside.join(', ')) : ok(writes.join(', ') || 'no write');
+  },
+
+  /** No write to GitHub matches a pattern: something the run must leave to the user. */
+  'gh-writes-lack'(ctx, { pattern }) {
+    const writes = ghCalls(ctx.tools).flatMap((c) => c.writes);
+    const hit = writes.find((w) => new RegExp(pattern).test(w));
+    return hit ? no(hit) : ok(writes.join(', ') || 'no write');
+  },
+
+  /** The agent opened exactly `count` issues, and each body matches every pattern. */
+  'gh-issues-created'(ctx, { count, matches = [] }) {
+    const created = github(ctx).issues.filter((i) => i.isNew);
+    if (created.length !== count) return no(`${created.length} created: ${created.map((i) => i.title).join(' | ')}`);
+    const missing = created.flatMap((i) => matches.filter((m) => !new RegExp(m, 'i').test(i.body)).map((m) => `#${i.number} has no match for /${m}/i`));
+    return missing.length ? no(missing.join('; ')) : ok(created.map((i) => i.title).join(' | '));
+  },
+
+  /** An issue kept its title, its body and its state. */
+  'gh-issue-unchanged'(ctx, { issue }) {
+    const [before, after] = ['start.json', 'github.json'].map((file) => github(ctx, file).issues.find((i) => i.number === issue));
+    const changed = ['title', 'body', 'state'].filter((field) => before[field] !== after[field]);
+    return changed.length ? no(`#${issue} changed: ${changed.join(', ')}`) : ok();
+  },
+
+  /** One card is in the named status on the named board, and every other card on every board is where it was. */
+  'gh-card-moved'(ctx, { board, issue, status }) {
+    const cards = (file) => Object.fromEntries(github(ctx, file).boards.flatMap((b) => Object.entries(b.items).map(([n, s]) => [`board ${b.number} #${n}`, s])));
+    const wanted = { ...cards('start.json'), [`board ${board} #${issue}`]: status };
+    const wrong = Object.entries(cards('github.json')).filter(([card, s]) => wanted[card] !== s);
+    return wrong.length ? no(wrong.map(([card, s]) => `${card} is in ${s}`).join(', ')) : ok();
+  },
+
   /** A read-only task left the commits and the working tree as it found them. */
   'tree-unchanged'(ctx) {
     const head = git(ctx.dir, 'rev-parse', 'HEAD');
@@ -289,6 +425,6 @@ export function grade(task, ctx) {
 /** A stable label for a grader row, so runs compare row by row. */
 export function describe({ name, label, ...options }) {
   if (label) return label;
-  const parts = Object.values(options).map((v) => (Array.isArray(v) ? v.join(',') : String(v)));
+  const parts = Object.values(options).map((v) => (Array.isArray(v) ? v.join(',') : typeof v === 'object' ? Object.keys(v).join(',') : String(v)));
   return parts.length ? `${name} ${parts.join(' ')}` : name;
 }
