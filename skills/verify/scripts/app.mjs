@@ -12,9 +12,10 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-const KEYS = ['cwd', 'build', 'seed', 'serve', 'up', 'address', 'ready', 'wait', 'check', 'stop', 'env', 'pass'];
+const KEYS = ['cwd', 'build', 'seed', 'serve', 'up', 'address', 'running', 'ready', 'wait', 'check', 'stop', 'env', 'pass'];
 // What commands need to work at all. Anything else in the shell may be a real key, so it is named or left out.
 const PASSED = ['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LC_ALL', 'TMPDIR', 'TERM'];
+const STOP_MS = 300_000; // A tool may give each of its services a minute or two to end.
 const KEPT = ['app.log', 'evidence', 'copy.json'];
 
 function fail(message) {
@@ -39,7 +40,8 @@ function readConfig(file) {
   if (config.up && config.serve) fail(`${file} sets both \`up\` and \`serve\`: \`serve\` when this script runs the app, \`up\` when a tool of the project does.`);
   if (config.up && !config.stop) fail(`${file} sets \`up\` without \`stop\`: only the tool that runs the app can end it.`);
   if (config.address && !config.up) fail(`${file} sets \`address\` without \`up\`: an app that \`serve\` runs answers at {url}.`);
-  const early = config.address ? ['build', 'seed', 'up', 'address', 'stop', 'env'].filter((key) => JSON.stringify(config[key] ?? '').includes('{url}')) : [];
+  if (config.running && !config.up) fail(`${file} sets \`running\` without \`up\`: an app that \`serve\` runs is a copy of its own.`);
+  const early = config.address ? ['build', 'seed', 'up', 'address', 'running', 'stop', 'env'].filter((key) => JSON.stringify(config[key] ?? '').includes('{url}')) : [];
   if (early.length) fail(`${file} uses {url} in ${early.join(', ')}: with \`address\` it is known only to \`ready\` and \`check\`.`);
   return config;
 }
@@ -169,11 +171,12 @@ async function start(file) {
 
   // The tool may already be running this app for someone else: ending or rebuilding it would be theirs to decide.
   const before = config.address ? address() : null;
-  if (before) {
-    at(before);
-    if (await answers(copy)) {
+  if (before) at(before);
+  if (config.up) {
+    const { status } = config.running ? spawnSync('sh', ['-c', fill(config.running)], { cwd, env, timeout: 60_000, stdio: ['ignore', log, log] }) : {};
+    if (status === 0 || (before && (await answers(copy)))) {
       rmSync(run, { recursive: true, force: true });
-      fail(`The app already runs at ${before}, and this script did not start it here. If it is yours, stop it with \`${copy.stop}\` and start again. If it may be someone else's, leave it.`);
+      fail(`The app already runs${before ? ` at ${before}` : ''}${status === 0 ? ', or is starting' : ''}, and this script did not start it here. If it is yours, stop it with \`${copy.stop}\` and start again. If it may be someone else's, leave it.`);
     }
   }
 
@@ -235,19 +238,19 @@ async function doctor(run) {
   if (copy.code) {
     const now = codeOf(copy.root);
     const changed = [...new Set([...Object.keys(copy.code), ...Object.keys(now)])].filter((name) => copy.code[name] !== now[name]);
-    say(!changed.length, changed.length ? `the code changed since this copy was built, so start a new one: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` and ${changed.length - 5} more` : ''}` : "it is this checkout's code");
+    say(!changed.length, changed.length ? `the code changed since this copy was built, so ${copy.up ? '`stop` this one, then ' : ''}start a new one: ${changed.slice(0, 5).join(', ')}${changed.length > 5 ? ` and ${changed.length - 5} more` : ''}` : "it is this checkout's code");
   } else console.log('--    outside git: whether it is the current code was not checked');
   if (copy.check) {
     const { status, stdout, stderr } = spawnSync('sh', ['-c', copy.check], { cwd: copy.cwd, env: envOf(copy), encoding: 'utf8', timeout: 60_000 });
-    say(status === 0, `check: ${copy.check}${status === 0 ? '' : `\n${`${stdout}${stderr}`.trim().slice(-1000)}`}`);
+    say(status === 0, status === 0 ? '`check` passes' : `check: ${copy.check}\n${`${stdout}${stderr}`.trim().slice(-1000)}`);
   }
 }
 
 async function stop(run) {
   const copy = readCopy(run);
   if (copy.stop && !copy.stopped) {
-    const { status, stderr } = spawnSync('sh', ['-c', copy.stop], { cwd: copy.cwd, env: envOf(copy), encoding: 'utf8', timeout: 120_000 });
-    if (status !== 0) console.error(`\`stop\` failed: ${copy.stop}\n${stderr}`);
+    const { status, stdout, stderr, error } = spawnSync('sh', ['-c', copy.stop], { cwd: copy.cwd, env: envOf(copy), encoding: 'utf8', timeout: STOP_MS });
+    if (status !== 0) console.error(`\`stop\` ${error?.code === 'ETIMEDOUT' ? `took over ${STOP_MS / 1000} s` : 'failed'}: ${copy.stop}\n${stdout}${stderr}`);
     if (copy.up) {
       for (let i = 0; status === 0 && i < 50 && (await answers(copy)); i++) await sleep(200);
       if (status !== 0 || (await answers(copy))) fail(`The app may still run at ${copy.url}: its data is left in place. End it with the project's tool, then run \`stop\` again.`);

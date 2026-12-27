@@ -108,10 +108,13 @@ function run(args, onLine) {
   });
 }
 
-/** A screen's address inside the app. Some apps keep the screen in the query or the hash, on a single path. */
+/**
+ * A screen's address inside the app. Some apps keep the screen in the query or the hash, on a single
+ * path; the order they write the query in says nothing.
+ */
 const screenOf = (url) => {
   const { pathname, search, hash } = new URL(url);
-  return pathname + search + hash;
+  return pathname + (search && `?${search.slice(1).split('&').sort().join('&')}`) + hash;
 };
 
 /** Whether a screen that was reached is the one named: the same path, with at least the query and the hash it names. */
@@ -121,8 +124,8 @@ function isScreen(reached, named) {
     [...wanted.searchParams].every(([name, value]) => at.searchParams.getAll(name).includes(value));
 }
 
-/** The screens reached, one line a path. What was typed can end up in the address, so only the most seen are named. */
-function list(reached) {
+/** The screens reached, one line a path, with the `most` seen ones named: what was typed can end up in the address. */
+function list(reached, most) {
   const paths = {};
   for (const [screen, states] of Object.entries(reached)) {
     const path = screen.split(/[?#]/)[0];
@@ -131,9 +134,9 @@ function list(reached) {
     if (screen !== path) paths[path].ways.push([screen.slice(path.length), states]);
   }
   return Object.entries(paths).sort().map(([path, { states, ways }]) => {
-    const most = ways.sort((a, b) => b[1] - a[1]).slice(0, SCREENS_NAMED).map(([way, n]) => `${way} (${n})`);
-    if (ways.length > SCREENS_NAMED) most.push(`${ways.length - SCREENS_NAMED} more`);
-    return `  ${path} (${states})${most.length ? `: ${most.join(', ')}` : ''}`;
+    const named = ways.sort((a, b) => b[1] - a[1]).slice(0, most).map(([way, n]) => `${way} (${n})`);
+    if (ways.length > most) named.push(`${ways.length - most} more`);
+    return `  ${path} (${states})${named.length ? `: ${named.join(', ')}` : ''}`;
   }).join('\n') || '  none';
 }
 
@@ -263,7 +266,9 @@ async function main() {
     }
     if (result.acted < MIN_ACTIONS) doubts.push(`the run from ${starts[i]} pressed or typed ${result.acted} times, under ${MIN_ACTIONS}`);
   }
-  console.log(`\nPages reached:\n${list(reached)}`);
+  const screens = join(out, `${stamp}-screens.txt`);
+  writeFileSync(screens, `${Object.entries(reached).sort((a, b) => b[1] - a[1]).map(([screen, states]) => `${states}\t${screen}`).join('\n')}\n`);
+  console.log(`\nPages reached (${Object.keys(reached).length} in all, listed in ${screens}):\n${list(reached, SCREENS_NAMED)}`);
   for (const named of new Set([...options.start, ...options.expect].map((p) => screenOf(new URL(p, origin))))) {
     if (!Object.keys(reached).some((screen) => screen.startsWith('/') && isScreen(screen, named))) doubts.push(`${named} was never reached`);
   }

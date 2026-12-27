@@ -114,11 +114,12 @@ describe('a copy of the app', () => {
 const TOOL = `#!/bin/sh
 cd "$(dirname "$0")"
 case $1 in
+  running) [ -e starting ];;
   up) [ -e refuse ] && { echo not enough memory; exit 1; }
     node server.mjs > address 2>&1 & echo $! > pid
     while ! grep -q http address; do sleep 0.1; done;;
   address) echo "The app is at:"; cat address 2>/dev/null;;
-  down) [ -e stuck ] && exit 1; kill "$(cat pid)"; rm pid address;;
+  down) [ -e stuck ] && { echo the unit is masked; exit 1; }; kill "$(cat pid)"; rm pid address;;
 esac
 `;
 const TOOL_SERVER = `import { createServer } from 'node:http';
@@ -133,7 +134,7 @@ describe('a copy that a tool of the project runs', () => {
     mkdirSync(join(repo, 'tool'));
     writeFileSync(join(repo, 'tool/tool.sh'), TOOL, { mode: 0o755 });
     writeFileSync(join(repo, 'tool/server.mjs'), TOOL_SERVER);
-    writeFileSync(join(repo, '.gitignore'), 'pid\naddress\nrefuse\nstuck\n');
+    writeFileSync(join(repo, '.gitignore'), 'pid\naddress\nrefuse\nstuck\nstarting\n');
   });
 
   it('is found at the address the tool prints, checked there, and ended by the tool', async () => {
@@ -141,9 +142,12 @@ describe('a copy that a tool of the project runs', () => {
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
     assert.equal(await (await fetch(url)).text(), 'tool');
     assert.ok(existsSync(evidence));
-    assert.equal(app('doctor', run).status, 0);
+    const well = app('doctor', run);
+    assert.equal(well.status, 0);
+    assert.match(well.output, /^ok {4}`check` passes$/m);
     writeFileSync(join(repo, 'tool/new.mjs'), '');
-    assert.match(app('doctor', run).output, /code changed/);
+    // `start` refuses while this one runs, so the way on begins with `stop`.
+    assert.match(app('doctor', run).output, /code changed .*`stop` this one, then start a new one: tool\/new\.mjs/);
 
     assert.equal(app('stop', run).status, 0);
     await assert.rejects(fetch(url));
@@ -160,6 +164,17 @@ describe('a copy that a tool of the project runs', () => {
     tool('down');
   });
 
+  it('leaves an app alone that is still starting, when the tool can tell', () => {
+    const config = { ...BY_TOOL, running: './tool.sh running' };
+    writeFileSync(join(repo, 'tool/starting'), '');
+    const { status, output } = app('start', harness(config));
+    assert.equal(status, 1);
+    assert.match(output, /already runs, or is starting/);
+    assert.ok(!existsSync(join(repo, 'tool/pid')), '`up` was not run');
+    rmSync(join(repo, 'tool/starting'));
+    assert.equal(app('stop', start(config).run).status, 0);
+  });
+
   it('says why the tool refused, and that an app it could not end may still run', () => {
     writeFileSync(join(repo, 'tool/refuse'), '');
     const refused = app('start', harness(BY_TOOL));
@@ -172,7 +187,7 @@ describe('a copy that a tool of the project runs', () => {
     writeFileSync(join(repo, 'tool/stuck'), '');
     const stuck = app('stop', run);
     assert.equal(stuck.status, 1);
-    assert.match(stuck.output, /may still run/);
+    assert.match(stuck.output, /the unit is masked[\s\S]*may still run/);
     assert.equal(app('doctor', run).status, 0, 'the record still describes the running app');
     rmSync(join(repo, 'tool/stuck'));
     assert.equal(app('stop', run).status, 0);
@@ -183,6 +198,7 @@ describe('a copy that a tool of the project runs', () => {
       [{ serve: 'node x' }, /both `up` and `serve`/],
       [{ stop: undefined }, /`up` without `stop`/],
       [{ up: undefined }, /`address` without `up`/],
+      [{ up: undefined, address: undefined, running: 'true' }, /`running` without `up`/],
       [{ env: { ORIGIN: '{url}' } }, /uses \{url\} in env/],
     ]) assert.match(app('start', harness({ ...BY_TOOL, ...change })).output, reason);
   });

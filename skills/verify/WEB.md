@@ -46,7 +46,16 @@ export const badgeCountsLines = always(() => !basket.current.open || basket.curr
   export const savingEnds = always(now(() => saving.current).implies(eventually(() => !saving.current).within(5, "seconds")));
   ```
 
-  It stays for 16 seconds at most, so give a rule 15 or less.
+  It stays for 16 seconds at most, counted for each `lingerWhile` on its own, so give a rule 15 or less.
+- **A rule that only a load may bend** — "the address names the open panel", which a fresh page needs a moment for. Read the page's age, so that the rule is strict for the rest of its life:
+
+  ```ts
+  const age = extract(({ window }) => window.performance.now()); // Milliseconds since this page began to load.
+  lingerWhile(() => age.current < 5_000 && !agrees.current);
+  export const addressNamesThePanel = always(() => age.current < 5_000 || agrees.current);
+  ```
+
+  Only a full load starts the age again, not a change of screen inside the app.
 - **A control the run must not press** — `avoid("[aria-label=Back]")`, from the same `"./steer.ts"`, for a known defect that leaves the app and so ends every run. Name it with its issue under **Broken today** in the app's file.
 - **See each one fail before trusting it**, since the words were just turned into code: break what it guards in a scratch change, start a copy, explore from that screen, read the rule's name in the result, then revert. A selector that matches nothing passes for ever.
 
@@ -59,7 +68,7 @@ node <this skill's folder>/web/explore.mjs <url> --rules <run folder>/rules.ts -
 
 - **`--start`** — one run from each page named, up to three side by side. Name **every screen the change touches**: a run from the front page can miss a page three clicks away, however broken it is.
 - **`--expect`** — a page the runs should reach by themselves. One they miss makes the result doubtful.
-- **Screens that share a path** — name the query or the hash that tells them apart, `--expect '/?panel=settings'`. It counts as reached when the address has at least that.
+- **Screens that share a path** — name the query or the hash that tells them apart, `--expect '/?panel=settings'`. It counts as reached when the address has at least that, in any order.
 - **`--seconds`** — per run, with Chrome's start in it. The result says how long each really explored.
 - **`--rules`** — the file above. Without it, the general rules alone.
 - **Signed in** — pass the test user's session through to the explorer after `--`: `-- --cookie "session=<value>"`. Take the value from the local copy; it ends up in the shell's history.
