@@ -4,7 +4,9 @@
 
 export function look({ document, window }) {
   const CONTROLS =
-    "button, a[href], input:not([type=hidden]), select, textarea, [role=button], [role=menuitem], [role=tab], [role=switch], [role=checkbox], " +
+    "button, a[href], input:not([type=hidden]), select, textarea, " +
+    // Some frameworks draw every control as a plain element with a role, links included.
+    ["button", "link", "menuitem", "menuitemcheckbox", "menuitemradio", "tab", "switch", "checkbox", "radio"].map((role) => `[role=${role}]`).join(", ") + ", " +
     // Around an input of its own, such a role is a wrapper, and the input is the control.
     ["combobox", "textbox", "searchbox", "spinbutton", "slider"].map((role) => `[role=${role}]:not(:has(input, textarea))`).join(", ");
   // What these show is their value: a zoom field that reads "100%" does not say that it is the zoom.

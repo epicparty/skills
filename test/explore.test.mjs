@@ -2,11 +2,12 @@
 // these need no browser: each one is a run that the script must not mistake for another.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { after, before, describe, it } from 'node:test';
+import { after, before, describe, it, mock } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { runInNewContext } from 'node:vm';
 
 const SCRIPT = new URL('../skills/verify/web/explore.mjs', import.meta.url).pathname;
@@ -72,6 +73,52 @@ describe('the look of a walk', () => {
     const { broken, page } = runInNewContext(output, { window });
     assert.deepEqual([...broken], ['noMissingOrFailedPage', 'noRawValuesShown', 'alwaysAWayOn']);
     assert.equal(page.status, 500);
+  });
+
+  it('sees the controls that only a role tells', async () => {
+    const { output } = await explore({}, ['--look']);
+    for (const role of ['link', 'radio', 'button', 'menuitemradio']) {
+      const control = { tagName: 'DIV', textContent: '', getAttribute: (name) => (name === 'role' ? role : null), closest: () => null, matches: () => false, querySelector: () => null, getBoundingClientRect: () => ({ width: 9, height: 9 }) };
+      const document = { querySelectorAll: (selector) => (selector.split(', ').includes(`[role=${role}]`) ? [control] : []), body: { innerText: 'Friends' }, activeElement: null, documentElement: { scrollWidth: 800 } };
+      const window = { document, innerWidth: 800, getComputedStyle: () => ({}), performance: { getEntriesByType: () => [] } };
+      window.window = window;
+      const { broken, page } = runInNewContext(output, { window });
+      assert.equal(page.controls, 1, role);
+      assert.deepEqual([...broken], ['everyControlHasAName']);
+    }
+  });
+});
+
+describe('a rule that asks for time', () => {
+  it('gets all of it, however long the page loaded first', async () => {
+    const dir = join(bin, 'steer');
+    const browser = join(dir, 'node_modules/@antithesishq/bombadil');
+    mkdirSync(browser, { recursive: true });
+    writeFileSync(join(dir, 'package.json'), '{"type":"module"}');
+    writeFileSync(join(browser, 'package.json'), '{"type":"module","exports":{"./browser":"./browser.js"}}');
+    writeFileSync(join(browser, 'browser.js'), 'export const extract = () => ({ current: [] });\n');
+    cpSync(new URL('../skills/verify/web/steer.ts', import.meta.url), join(dir, 'steer.ts'));
+    const { lingers, lingerWhile } = await import(pathToFileURL(join(dir, 'steer.ts')));
+
+    mock.timers.enable({ apis: ['Date'] });
+    try {
+      let [loading, saving] = [true, false];
+      lingerWhile(() => loading);
+      lingerWhile(() => saving);
+      assert.equal(lingers(), true);
+      mock.timers.tick(10_000);
+      saving = true;
+      assert.equal(lingers(), true);
+      mock.timers.tick(5_000);
+      loading = false;
+      assert.equal(lingers(), true);
+      mock.timers.tick(10_000);
+      assert.equal(lingers(), true, '15 s into its own wait, and 25 s after the load began');
+      mock.timers.tick(1_000);
+      assert.equal(lingers(), false, 'a wait that never ends is left in the end');
+    } finally {
+      mock.timers.reset();
+    }
   });
 });
 

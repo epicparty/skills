@@ -4,7 +4,7 @@ import { always, eventually, next, now } from "@antithesishq/bombadil";
 import { actions, extract, weighted } from "@antithesishq/bombadil/browser";
 import { back, clicks, inputs, lastAction, scroll, waitOnce } from "@antithesishq/bombadil/browser/defaults/actions";
 import { HOLDS, look } from "./look.mjs";
-import { avoided, awaited } from "./steer.ts";
+import { avoided, lingers, lingerWhile } from "./steer.ts";
 
 export {
   noConsoleErrors,
@@ -39,17 +39,9 @@ export const escapeClosesAPopup = always(escapeCloses(1).and(escapeCloses(2)).an
 // The explorer acts many times a second, and leaving a page ends its wait: without lingering, a
 // loader that never ends is always left behind before its time is up, and the rule holds. A rule of the
 // app's own that gives something time asks for the same with `lingerWhile`.
-const LONGEST_WAIT_MS = 16_000; // Just past the longest limit above, then it moves on.
-let waitingSince: number | null = null;
-const lingers = () => {
-  const { blank, busy, controls } = page.current;
-  if (!blank && !busy && controls > 0 && !awaited()) {
-    waitingSince = null;
-    return false;
-  }
-  waitingSince ??= Date.now();
-  return Date.now() - waitingSince < LONGEST_WAIT_MS;
-};
+lingerWhile(() => page.current.blank);
+lingerWhile(() => page.current.busy);
+lingerWhile(() => page.current.controls === 0);
 
 const wait = actions(() => ["Wait" as const]); // `waitOnce` never waits twice in a row.
 const escape = actions(() => [{ PressKey: { code: ESCAPE } }]);

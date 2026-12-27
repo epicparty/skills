@@ -3,19 +3,32 @@
 import { extract, type ActionTemplate } from "@antithesishq/bombadil/browser";
 
 const selectors: string[] = [];
-const conditions: (() => boolean)[] = [];
+const waits: (() => boolean)[] = [];
+const LONGEST_WAIT_MS = 16_000; // Just past the longest limit a rule may have, then the explorer moves on.
 
 /** Leaves a control unpressed, such as one with a known defect that ends every run. */
 export const avoid = (selector: string) => {
   selectors.push(selector);
 };
 
-/** Keeps the explorer on the page while the condition holds, 16 seconds at most, so that a rule about it gets its time. */
+/**
+ * Keeps the explorer on the page while the condition holds, 16 seconds at most, so that a rule about it
+ * gets its time. Each condition has a time of its own: a slow load takes none from the wait after it.
+ */
 export const lingerWhile = (condition: () => boolean) => {
-  conditions.push(condition);
+  let since: number | null = null;
+  waits.push(() => {
+    if (!condition()) {
+      since = null;
+      return false;
+    }
+    since ??= Date.now();
+    return Date.now() - since < LONGEST_WAIT_MS;
+  });
 };
 
-export const awaited = () => conditions.some((condition) => condition());
+// Every wait is asked each time, since asking is what starts and ends its time.
+export const lingers = () => waits.map((waiting) => waiting()).includes(true);
 
 const boxes = extract(({ document }) =>
   selectors

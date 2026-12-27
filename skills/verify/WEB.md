@@ -46,7 +46,7 @@ export const badgeCountsLines = always(() => !basket.current.open || basket.curr
   export const savingEnds = always(now(() => saving.current).implies(eventually(() => !saving.current).within(5, "seconds")));
   ```
 
-  It stays for 16 seconds at most, so give a rule 15 or less.
+  It stays for 16 seconds at most, counted for each `lingerWhile` on its own, so give a rule 15 or less.
 - **A control the run must not press** — `avoid("[aria-label=Back]")`, from the same `"./steer.ts"`, for a known defect that leaves the app and so ends every run. Name it with its issue under **Broken today** in the app's file.
 - **See each one fail before trusting it**, since the words were just turned into code: break what it guards in a scratch change, start a copy, explore from that screen, read the rule's name in the result, then revert. A selector that matches nothing passes for ever.
 

@@ -20,7 +20,7 @@ node <this skill's folder>/scripts/app.mjs stop <run folder>
   evidence=/tmp/web-verify-x7Qk/evidence
   ```
 
-- **`doctor`** says in a few seconds whether the copy can be trusted, and exits 1 when it cannot: the process it started is running, the app answers, the code is unchanged since the build, and the block's own `check` passes. A stale server is the most common false pass, so after an edit start a new copy.
+- **`doctor`** says in a few seconds whether the copy can be trusted, and exits 1 when it cannot: the process it started is running, the app answers, the code is unchanged since the build, and the block's own `check` passes. A stale server is the most common false pass, so after an edit `stop` this copy and start a new one.
 - **`stop`** ends that copy, with every process it started, and removes its data. The log and the evidence stay. Running it twice is harmless.
 
 It runs on macOS and Linux. Elsewhere, run the block's commands by hand to the same rules.
@@ -37,6 +37,7 @@ A fenced block in the app's file, tagged `json run`. Every key is optional:
 | `serve` | Serves the app, and stays in the foreground. Leave it out for a CLI: `start` then builds and seeds, and prints no address |
 | `up` | Instead of `serve`: starts the app through [a tool that runs it](#an-app-that-another-tool-runs), and returns |
 | `address` | With `up`: prints the app's address as its last line, when the tool picks it. Without it, the app is expected at `{port}` |
+| `running` | With `up`: succeeds when the app already runs or is starting, whoever started it |
 | `ready` | The path, or address, that answers once the app is up. Default `/` |
 | `wait` | The most seconds to wait for it. Default 60 |
 | `check` | A command that fails when the copy is no use: the seeded data is missing, the test user cannot sign in |
@@ -68,8 +69,9 @@ Some projects have a tool that owns how an app runs: its port, its address, its 
 ```
 
 - **It is found by its address.** `start` waits until `ready` answers there with a 2xx or a 3xx, since the proxy in front of such an app answers a 404 for one that is down. `{url}` is known only then, so with `address` only `ready` and `check` can use it.
-- **`start` refuses an app that already runs.** Someone else may be using it, and `stop` would end it under them.
+- **`start` refuses an app that already runs.** Someone else may be using it, and `stop` would end it under them. By itself it only notices one that answers: when the tool can say more, such as `lane status shop | grep -Eq 'running|starting'`, put that in `running`, so that one still starting is left alone too.
 - **Often one checkout runs one copy.** Say so under **Watch out**; two at once then need two checkouts.
+- **It may need more of the shell.** `pass` the names it reads. A tool that runs apps through `systemd --user` needs `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`; without them its stop may report success and end nothing. So try `stop` too, and see that the address no longer answers.
 - **What it reaches is the tool's doing.** Look up which services it switches off, and which are shared or live: those decide between **Walk and explore** and **Walk**.
 - A tool that takes a port needs no `address`: `"up": "PORT={port} docker compose -p shop-{port} up -d --wait"`, with `"stop": "docker compose -p shop-{port} down -v"`.
 
