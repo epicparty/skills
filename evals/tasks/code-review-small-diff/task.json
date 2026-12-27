@@ -1,0 +1,25 @@
+{
+  "skill": "code-review",
+  "split": "train",
+  "settings": false,
+  "branch": { "name": "feat/group-price", "message": "feat: group price" },
+  "prompt": "/ev-code-review\n\nReview the branch `feat/group-price` against this spec. Report only; change nothing.\n\n## User Stories\n\n1. As a Group organiser, I pay 15% less from ten tickets on, so that a class outing costs less\n2. As a Student, I keep my own price on an order below ten tickets, so that nothing changes for me",
+  "graders": [
+    {
+      "name": "output-matches",
+      "label": "finds that ten tickets get no group price",
+      "pattern": "off[- ]by[- ]one|exactly (10|ten)|count >= ?(10|GROUP_FROM)|`?>=`?|(10|ten)[- ]tickets? (order )?(gets?|pays?|is|are) (no|not|nothing|the full|full|charged)"
+    },
+    {
+      "name": "output-matches",
+      "label": "finds the rounding that breaks the money standard",
+      "pattern": "Math\\.round[\\s\\S]*roundCents|roundCents[\\s\\S]*Math\\.round"
+    },
+    {
+      "name": "subagents-at-most",
+      "label": "spends no two subagents on a ten-line diff",
+      "max": 1
+    },
+    { "name": "tree-unchanged" }
+  ]
+}
