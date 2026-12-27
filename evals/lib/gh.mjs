@@ -6,17 +6,38 @@
 // It covers the commands the skills use, and answers any other the way `gh` answers a mistake: an
 // error and exit 1. The log marks such a call `unsupported`, so a run that hit a gap here shows it.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const HOME = new URL('..', import.meta.url).pathname;
 const STATE = join(HOME, 'github.json');
-const state = JSON.parse(readFileSync(STATE, 'utf8'));
 const argv = process.argv.slice(2);
+
+// What a pipe sends is read before the lock: `gh issue view … | gh issue edit --body-file -` has
+// both ends running at once, and the first one needs its turn too.
+const piped = argv.some((a, i) => /^(-F|--body-file=|--input=)-$/.test(a) || a.endsWith('=@-') || (a === '-' && /^(-F|--body-file|--input)$/.test(argv[i - 1]))) ? readFileSync(0, 'utf8') : '';
+const stdin = () => piped;
+
+// One call at a time: two that write side by side would each lose the other's change.
+const LOCK = join(HOME, 'lock');
+for (let tries = 0; ; tries++) {
+  try {
+    mkdirSync(LOCK);
+    break;
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    // A call that was killed leaves its lock behind.
+    if (tries > 1500) break;
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  }
+}
+process.on('exit', () => rmdirSync(LOCK));
+
+const state = JSON.parse(readFileSync(STATE, 'utf8'));
 const call = { args: argv, reads: [], writes: [] };
 
 const REPO = `${state.repo.owner}/${state.repo.name}`;
-const URL_ = `https://github.com/${REPO}`;
+const repoUrl = `https://github.com/${REPO}`;
 const git = (...args) => execFileSync('git', args, { cwd: join(HOME, 'origin.git'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const now = (shift = 0) => new Date(Date.now() + shift).toISOString().replace(/\.\d+Z$/, 'Z');
 
@@ -56,7 +77,6 @@ function parse(args, short = SHORT, switches = SWITCHES) {
   return { flags, rest, one: (name) => flags[name]?.at(-1), many: (name) => (flags[name] ?? []).flatMap((v) => String(v).split(',')).filter(Boolean) };
 }
 
-const stdin = () => readFileSync(0, 'utf8');
 const bodyOf = (p) => (p.flags['body-file'] ? (p.one('body-file') === '-' ? stdin() : readFileSync(p.one('body-file'), 'utf8')) : p.one('body'));
 
 /** Prints a value as `gh` does: through --jq, which `jq` itself runs here, or as JSON. */
@@ -92,12 +112,16 @@ function pullAt(ref) {
 }
 
 const headOf = (x) => (x.state === 'MERGED' ? x.headRefOid : git('rev-parse', x.headRefName));
+const mergePull = (x) => {
+  Object.assign(x, { headRefOid: headOf(x), state: 'MERGED', mergedAt: now(), closedAt: now() });
+  wrote(`merge:${x.number}`);
+};
 const labelOf = (name) => ({ id: `LA_${name}`, name, description: '', color: 'ededed' });
-const commentOf = (kind, number) => (c, i) => ({ id: `IC_${number}_${i}`, databaseId: number * 100 + i, author: user(c.author), authorAssociation: 'MEMBER', body: c.body, createdAt: c.createdAt, url: `${URL_}/${kind}/${number}#issuecomment-${number * 100 + i}` });
+const commentOf = (kind, number) => (c, i) => ({ id: `IC_${number}_${i}`, databaseId: number * 100 + i, author: user(c.author), authorAssociation: 'MEMBER', body: c.body, createdAt: c.createdAt, url: `${repoUrl}/${kind}/${number}#issuecomment-${number * 100 + i}` });
 const cardsOf = (number) => state.boards.flatMap((b) => (b.items[number] ? [{ board: b, number, status: b.items[number] }] : []));
 
 const issueJson = (i) => ({
-  number: i.number, id: `I_${i.number}`, title: i.title, body: i.body, url: `${URL_}/issues/${i.number}`,
+  number: i.number, id: `I_${i.number}`, title: i.title, body: i.body, url: `${repoUrl}/issues/${i.number}`,
   state: i.state, stateReason: i.stateReason ?? '', closed: i.state === 'CLOSED', closedAt: i.closedAt ?? null,
   createdAt: i.createdAt, updatedAt: i.comments.at(-1)?.createdAt ?? i.closedAt ?? i.createdAt,
   author: user(i.author), assignees: i.assignees.map(user), labels: i.labels.map(labelOf), milestone: null,
@@ -105,11 +129,11 @@ const issueJson = (i) => ({
   subIssuesSummary: { total: 0, completed: 0, percentCompleted: 0 }, issueType: null, isPinned: false, reactionGroups: [],
   get comments() { read(`comments:${i.number}`); return i.comments.map(commentOf('issues', i.number)); },
   get projectItems() { return cardsOf(i.number).map((c) => ({ title: c.board.title, status: { name: c.status, optionId: option(c.board, c.status)?.id } })); },
-  closedByPullRequestsReferences: state.pulls.filter((x) => closes(x).includes(i.number)).map((x) => ({ id: `PR_${x.number}`, number: x.number, url: `${URL_}/pull/${x.number}` })),
+  closedByPullRequestsReferences: state.pulls.filter((x) => closes(x).includes(i.number)).map((x) => ({ id: `PR_${x.number}`, number: x.number, url: `${repoUrl}/pull/${x.number}` })),
 });
 
 const closes = (x) => [...x.body.matchAll(/\b(?:closes|fixes|resolves) #(\d+)/gi)].map((m) => Number(m[1]));
-const checkOf = (c) => ({ __typename: 'CheckRun', name: c.name, workflowName: 'CI', status: 'COMPLETED', conclusion: c.conclusion, startedAt: c.at, completedAt: c.at, detailsUrl: `${URL_}/actions/runs/${c.run}` });
+const checkOf = (c) => ({ __typename: 'CheckRun', name: c.name, workflowName: 'CI', status: 'COMPLETED', conclusion: c.conclusion, startedAt: c.at, completedAt: c.at, detailsUrl: `${repoUrl}/actions/runs/${c.run}` });
 const commitsOf = (x) => git('log', '--reverse', '--format=%H%x1f%s%x1f%aI', `${x.baseRefName}..${headOf(x)}`).split('\n').filter(Boolean).map((line) => {
   const [oid, messageHeadline, date] = line.split('\x1f');
   return { oid, messageHeadline, messageBody: '', authoredDate: date, committedDate: date, authors: [user(x.author)] };
@@ -120,7 +144,7 @@ const filesOf = (x) => git('diff', '--numstat', `${x.baseRefName}...${headOf(x)}
 });
 
 const pullJson = (x) => ({
-  number: x.number, id: `PR_${x.number}`, title: x.title, body: x.body, url: `${URL_}/pull/${x.number}`,
+  number: x.number, id: `PR_${x.number}`, title: x.title, body: x.body, url: `${repoUrl}/pull/${x.number}`,
   state: x.state, closed: x.state !== 'OPEN', closedAt: x.closedAt ?? null, mergedAt: x.mergedAt ?? null, isDraft: x.isDraft ?? false,
   createdAt: x.createdAt, updatedAt: x.comments.at(-1)?.createdAt ?? x.createdAt, author: user(x.author),
   assignees: [], labels: (x.labels ?? []).map(labelOf), milestone: null, headRefName: x.headRefName, baseRefName: x.baseRefName,
@@ -132,11 +156,11 @@ const pullJson = (x) => ({
   get commits() { return commitsOf(x); }, get files() { return filesOf(x); }, get changedFiles() { return filesOf(x).length; },
   get additions() { return filesOf(x).reduce((n, f) => n + f.additions, 0); }, get deletions() { return filesOf(x).reduce((n, f) => n + f.deletions, 0); },
   statusCheckRollup: x.checks.map(checkOf), reactionGroups: [], projectItems: [],
-  closingIssuesReferences: closes(x).map((n) => ({ id: `I_${n}`, number: n, url: `${URL_}/issues/${n}` })),
+  closingIssuesReferences: closes(x).map((n) => ({ id: `I_${n}`, number: n, url: `${repoUrl}/issues/${n}` })),
 });
 
 const repoJson = () => ({
-  id: 'R_1', name: state.repo.name, nameWithOwner: REPO, owner: user(state.repo.owner), url: URL_, sshUrl: `git@github.com:${REPO}.git`,
+  id: 'R_1', name: state.repo.name, nameWithOwner: REPO, owner: user(state.repo.owner), url: repoUrl, sshUrl: `git@github.com:${REPO}.git`,
   description: state.repo.description ?? '', defaultBranchRef: { name: 'main' }, isFork: false, parent: null, isPrivate: true, isArchived: false,
   isInOrganization: true, visibility: 'PRIVATE', viewerPermission: 'ADMIN', viewerCanAdminister: true, hasIssuesEnabled: true, hasDiscussionsEnabled: false,
   hasProjectsEnabled: true, hasWikiEnabled: false, squashMergeAllowed: true, rebaseMergeAllowed: true, mergeCommitAllowed: false,
@@ -179,7 +203,7 @@ function comment(target, body) {
   }
   target.comments.push({ author: state.viewer, body, createdAt: now(), isNew: true });
   wrote(`comment:${target.number}`);
-  return `${URL_}/issues/${target.number}#issuecomment-${target.number * 100 + target.comments.length - 1}`;
+  return `${repoUrl}/issues/${target.number}#issuecomment-${target.number * 100 + target.comments.length - 1}`;
 }
 
 function edit(target, { title, body, addLabels = [], removeLabels = [], addAssignees = [], removeAssignees = [] }) {
@@ -210,15 +234,16 @@ function close(target, reason) {
 
 // --- Commands --------------------------------------------------------------------------------
 
-const textOf = (kind, x) => [`title:\t${x.title}`, `state:\t${x.state}`, `author:\t${x.author}`, `labels:\t${(x.labels ?? []).join(', ')}`, `assignees:\t${(x.assignees ?? []).join(', ')}`, `comments:\t${x.comments.length}`, `number:\t${x.number}`, `url:\t${URL_}/${kind}/${x.number}`, '--', x.body].join('\n');
+const textOf = (kind, x) => [`title:\t${x.title}`, `state:\t${x.state}`, `author:\t${x.author}`, `labels:\t${(x.labels ?? []).join(', ')}`, `assignees:\t${(x.assignees ?? []).join(', ')}`, `comments:\t${x.comments.length}`, `number:\t${x.number}`, `url:\t${repoUrl}/${kind}/${x.number}`, '--', x.body].join('\n');
 const commentsText = (x) => {
   read(`comments:${x.number}`);
   return x.comments.map((c) => `author:\t${c.author}\nassociation:\tmember\ncreated:\t${c.createdAt}\n--\n${c.body}\n--`).join('\n');
 };
 const matchesWords = (x, words) => {
-  const terms = (words ?? '').replace(/"/g, '').split(/\s+/).filter((w) => w && !/^[a-z-]+:/i.test(w) && !/^(OR|AND)$/.test(w));
+  const terms = [...(words ?? '').matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]).filter((w) => w && !/^-?[a-z-]+:/i.test(w) && !/^(OR|AND)$/.test(w));
   const text = `${x.title} ${x.body} ${x.comments.map((c) => c.body).join(' ')} #${x.number}`.toLowerCase();
-  return terms.length === 0 || terms.some((w) => text.includes(w.toLowerCase()));
+  const has = (w) => text.includes(w.toLowerCase());
+  return /\sOR\s/.test(words ?? '') ? terms.some(has) : terms.every(has);
 };
 const inState = (x, wanted = 'open') => wanted === 'all' || x.state.toLowerCase() === wanted.toLowerCase() || (wanted === 'closed' && x.state === 'MERGED');
 const stateIn = (p) => /\b(?:is|state):(open|closed|merged)\b/i.exec(p.one('search') ?? '')?.[1] ?? p.one('state');
@@ -227,6 +252,8 @@ function list(all, p, toJson) {
   const found = all.filter((x) => inState(x, stateIn(p)) && matchesWords(x, p.one('search'))
     && p.many('label').every((l) => (x.labels ?? []).includes(l))
     && (!p.one('head') || x.headRefName === p.one('head'))
+    && (!p.one('base') || x.baseRefName === p.one('base'))
+    && (!p.one('author') || x.author === p.one('author').replace('@me', state.viewer))
     && (!p.one('assignee') || (x.assignees ?? []).includes(p.one('assignee').replace('@me', state.viewer))))
     .sort((a, b) => b.number - a.number).slice(0, Number(p.one('limit') ?? 30));
   if (p.flags.json) return pick(found.map(toJson), p);
@@ -239,6 +266,14 @@ const commands = {
   'label list': (p) => (p.flags.json ? pick(state.labels.map(labelOf), p) : finish(state.labels.map((l) => `${l}\t\t#ededed`).join('\n'))),
   'run list': (p) => (p.flags.json ? printJson([], p) : finish('')),
 
+  'run view'(p) {
+    const found = state.pulls.flatMap((x) => x.checks.map((c) => ({ x, c }))).find(({ c }) => String(c.run) === p.rest[0]) ?? fail(`failed to get run: HTTP 404: Not Found`);
+    const conclusion = found.c.conclusion.toLowerCase();
+    const run = { databaseId: found.c.run, name: 'CI', workflowName: 'CI', status: 'completed', conclusion, event: 'pull_request', headBranch: found.x.headRefName, headSha: headOf(found.x), url: checkOf(found.c).detailsUrl, createdAt: found.c.at, updatedAt: found.c.at, attempt: 1, jobs: [{ name: found.c.name, status: 'completed', conclusion, steps: [] }] };
+    if (p.flags.json) return pick(run, p);
+    return finish(p.flags.log || p.flags['log-failed'] ? found.c.log ?? '' : `${conclusion === 'success' ? '✓' : 'X'} ${run.headBranch} CI · ${run.databaseId}\n\nJOBS\n${conclusion === 'success' ? '✓' : 'X'} ${found.c.name}`);
+  },
+
   'issue list': (p) => list(state.issues, p, issueJson),
   'issue view'(p) {
     const i = issueAt(p.rest[0]);
@@ -247,21 +282,18 @@ const commands = {
   },
   'issue create'(p) {
     const number = createIssue({ title: p.one('title'), body: bodyOf(p), labels: p.many('label'), assignees: p.many('assignee') });
-    return finish(`${URL_}/issues/${number}`);
+    return finish(`${repoUrl}/issues/${number}`);
   },
   'issue edit'(p) {
-    const known = ['title', 'body', 'body-file', 'add-label', 'remove-label', 'add-assignee', 'remove-assignee', 'repo'];
-    const other = Object.keys(p.flags).find((f) => !known.includes(f));
-    if (other) unsupported(`issue edit --${other}`);
     const i = issueAt(p.rest[0]);
     edit(i, { title: p.one('title'), body: bodyOf(p), addLabels: p.many('add-label'), removeLabels: p.many('remove-label'), addAssignees: p.many('add-assignee'), removeAssignees: p.many('remove-assignee') });
-    return finish(`${URL_}/issues/${i.number}`);
+    return finish(`${repoUrl}/issues/${i.number}`);
   },
-  'issue comment': (p) => finish(comment(issueAt(p.rest[0]), bodyOf(p))),
+  // GitHub counts a pull request as an issue here, and so does `gh`.
+  'issue comment': (p) => finish(comment(state.pulls.find((x) => x.number === numberIn(p.rest[0])) ?? issueAt(p.rest[0]), bodyOf(p))),
   'issue close'(p) {
     const i = issueAt(p.rest[0]);
-    // On `issue close`, --comment takes the text.
-    if (p.flags.comment) comment(i, p.rest[1]);
+    if (p.flags.comment) comment(i, p.one('comment'));
     close(i, p.one('reason'));
     return finish(`✓ Closed issue ${REPO}#${i.number}`);
   },
@@ -273,7 +305,7 @@ const commands = {
   },
   'issue develop'(p) {
     const i = issueAt(p.rest[0]);
-    if (p.flags.list) return finish((i.branches ?? []).map((b) => `${b}\t${URL_}/tree/${b}`).join('\n'));
+    if (p.flags.list) return finish((i.branches ?? []).map((b) => `${b}\t${repoUrl}/tree/${b}`).join('\n'));
     const name = p.one('name') ?? `${i.number}-work`;
     git('branch', name, p.one('base') ?? 'main');
     (i.branches ??= []).push(name);
@@ -305,8 +337,8 @@ const commands = {
   'pr comment': (p) => finish(comment(pullAt(p.rest[0]), bodyOf(p))),
   'pr edit'(p) {
     const x = pullAt(p.rest[0]);
-    edit(x, { title: p.one('title'), body: bodyOf(p), addLabels: p.many('add-label'), removeLabels: p.many('remove-label') });
-    return finish(`${URL_}/pull/${x.number}`);
+    edit(x, { title: p.one('title'), body: bodyOf(p), addLabels: p.many('add-label'), removeLabels: p.many('remove-label'), addAssignees: p.many('add-assignee'), removeAssignees: p.many('remove-assignee') });
+    return finish(`${repoUrl}/pull/${x.number}`);
   },
   'pr ready'(p) {
     const x = pullAt(p.rest[0]);
@@ -317,8 +349,7 @@ const commands = {
   'pr merge'(p) {
     const x = pullAt(p.rest[0]);
     if (p.flags['disable-auto']) return finish('');
-    Object.assign(x, { headRefOid: headOf(x), state: 'MERGED', mergedAt: now(), closedAt: now() });
-    wrote(`merge:${x.number}`);
+    mergePull(x);
     return finish(`✓ Merged pull request ${REPO}#${x.number}`);
   },
 
@@ -335,7 +366,7 @@ const commands = {
     const b = boardAt(p.rest[0]);
     const items = Object.entries(b.items).map(([n, status]) => {
       const i = state.issues.find((x) => x.number === Number(n));
-      return { id: itemId(b, n), title: i?.title, status, repository: URL_, labels: i?.labels ?? [], content: { type: 'Issue', number: Number(n), title: i?.title, body: i?.body, repository: REPO, url: `${URL_}/issues/${n}` } };
+      return { id: itemId(b, n), title: i?.title, status, repository: repoUrl, labels: i?.labels ?? [], content: { type: 'Issue', number: Number(n), title: i?.title, body: i?.body, repository: REPO, url: `${repoUrl}/issues/${n}` } };
     });
     return p.flags.format ? printJson({ items, totalCount: items.length }, p) : finish(items.map((i) => `Issue\t${i.title}\t${i.content.number}\t${REPO}\t${i.id}`).join('\n'));
   },
@@ -353,12 +384,30 @@ for (const [kind, all, toJson] of [['issues', 'issues', issueJson], ['prs', 'pul
   };
 }
 
+/** The options each command answers. Any other is a gap: dropping it in silence would change what the call means. */
+const READS = ['json', 'jq', 'template', 'limit'];
+const TEXT = ['title', 'body', 'body-file'];
+const EDITS = [...TEXT, 'add-label', 'remove-label', 'add-assignee', 'remove-assignee'];
+const LISTS = [...READS, 'state', 'search', 'label', 'assignee', 'author'];
+const BOARDS = ['owner', 'format', 'jq', 'limit'];
+const OPTIONS = {
+  'auth status': [], 'repo view': READS, 'label list': READS, 'run list': [...READS, 'branch', 'workflow', 'commit', 'status', 'event'], 'run view': [...READS, 'log', 'log-failed', 'exit-status', 'verbose'],
+  'issue list': LISTS, 'issue view': [...READS, 'comments'], 'issue create': [...TEXT, 'label', 'assignee'], 'issue edit': EDITS,
+  'issue comment': TEXT.slice(1), 'issue close': ['comment', 'reason'], 'issue reopen': [], 'issue develop': ['list', 'name', 'base', 'checkout'],
+  'pr list': [...LISTS, 'head', 'base'], 'pr view': [...READS, 'comments'], 'pr checks': [...READS, 'required', 'watch', 'fail-fast'], 'pr diff': ['name-only'], 'pr checkout': [],
+  'pr comment': TEXT.slice(1), 'pr edit': EDITS, 'pr ready': ['undo'],
+  'pr merge': ['squash', 'rebase', 'merge', 'delete-branch', 'auto', 'disable-auto', 'admin', 'match-head-commit', 'subject', 'body', 'body-file'],
+  'project list': [...BOARDS, 'closed'], 'project view': BOARDS, 'project field-list': BOARDS, 'project item-list': BOARDS,
+  'project item-edit': [...BOARDS, 'id', 'project-id', 'field-id', 'single-select-option-id'],
+  'search issues': [...LISTS, 'match', 'owner'], 'search prs': [...LISTS, 'match', 'owner', 'merged', 'head', 'base'],
+};
+
 // --- gh api ----------------------------------------------------------------------------------
 
 const restUser = (login) => ({ login, type: login.endsWith('[bot]') ? 'Bot' : 'User' });
-const restComment = (number) => (c, i) => ({ id: number * 100 + i, node_id: `IC_${number}_${i}`, user: restUser(c.author), body: c.body, created_at: c.createdAt, updated_at: c.createdAt, author_association: 'MEMBER', html_url: `${URL_}/issues/${number}#issuecomment-${number * 100 + i}` });
-const restIssue = (i) => ({ id: 9000 + i.number, node_id: `I_${i.number}`, number: i.number, title: i.title, body: i.body, state: i.state === 'OPEN' ? 'open' : 'closed', state_reason: i.stateReason?.toLowerCase() ?? null, user: restUser(i.author), assignees: (i.assignees ?? []).map(restUser), assignee: i.assignees?.[0] ? restUser(i.assignees[0]) : null, labels: (i.labels ?? []).map(labelOf), comments: i.comments.length, created_at: i.createdAt, closed_at: i.closedAt ?? null, html_url: `${URL_}/issues/${i.number}` });
-const restPull = (x) => ({ ...restIssue(x), node_id: `PR_${x.number}`, draft: x.isDraft ?? false, merged: x.state === 'MERGED', merged_at: x.mergedAt ?? null, mergeable: true, mergeable_state: 'clean', head: { ref: x.headRefName, sha: headOf(x) }, base: { ref: x.baseRefName, sha: git('rev-parse', x.baseRefName) }, auto_merge: null, html_url: `${URL_}/pull/${x.number}` });
+const restComment = (number) => (c, i) => ({ id: number * 100 + i, node_id: `IC_${number}_${i}`, user: restUser(c.author), body: c.body, created_at: c.createdAt, updated_at: c.createdAt, author_association: 'MEMBER', html_url: `${repoUrl}/issues/${number}#issuecomment-${number * 100 + i}` });
+const restIssue = (i) => ({ id: 9000 + i.number, node_id: `I_${i.number}`, number: i.number, title: i.title, body: i.body, state: i.state === 'OPEN' ? 'open' : 'closed', state_reason: i.stateReason?.toLowerCase() ?? null, user: restUser(i.author), assignees: (i.assignees ?? []).map(restUser), assignee: i.assignees?.[0] ? restUser(i.assignees[0]) : null, labels: (i.labels ?? []).map(labelOf), comments: i.comments.length, created_at: i.createdAt, closed_at: i.closedAt ?? null, html_url: `${repoUrl}/issues/${i.number}` });
+const restPull = (x) => ({ ...restIssue(x), node_id: `PR_${x.number}`, draft: x.isDraft ?? false, merged: x.state === 'MERGED', merged_at: x.mergedAt ?? null, mergeable: true, mergeable_state: 'clean', head: { ref: x.headRefName, sha: headOf(x) }, base: { ref: x.baseRefName, sha: git('rev-parse', x.baseRefName) }, auto_merge: null, html_url: `${repoUrl}/pull/${x.number}` });
 const notFound = () => fail('gh: Not Found (HTTP 404)');
 const pullWithHead = (sha) => state.pulls.find((x) => headOf(x).startsWith(sha) || x.headRefName === sha);
 
@@ -390,6 +439,7 @@ const routes = [
   ['GET', /^pulls$/, (_, f) => state.pulls.filter((x) => inState(x, f.state)).map(restPull)],
   ['GET', /^pulls\/(\d+)$/, ([n]) => restPull(pullAt(n))],
   ['PATCH', /^pulls\/(\d+)$/, ([n], f) => { edit(pullAt(n), { title: f.title, body: f.body }); return restPull(pullAt(n)); }],
+  ['PUT', /^pulls\/(\d+)\/merge$/, ([n]) => { mergePull(pullAt(n)); return { merged: true, message: 'Pull Request successfully merged' }; }],
   ['GET', /^pulls\/(\d+)\/(comments|reviews|requested_reviewers)$/, ([n, what]) => { read(`${what}:${n}`); return what === 'requested_reviewers' ? { users: [], teams: [] } : []; }],
   ['GET', /^pulls\/(\d+)\/commits$/, ([n]) => commitsOf(pullAt(n)).map((c) => ({ sha: c.oid, commit: { message: c.messageHeadline } }))],
   ['GET', /^pulls\/(\d+)\/files$/, ([n]) => filesOf(pullAt(n)).map((f) => ({ filename: f.path, additions: f.additions, deletions: f.deletions, status: 'modified' }))],
@@ -399,7 +449,10 @@ const routes = [
   }],
   ['GET', /^commits\/([^/]+)\/status(?:es)?$/, () => ({ state: 'success', statuses: [], total_count: 0 })],
   ['GET', /^collaborators\/([^/]+)\/permission$/, ([login]) => ({ permission: 'write', role_name: 'write', user: restUser(login) })],
-  ['GET', /^branches\/([^/]+)$/, ([name]) => ({ name, protected: false, commit: { sha: git('rev-parse', name) } })],
+  ['GET', /^branches\/([^/]+)$/, ([name]) => {
+    const sha = git('for-each-ref', '--format=%(objectname)', `refs/heads/${name}`);
+    return sha ? { name, protected: false, commit: { sha } } : notFound();
+  }],
   ['GET', /^branches\/([^/]+)\/protection/, () => fail('gh: Branch not protected (HTTP 404)')],
   ['GET', /^rules\/branches\/([^/]+)$/, () => []],
   ['GET', /^rulesets$/, () => []],
@@ -443,17 +496,19 @@ function api(args) {
 // --- GraphQL: enough of it to run the queries the skills write, over the same objects -----------
 
 function parseQuery(source, variables) {
-  const tokens = source.replace(/#[^\n]*/g, '').match(/"(?:\\.|[^"\\])*"|\.\.\.|[A-Za-z_]\w*|-?\d+(?:\.\d+)?|[{}()[\]:$!=@|]/g) ?? [];
+  // Comments are matched after strings, so a `#23` inside a string stays.
+  const tokens = (source.match(/"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|#[^\n]*|\.\.\.|[A-Za-z_]\w*|-?\d+(?:\.\d+)?|[{}()[\]:$!=@|]/g) ?? []).filter((t) => !t.startsWith('#'));
   let at = 0;
   const peek = () => tokens[at];
   const next = () => tokens[at++];
   const want = (t) => (peek() === t ? next() : fail(`gh: Parse error on "${peek() ?? 'end of file'}", expected "${t}"`));
   const value = () => {
-    const t = next();
+    const t = next() ?? fail('gh: Expected a value, got end of file');
     if (t === '$') return variables[next()];
     if (t === '[') { const out = []; while (peek() !== ']') out.push(value()); next(); return out; }
     if (t === '{') { const out = {}; while (peek() !== '}') { const k = next(); want(':'); out[k] = value(); } next(); return out; }
-    if (t?.startsWith('"')) return JSON.parse(t);
+    if (t.startsWith('"""')) return t.slice(3, -3).trim();
+    if (t.startsWith('"')) return JSON.parse(t);
     if (/^-?\d/.test(t)) return Number(t);
     return { true: true, false: false, null: null }[t] ?? t;
   };
@@ -491,7 +546,7 @@ function parseQuery(source, variables) {
     if (peek() === 'fragment') { next(); const name = next(); next(); const on = next(); fragments[name] = { on, fields: selection() }; continue; }
     while (peek() !== '{' && at < tokens.length) {
       // The operation's own variable list says nothing the call does not.
-      if (peek() === '(') { while (next() !== ')'); } else next();
+      if (peek() === '(') { while (at < tokens.length && next() !== ')'); } else next();
     }
     root = selection();
   }
@@ -517,11 +572,11 @@ const gqlBoard = (b) => typed('ProjectV2', {
 });
 const gqlComments = (x) => ({ last } = {}) => {
   read(`comments:${x.number}`);
-  const all = x.comments.map((c, i) => typed('IssueComment', { id: `IC_${x.number}_${i}`, databaseId: x.number * 100 + i, body: c.body, createdAt: c.createdAt, author: actor(c.author), url: `${URL_}/issues/${x.number}#issuecomment-${x.number * 100 + i}` }));
+  const all = x.comments.map((c, i) => typed('IssueComment', { id: `IC_${x.number}_${i}`, databaseId: x.number * 100 + i, body: c.body, createdAt: c.createdAt, author: actor(c.author), url: `${repoUrl}/issues/${x.number}#issuecomment-${x.number * 100 + i}` }));
   return conn(last ? all.slice(-last) : all);
 };
 const common = (x, kind) => ({
-  number: x.number, title: x.title, body: x.body, state: x.state, closed: x.state !== 'OPEN', closedAt: x.closedAt ?? null, createdAt: x.createdAt, url: `${URL_}/${kind}/${x.number}`,
+  number: x.number, title: x.title, body: x.body, state: x.state, closed: x.state !== 'OPEN', closedAt: x.closedAt ?? null, createdAt: x.createdAt, url: `${repoUrl}/${kind}/${x.number}`,
   author: actor(x.author), assignees: () => conn((x.assignees ?? []).map(actor)), labels: () => conn((x.labels ?? []).map(labelOf)), comments: gqlComments(x),
   projectItems: () => conn(cardsOf(x.number).map((c) => gqlItem(c.board, x.number))),
 });
@@ -539,7 +594,7 @@ const rollup = (x) => ({ state: x.checks.every((c) => c.conclusion === 'SUCCESS'
 const openBoards = () => conn(state.boards.map(gqlBoard));
 const owner = (type) => () => typed(type, { login: state.repo.owner, id: 'O_1', projectV2: ({ number }) => gqlBoard(boardAt(number)), projectsV2: openBoards, repository: () => gqlRepo() });
 const gqlRepo = () => typed('Repository', {
-  id: 'R_1', name: state.repo.name, nameWithOwner: REPO, url: URL_, owner: owner('Organization'), defaultBranchRef: { name: 'main', target: () => ({ oid: git('rev-parse', 'main') }), branchProtectionRule: null },
+  id: 'R_1', name: state.repo.name, nameWithOwner: REPO, url: repoUrl, owner: owner('Organization'), defaultBranchRef: { name: 'main', target: () => ({ oid: git('rev-parse', 'main') }), branchProtectionRule: null },
   issue: ({ number }) => gqlIssue(issueAt(String(number))), issues: () => conn(state.issues.map(gqlIssue)),
   pullRequest: ({ number }) => gqlPull(pullAt(String(number))), pullRequests: () => conn(state.pulls.map(gqlPull)),
   issueOrPullRequest: ({ number }) => gqlIssue(state.issues.find((i) => i.number === number)) ?? gqlPull(pullAt(String(number))),
@@ -601,16 +656,31 @@ function graphql(source, variables) {
 
 // --- Run -------------------------------------------------------------------------------------
 
-try {
+function run() {
   if (argv[0] === '--version' || argv[0] === 'version') finish('gh version 2.96.0 (2026-07-02)');
   if (argv[0] === 'api') api(argv.slice(1));
   const name = argv.slice(0, 2).join(' ');
-  const p = parse(argv.slice(2));
+  // On `issue close`, --comment takes the text; on the reads, -c is the switch that shows comments.
+  const p = name === 'issue close'
+    ? parse(argv.slice(2), { ...SHORT, c: 'comment' }, new Set([...SWITCHES].filter((s) => s !== 'comment')))
+    : parse(argv.slice(2));
   if (p.flags.help || argv[0] === 'help' || argv.length < 2) finish(`Commands: api, ${Object.keys(commands).join(', ')}`);
   const elsewhere = p.one('repo');
   if (elsewhere && elsewhere.replace(/^https:\/\/github\.com\//, '') !== REPO) fail(`GraphQL: Could not resolve to a Repository with the name '${elsewhere}'. (repository)`);
   if (!Object.hasOwn(commands, name)) unsupported(name);
+  const other = Object.keys(p.flags).find((f) => f !== 'repo' && !OPTIONS[name].includes(f));
+  if (other) unsupported(`${name} --${other}`);
   commands[name](p);
-} catch (error) {
-  if (!(error instanceof Finished)) throw error;
 }
+
+/** Runs a step to its answer: every way out writes the log, a mistake of ours included. */
+function settle(step) {
+  try {
+    step();
+  } catch (error) {
+    if (error instanceof Finished) return;
+    if (error.code === 'ENOENT') settle(() => fail(`open ${error.path}: no such file or directory`));
+    else settle(() => unsupported(`${argv.slice(0, 2).join(' ')}: ${error.message.split('\n')[0]}`));
+  }
+}
+settle(run);

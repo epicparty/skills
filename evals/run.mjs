@@ -81,6 +81,7 @@ for (const task of tasks) {
       // What the agent asked of the stand-in `gh` that it could not answer: a gap in the harness.
       ghGaps: tools ? ghCalls(tools).filter((c) => c.unsupported).map((c) => c.unsupported) : [],
       dir: opts.keep ? dir : null,
+      tools: opts.keep ? tools ?? null : null,
     });
     writeFileSync(file, `${JSON.stringify(results, null, 2)}\n`);
     console.log(session.status !== 0 ? `void (${session.error?.split('\n')[0]})` : graded.map((g) => (g.pass ? '✓' : '✗')).join(' '));

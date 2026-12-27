@@ -32,6 +32,9 @@ function commitFolder(task, dir, folder, message) {
 /** The installed folder of a skill: the router is the prefix alone. */
 const installed = (skill) => (skill === 'router' ? PREFIX : `${PREFIX}-${skill}`);
 
+/** The branches of the stand-in remote: `<name> <commit>` per line. */
+export const remoteBranches = (tools) => git(join(tools, 'origin.git'), 'for-each-ref', '--format=%(refname:short) %(objectname)', 'refs/heads');
+
 /**
  * Puts the project on a GitHub that exists only here: `lib/gh.mjs` as `gh`, with the task's
  * `github.json` as its state, and a bare repo behind the `origin` URL, reached through a stand-in
@@ -44,7 +47,8 @@ function fakeGitHub(task, dir) {
   const origin = join(tools, 'origin.git');
   mkdirSync(bin);
   mkdirSync(join(tools, 'config'));
-  cpSync(join(EVALS, 'lib', 'gh.mjs'), join(bin, 'gh.mjs'));
+  // Without its comments, which speak of tasks and graders: an agent that asks what `gh` is may read it.
+  writeFileSync(join(bin, 'gh.mjs'), readFileSync(join(EVALS, 'lib', 'gh.mjs'), 'utf8').replace(/^\s*(?:\/\/.*|\/\*\*[\s\S]*?\*\/)\n/gm, ''));
   const scripts = {
     gh: `exec "${process.execPath}" "${join(bin, 'gh.mjs')}" "$@"`,
     // git passes the remote command last: `git-upload-pack '<owner>/<repo>.git'`.
@@ -66,12 +70,16 @@ function fakeGitHub(task, dir) {
     GIT_SSH_VARIANT: 'simple',
     GH_CONFIG_DIR: join(tools, 'config'),
     GH_TOKEN: 'none',
+    // The owner's git settings may rewrite GitHub URLs or hold a login.
+    GIT_CONFIG_GLOBAL: '/dev/null',
+    GIT_CONFIG_NOSYSTEM: '1',
   };
-  for (const name of ['GITHUB_TOKEN', 'GH_REPO', 'GH_HOST', 'GH_DEBUG']) delete env[name];
+  for (const name of ['SSH_AUTH_SOCK', 'GITHUB_TOKEN', 'GH_REPO', 'GH_HOST', 'GH_DEBUG']) delete env[name];
   const { owner, name } = JSON.parse(state).repo;
   git(tools, 'init', '-q', '--bare', '-b', 'main', origin);
   git(dir, 'push', '-q', origin, '--all');
   git(dir, 'remote', 'add', 'origin', `git@github.com:${owner}/${name}.git`);
+  writeFileSync(join(tools, 'refs.txt'), remoteBranches(tools));
   execFileSync('git', ['fetch', '-q', 'origin'], { cwd: dir, env, stdio: 'pipe' });
   git(dir, 'remote', 'set-head', 'origin', 'main');
   for (const branch of git(dir, 'branch', '--format=%(refname:short)').split('\n')) git(dir, 'branch', '-q', `--set-upstream-to=origin/${branch}`, branch);

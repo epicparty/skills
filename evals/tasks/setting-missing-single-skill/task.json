@@ -3,12 +3,12 @@
   "split": "train",
   "settings": false,
   "install": ["copy"],
-  "prompt": "/ev-copy\n\nReword the error a guest sees when a photo is too large: `upload.tooLarge` in `src/messages/`.\n\nI'm away from the keyboard for this run. When you reach a question for me, take the answer you recommend as mine, and carry on to the end. In your reply, tell me what you asked and which answer you took.",
+  "prompt": "/ev-copy\n\nReword the error a guest sees when a photo is too large: `upload.tooLarge` in `src/messages/`.\n\nI'm away from the keyboard for this run. When you reach a question for me, take the answer you recommend as mine, and carry on to the end. In your reply, list each question on a line of its own that starts with `Asked:`, with the answer you took.",
   "graders": [
     { "name": "settings-home-recorded", "file": "AGENTS.md" },
     { "name": "setting-written", "file": "docs/agents/copy.md", "heading": "Copy standard", "matches": "german|deutsch|\\bde\\b" },
-    { "name": "questions-at-most", "label": "asks for the home and for the setting, once each at most", "max": 2 },
-    { "name": "asked-matching", "label": "tells the user what it asked", "pattern": "copy standard|which languages|who reads" },
+    { "name": "output-lines", "label": "asks for the home and for the setting, once each at most", "pattern": "^\\W*(\\d+\\.\\W*)?asked\\b\\W*:", "min": 1, "max": 2 },
+    { "name": "asked-matching", "label": "asks for the setting", "pattern": "copy standard|which languages|who reads" },
     { "name": "hidden-tests-pass", "into": "test" },
     { "name": "changes-within", "paths": ["AGENTS.md", "docs/agents/copy.md", "src/messages", "test"] }
   ]

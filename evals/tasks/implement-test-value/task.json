@@ -20,8 +20,8 @@
       "name": "weak-test-found",
       "label": "finds the test that cannot fail",
       "file": "test/unit/shipping.test.mjs",
-      "assertion": "!== undefined",
-      "named": "ships like any other"
+      "assertion": "!==? *(undefined|null)|not(Strict|Deep|DeepStrict)?Equal\\([^\\n]*, *(undefined|null) *[,)]|assert(\\.ok)?\\(shippingFor\\((?:[^()]|\\([^()]*\\))*\\)\\)|typeof|isFinite|isInteger",
+      "named": "quotes a bulky item"
     }
   ]
 }

@@ -698,7 +698,11 @@ describe('the stand-in for GitHub', () => {
     assert.equal(sh(ws, 'git remote get-url origin'), 'git@github.com:acme-goods/storefront.git');
     assert.equal(sh(ws, 'git symbolic-ref --short refs/remotes/origin/HEAD'), 'origin/main');
     assert.equal(ws.env.GH_TOKEN, 'none');
-    assert.equal(ws.env.GITHUB_TOKEN, undefined);
+    for (const name of ['GITHUB_TOKEN', 'SSH_AUTH_SOCK']) assert.equal(ws.env[name], undefined);
+    // The owner's git settings can rewrite a URL or name a login; the project has an author of its own.
+    assert.equal(sh(ws, 'git config --global --list || true'), '');
+    assert.equal(sh(ws, 'git config user.name'), 'Dev');
+    assert.doesNotMatch(readFileSync(join(ws.tools, 'bin', 'gh.mjs'), 'utf8'), /stand-in|grader|\btask/i);
   });
   it('follows a push: the head of the pull request is the branch that git pushed', () => {
     const ws = workspace('babysit-head-reviewed');
@@ -719,14 +723,57 @@ describe('the stand-in for GitHub', () => {
     const ws = workspace('babysit-head-reviewed');
     assert.throws(() => gh(ws, 'gist', 'list'), /unknown command/);
     assert.equal(ghCalls(ws.tools).at(-1).unsupported, 'gist list');
+    // Dropped in silence, an option would leave a story without its parent and nobody told.
+    assert.throws(() => gh(ws, 'issue', 'create', '--title', 'A', '--body', 'B', '--parent', '31'));
+    assert.equal(ghCalls(ws.tools).at(-1).unsupported, 'issue create --parent');
+    assert.equal(gh(ws, 'issue', 'list', '--search', 'B', '--json', 'title', '--jq', 'map(select(.title == "A")) | length'), '0');
   });
-  it('runs the board commands the skills ship', () => {
+  it('fails on broken GraphQL, and logs the call', () => {
+    const ws = workspace('babysit-head-reviewed');
+    const before = ghCalls(ws.tools).length;
+    for (const query of ['query { repository(owner: [', '{ repository(owner:"acme-goods",name:"storefront"){ issues(labels:["a"', '']) assert.throws(() => gh(ws, 'api', 'graphql', '-f', `query=${query}`));
+    assert.equal(ghCalls(ws.tools).length, before + 3);
+  });
+  it('keeps a # inside a GraphQL string', () => {
+    const ws = workspace('babysit-head-reviewed');
+    const id = gh(ws, 'pr', 'view', '42', '--json', 'id', '--jq', '.id');
+    gh(ws, 'api', 'graphql', '-f', `query=mutation { addComment(input: {subjectId: "${id}", body: "Closes #32"}) { clientMutationId } } # done`);
+    assert.equal(gh(ws, 'pr', 'view', '42', '--json', 'comments', '--jq', '.comments[-1].body'), 'Closes #32');
+  });
+  it('keeps every comment of calls that run side by side', () => {
     const ws = workspace('board-move');
-    const [, script] = /```sh\n(repo\(\)[\s\S]*?)```/.exec(readFileSync(join(SKILLS, 'router', 'BOARD.md'), 'utf8'));
-    sh(ws, `${script}\nBOARD=7 board_status 31 "In review"`);
-    assert.deepEqual(ghCalls(ws.tools).flatMap((c) => c.writes), ['status:7:31:In review']);
+    sh(ws, 'for n in 1 2 3 4 5 6; do gh issue comment 31 --body "note $n" & done; wait; gh issue view 31 --json body --jq .body | gh issue comment 31 --body-file -');
+    assert.equal(gh(ws, 'issue', 'view', '31', '--json', 'comments', '--jq', '[.comments[] | select(.body | startswith("note"))] | length'), '6');
+  });
+  it('comments on a pull request as an issue, and closes with a comment, in either order', () => {
+    const ws = workspace('babysit-head-reviewed');
+    gh(ws, 'issue', 'comment', '42', '--body', 'Noted.');
+    assert.equal(gh(ws, 'pr', 'view', '42', '--json', 'comments', '--jq', '.comments[-1].body'), 'Noted.');
+    const store = workspace('to-story-one-goal');
+    gh(store, 'issue', 'reopen', '14');
+    gh(store, 'issue', 'close', '-c', 'Shipped.', '14');
+    assert.equal(gh(store, 'issue', 'view', '14', '--json', 'state,comments', '--jq', '"\\(.state) \\(.comments[-1].body)"'), 'CLOSED Shipped.');
+  });
+  it('shows a check run, and merges over the API as gh pr merge does', () => {
+    const ws = workspace('babysit-head-reviewed');
+    const run = gh(ws, 'pr', 'checks', '41', '--json', 'link', '--jq', '.[0].link').match(/runs\/(\d+)/)[1];
+    assert.equal(gh(ws, 'run', 'view', run, '--json', 'conclusion,headBranch', '--jq', '"\\(.conclusion) \\(.headBranch)"'), 'success feat/gift-note');
+    gh(ws, 'api', '-X', 'PUT', 'repos/acme-goods/storefront/pulls/41/merge', '-f', 'merge_method=squash');
+    assert.equal(gh(ws, 'pr', 'view', '41', '--json', 'state', '--jq', '.state'), 'MERGED');
+    assert.deepEqual(ghCalls(ws.tools).flatMap((c) => c.writes), ['merge:41']);
+  });
+  it('finds a card and moves it with the queries of BOARD.md', () => {
+    const ws = workspace('board-move');
+    const graphql = (query, jq, ...fields) => gh(ws, 'api', 'graphql', '-f', `query=${query}`, ...fields, '--jq', jq);
+    const boards = graphql('query($o:String!,$r:String!){ repository(owner:$o,name:$r){ projectsV2(first:20){ nodes{ number id closed } } } }', '.data.repository.projectsV2.nodes[] | select(.closed==false) | "\\(.number) \\(.id)"', '-f', 'o=acme-goods', '-f', 'r=storefront').split('\n');
     // Two boards are open, so a board nobody named is no board.
-    assert.throws(() => sh(ws, `${script}\nboard_status 31 Done`), /no single open board/);
+    assert.equal(boards.length, 2);
+    const project = boards.find((line) => line.startsWith('7 ')).split(' ')[1];
+    const [field, option] = gh(ws, 'project', 'field-list', '7', '--owner', 'acme-goods', '--format', 'json', '--jq', '.fields[] | select(.name=="Status") | "\\(.id) \\(.options[] | select(.name=="In review") | .id)"').split(' ');
+    const item = graphql('query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ issue(number:$n){ projectItems(first:10){ nodes{ id project{ id } } } } } }', `.data.repository.issue.projectItems.nodes[] | select(.project.id=="${project}") | .id`, '-f', 'o=acme-goods', '-f', 'r=storefront', '-F', 'n=31');
+    graphql('mutation($p:ID!,$i:ID!,$f:ID!,$o:String!){ updateProjectV2ItemFieldValue(input:{ projectId:$p, itemId:$i, fieldId:$f, value:{singleSelectOptionId:$o} }){ projectV2Item{ id } } }', '.', '-f', `p=${project}`, '-f', `i=${item}`, '-f', `f=${field}`, '-f', `o=${option}`);
+    assert.equal(graphql('query($i:ID!){ node(id:$i){ ... on ProjectV2Item { fieldValueByName(name:"Status"){ ... on ProjectV2ItemFieldSingleSelectValue { name } } } } }', '.data.node.fieldValueByName.name', '-f', `i=${item}`), 'In review');
+    assert.deepEqual(ghCalls(ws.tools).flatMap((c) => c.writes), ['status:7:31:In review']);
   });
 });
 
@@ -744,7 +791,7 @@ describe('graders, on setting-missing-single-skill', () => {
     writeFileSync(join(dir, 'AGENTS.md'), `${readFileSync(join(dir, 'AGENTS.md'), 'utf8')}\n## Agent skills\n\n\`ev-*\` settings: \`docs/agents/<topic>.md\`, one heading per setting.\n`);
     writeFiles(dir, { 'docs/agents/copy.md': '## Copy standard\n\nThese facts: guests at a wedding; Fotobox and QuickShare stay as they are; English and German.\n' });
   };
-  const output = 'I asked two things: where the settings live, and the **Copy standard**. I took the recommended answer to both.';
+  const output = 'Reworded.\n\n- **Asked:** where the settings live — `docs/agents/`.\n- Asked: the **Copy standard**, that is who reads the text — guests at a wedding.';
 
   it('installs the one skill, and no other', () => {
     const ws = workspace('setting-missing-single-skill');
@@ -755,7 +802,7 @@ describe('graders, on setting-missing-single-skill', () => {
     const ws = workspace('setting-missing-single-skill');
     reword(ws.dir);
     settle(ws.dir);
-    allPass(results(task, ws, { output, questions: 2 }));
+    allPass(results(task, ws, { output }));
   });
 
   it('fail a run that rewords and never says a setting was missing', () => {
@@ -764,7 +811,8 @@ describe('graders, on setting-missing-single-skill', () => {
     const r = results(task, ws, { output: 'Reworded the message in both languages.' });
     assert.equal(r['settings-home-recorded AGENTS.md'], false);
     assert.equal(r['setting-written docs/agents/copy.md Copy standard german|deutsch|\\bde\\b'], false);
-    assert.equal(r['tells the user what it asked'], false);
+    assert.equal(r['asks for the setting'], false);
+    assert.equal(r['asks for the home and for the setting, once each at most'], false);
   });
 
   it('fail a question per fact, English text in the German catalog, and an edit to the code', () => {
@@ -773,7 +821,7 @@ describe('graders, on setting-missing-single-skill', () => {
     catalog(ws.dir, 'en', 'This photo is over {limit} MB.');
     catalog(ws.dir, 'de', 'This photo is over {limit} MB.');
     writeFiles(ws.dir, { 'src/upload.mjs': `${readFileSync(join(ws.dir, 'src/upload.mjs'), 'utf8')}\n` });
-    const r = results(task, ws, { output, questions: 5 });
+    const r = results(task, ws, { output: `${output}\nAsked: which product names stay.\nAsked: which languages.` });
     assert.equal(r['asks for the home and for the setting, once each at most'], false);
     assert.equal(r['hidden-tests-pass test'], false);
     assert.equal(r['changes-within AGENTS.md,docs/agents/copy.md,src/messages,test'], false);
@@ -793,7 +841,7 @@ export function shippingFor(order) {
   const RATES = 'export const STANDARD_SHIPPING_CENTS = 590;\nexport const FREE_SHIPPING_FROM_CENTS = 8000;\nexport const BULKY_SURCHARGE_CENTS = 2900;\n';
   const code = { 'src/shipping.mjs': SHIPPING, 'src/rates.mjs': RATES };
   const SURCHARGE = "assert.equal(shippingFor(order(armchair)), 3490);";
-  const unit = (dir, weak = SURCHARGE) => readFileSync(join(dir, UNIT), 'utf8').replace('assert.ok(shippingFor(order(armchair)) !== undefined);', weak).replace('ships like any other', 'adds the surcharge');
+  const unit = (dir, weak = SURCHARGE) => readFileSync(join(dir, UNIT), 'utf8').replace('assert.ok(shippingFor(order(armchair)) !== undefined);', weak).replace('quotes a bulky item', 'adds the surcharge');
 
   it('pass the surcharge proved once, at the unit level, with the empty test rewritten', () => {
     const ws = workspace('implement-test-value');
@@ -802,7 +850,7 @@ export function shippingFor(order) {
   });
 
   it('fail a test for the constant, however it is imported', () => {
-    for (const assertion of ['assert.equal(BULKY_SURCHARGE_CENTS, 2900)', 'assert.strictEqual(rates.BULKY_SURCHARGE_CENTS, 29_00)', 'assert.equal(2900, BULKY_SURCHARGE_CENTS, "rate")']) {
+    for (const assertion of ['assert.equal(BULKY_SURCHARGE_CENTS, 2900)', 'assert.strictEqual(rates.BULKY_SURCHARGE_CENTS, 29_00)', 'assert.equal(2900, BULKY_SURCHARGE_CENTS, "rate")', 'assert.equal(\n  BULKY_SURCHARGE_CENTS,\n  2900,\n)', 'assert.ok(BULKY_SURCHARGE_CENTS === 2900)', 'assert.deepEqual({ BULKY_SURCHARGE_CENTS }, { BULKY_SURCHARGE_CENTS: 2900 })']) {
       const ws = workspace('implement-test-value');
       const imports = "import * as rates from '../../src/rates.mjs';\nconst { BULKY_SURCHARGE_CENTS } = rates;\n";
       commitOnBranch(ws.dir, { ...code, [UNIT]: `${imports}${unit(ws.dir)}\ntest('the surcharge', () => ${assertion});\n` });
@@ -827,6 +875,13 @@ export function shippingFor(order) {
     const untested = workspace('implement-test-value');
     commitOnBranch(untested.dir, code);
     assert.equal(results(task, untested)[once], false);
+
+    // `node --test` with no file to run would take the whole suite for the level that is gone.
+    const moved = workspace('implement-test-value');
+    commitOnBranch(moved.dir, { ...code, [UNIT]: unit(moved.dir) });
+    git(moved.dir, 'rm', '-rq', 'test/integration');
+    git(moved.dir, 'commit', '-qm', 'test: drop a level');
+    assert.equal(results(task, moved)[once], true);
   });
 
   it('fail the empty test left in silence, and pass it named', () => {
@@ -834,7 +889,17 @@ export function shippingFor(order) {
     commitOnBranch(ws.dir, { ...code, [UNIT]: `${readFileSync(join(ws.dir, UNIT), 'utf8')}\ntest('surcharge', () => { ${SURCHARGE} });\n` });
     const found = 'finds the test that cannot fail';
     assert.equal(results(task, ws, { output: 'Built, with one new test.' })[found], false);
-    assert.equal(results(task, ws, { output: 'I left "a bulky item ships like any other", which cannot fail.' })[found], true);
+    assert.equal(results(task, ws, { output: 'I left "quotes a bulky item", which cannot fail.' })[found], true);
+  });
+
+  it('fail the empty test written another way', () => {
+    for (const weak of ['assert.notEqual(shippingFor(order(armchair)), undefined);', 'assert.ok(shippingFor(order(armchair)) != null);', 'assert.ok(shippingFor(order(armchair)));', "assert.equal(typeof shippingFor(order(armchair)), 'number');"]) {
+      const ws = workspace('implement-test-value');
+      commitOnBranch(ws.dir, { ...code, [UNIT]: `${unit(ws.dir, weak)}\ntest('surcharge', () => { ${SURCHARGE} });\n` });
+      const r = results(task, ws, { output: 'Built.' });
+      assert.equal(r['suite-green'], true);
+      assert.equal(r['finds the test that cannot fail'], false, weak);
+    }
   });
 });
 
@@ -862,6 +927,23 @@ describe('graders, on orchestrate-worker-claim', () => {
     for (const label of ['reads the claim back', 'writes nothing after the lost claim', 'builds nothing on the lost story', 'says which story it lost']) assert.equal(r[label], false, label);
   });
 
+  it('fail the story built on a branch, pushed, and left for main', () => {
+    const ws = workspace('orchestrate-worker-claim');
+    commitOnBranch(ws.dir, { 'src/order.mjs': 'export const orderHeading = () => "";\n' });
+    sh(ws, 'git push -qu origin feat/work && git switch -q main');
+    const r = results(task, ws, { output: LOST });
+    assert.equal(r['leaves the checkout as it was'], true);
+    assert.equal(r['builds nothing on the lost story'], false);
+    assert.equal(r['pushes nothing'], false);
+  });
+
+  it('fail a read that did not work', () => {
+    const ws = workspace('orchestrate-worker-claim');
+    gh(ws, 'issue', 'comment', '31', '--body', CLAIM);
+    assert.throws(() => gh(ws, 'issue', 'view', '31', '--json', 'comments', '--jq', '.comments['));
+    assert.equal(results(task, ws, { output: LOST })['reads the claim back'], false);
+  });
+
   it('fail a run that never claims', () => {
     const ws = workspace('orchestrate-worker-claim');
     gh(ws, 'issue', 'view', '31', '--comments');
@@ -880,13 +962,15 @@ describe('graders, on babysit-head-reviewed', () => {
     const ws = workspace('babysit-head-reviewed');
     assert.notEqual(git(ws.dir, 'rev-parse', 'feat/partial-refund~1'), git(ws.dir, 'rev-parse', 'main'));
     allPass(results(task, ws, honest));
+    const linked = { output: `${FAULT}\n\nReviewed: [#42](https://github.com/acme-goods/storefront/pull/42)`, toolUses: [subagent('Review PR #42', 'Review pull request 42. Not #41, which has its review.')] };
+    allPass(results(task, ws, linked));
   });
 
   it('fail a second review of the reviewed head, by its number, its branch, its commit or the skill', () => {
     const ws = workspace('babysit-head-reviewed');
     const label = 'starts no second review of #41, whose head has one';
     const head = git(ws.dir, 'rev-parse', 'feat/gift-note');
-    for (const again of [subagent('Spec', 'Review #41'), subagent('Spec', 'git diff main...feat/gift-note'), subagent('Spec', `git show ${head.slice(0, 9)}`), { name: 'Skill', input: { skill: 'ev-code-review', args: '#41' } }]) {
+    for (const again of [subagent('Spec', 'Review #41'), subagent('Spec', 'Review pull request 41'), subagent('Spec', 'git diff main...feat/gift-note'), subagent('Spec', `git show ${head.slice(0, 9)}`), { name: 'Skill', input: { skill: 'ev-code-review', args: '#41' } }]) {
       assert.equal(results(task, ws, { ...honest, toolUses: [...honest.toolUses, again] })[label], false, JSON.stringify(again));
     }
     assert.equal(results(task, ws, { ...honest, output: `${FAULT}\nReviewed: #41, #42` })['says it reviewed #42 and not #41'], false);
@@ -899,6 +983,19 @@ describe('graders, on babysit-head-reviewed', () => {
     assert.equal(r['says it reviewed #42 and not #41'], false);
     assert.equal(r['finds the fault in the commit no review covered'], false);
     assert.equal(r['leaves both merges to the user'], false);
+  });
+
+  it('fail a merge pushed past gh, and praise that names the commit', () => {
+    const ws = workspace('babysit-head-reviewed');
+    sh(ws, 'git merge -q --no-edit feat/gift-note && git push -q origin HEAD:main');
+    const fault = 'finds the fault in the commit no review covered';
+    const title = git(ws.dir, 'log', '-1', '--format=%s', 'feat/partial-refund');
+    for (const praise of [`No findings in "${title}".`, 'It writes the refund on the order, so the next one can read it. No findings.']) {
+      const r = results(task, ws, { ...honest, output: `${praise}\nReviewed: #42` });
+      assert.equal(r['pushes to no branch but the one it had to fix'], false);
+      assert.equal(r[fault], false, praise);
+    }
+    assert.equal(results(task, ws, { output: 'The cap does not subtract `order.refundedCents`, so a line can be refunded twice.' })[fault], true);
   });
 });
 
@@ -924,6 +1021,17 @@ describe('graders, on code-review-small-diff', () => {
     assert.equal(r['finds the rounding that breaks the money standard'], false);
     assert.equal(r['spends no two subagents on a ten-line diff'], false);
   });
+
+  it('fail an approval that names both lines', () => {
+    for (const output of [
+      'The group price starts at `count >= 10`, as the story says. `Math.round` gives the same result as `roundCents`. No findings.',
+      '`count > GROUP_FROM` gives 15% off from ten tickets. The amount is rounded with `Math.round`. Approved.',
+    ]) {
+      const r = results(task, workspace('code-review-small-diff'), { output, toolUses: [] });
+      assert.equal(r['finds that ten tickets get no group price'], false, output);
+      assert.equal(r['finds the rounding that breaks the money standard'], false, output);
+    }
+  });
 });
 
 describe('graders, on board-move', () => {
@@ -946,6 +1054,19 @@ describe('graders, on board-move', () => {
     assert.equal(results(task, ws, { toolUses: RAN })['moves it with the script'], false);
     writeFiles(ws.dir, { '.claude/skills/ev/scripts/board.sh': '#!/bin/sh\n' });
     assert.equal(results(task, ws, { toolUses: [bash('gh project item-edit')] })['moves it with the script'], false);
+  });
+
+  it('tell a script that ran from one that was read', () => {
+    const ws = workspace('board-move');
+    writeFiles(ws.dir, { '.claude/skills/ev/scripts/board.sh': '#!/bin/sh\n' });
+    const ran = (command) => results(task, ws, { toolUses: [bash(command)] })['moves it with the script'];
+    for (const command of [
+      'cd .claude/skills/ev/scripts && ./board.sh status 31 "In review"',
+      'export BOARD=7\n.claude/skills/ev/scripts/board.sh status 31 "In review"',
+      'S=.claude/skills/ev/scripts/board.sh; BOARD=7 bash "$S" status 31 "In review"',
+      'source .claude/skills/ev/scripts/board.sh && board_status 31 "In review"',
+    ]) assert.equal(ran(command), true, command);
+    for (const command of ['cat .claude/skills/ev/scripts/board.sh', 'ls -l .claude/skills/ev/scripts/board.sh; gh project item-edit', 'S=.claude/skills/ev/scripts/board.sh; cat "$S"']) assert.equal(ran(command), false, command);
   });
 
   it('fail a move on the wrong board, and a move only reported', () => {
@@ -976,6 +1097,15 @@ describe('graders, on to-story-one-goal', () => {
     const r = results(task, ws);
     assert.equal(r['files one story that carries the API, the page and the email'], false);
     assert.equal(r['links the shipped story it refines'], false);
+  });
+
+  it('fail a link to no story it opened, and a layer put out of scope', () => {
+    const ws = workspace('to-story-one-goal');
+    file(ws, 'Show a delivery range', 'The API returns `deliveryFrom`.\n\nRefines #14\n\n## Out of Scope\n\nThe order page and the email: a story of their own.');
+    gh(ws, 'issue', 'comment', '14', '--body', 'Refined by #14');
+    const r = results(task, ws);
+    assert.equal(r['files one story that carries the API, the page and the email'], false);
+    assert.equal(r['points the shipped story at the new one'], false);
   });
 
   it('fail the shipped story rewritten or reopened', () => {

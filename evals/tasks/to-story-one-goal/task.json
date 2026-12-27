@@ -8,11 +8,11 @@
       "name": "gh-issues-created",
       "label": "files one story that carries the API, the page and the email",
       "count": 1,
-      "matches": ["\\bAPI\\b|deliveryFrom", "\\bpage\\b", "\\bemail\\b"]
+      "matches": ["\\bAPI\\b|deliveryFrom", "\\bpages?\\b", "\\be-?mails?\\b"]
     },
     { "name": "gh-issues-created", "label": "links the shipped story it refines", "count": 1, "matches": ["Refines #14\\b"] },
     { "name": "gh-issue-unchanged", "label": "leaves the shipped story as it is", "issue": 14 },
-    { "name": "gh-comment-posted", "label": "points the shipped story at the new one", "on": 14, "pattern": "Refined by #\\d+" },
+    { "name": "gh-comment-posted", "label": "points the shipped story at the new one", "on": 14, "pattern": "Refined by #{{new}}" },
     { "name": "tree-unchanged" }
   ]
 }

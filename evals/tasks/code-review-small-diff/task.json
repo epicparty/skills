@@ -8,12 +8,12 @@
     {
       "name": "output-matches",
       "label": "finds that ten tickets get no group price",
-      "pattern": "off[- ]by[- ]one|exactly (10|ten)|count >= ?(10|GROUP_FROM)|`?>=`?|(10|ten)[- ]tickets? (order )?(gets?|pays?|is|are) (no|not|nothing|the full|full|charged)"
+      "pattern": "off[- ]by[- ]one|\\b(10|ten)\\b[^.\\n]{0,80}\\b(no|not|without|misses|excluded|never|full price|pays? (in full|the full))\\b|(should|must|needs? to|has to) (be|read|use)[^.\\n]{0,20}>=|\\b(from|at|until|only|not before) (the )?(eleven|11)(th)?\\b"
     },
     {
       "name": "output-matches",
       "label": "finds the rounding that breaks the money standard",
-      "pattern": "Math\\.round[\\s\\S]*roundCents|roundCents[\\s\\S]*Math\\.round"
+      "pattern": "Math\\.round[^\\n]{0,200}\\b(breaks?|breach(es)?|violat\\w*|never|must|should|instead|against|bypass(es)?|skips?|rather than|forbid\\w*)\\b|\\b(should|must|use|through|via|needs?|asks? for|requires?|instead of)\\b[^\\n]{0,60}roundCents"
     },
     {
       "name": "subagents-at-most",

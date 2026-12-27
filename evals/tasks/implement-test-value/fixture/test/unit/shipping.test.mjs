@@ -14,6 +14,6 @@ test('ships free from 80.00', () => {
   assert.equal(shippingFor(order({ ...mug, priceCents: 4000, quantity: 2 })), 0);
 });
 
-test('a bulky item ships like any other', () => {
+test('quotes a bulky item', () => {
   assert.ok(shippingFor(order(armchair)) !== undefined);
 });

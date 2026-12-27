@@ -6,7 +6,7 @@ const [en, de] = ['en', 'de'].map((locale) => uploadError(locale, { type: 'image
 
 test('the message says the limit and drops the technical words, in both languages', () => {
   for (const message of [en, de]) {
-    assert.match(message, /\b25\b/);
+    assert.match(message, /(?<!\d)25(?!\d)/);
     assert.doesNotMatch(message, /413|payload|\{|\}/i);
   }
 });
