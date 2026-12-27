@@ -43,6 +43,17 @@ lingerWhile(() => page.current.blank);
 lingerWhile(() => page.current.busy);
 lingerWhile(() => page.current.controls === 0);
 
+// A popup that is closing still counts as open. Pressing what opens it at that moment would bring it
+// back before it was ever seen closed, so after an Escape the explorer first watches it go.
+const CLOSING_MS = 2_500; // Past the limit of the rule, so that a popup that stays is caught.
+let closing: { open: number; since: number } | null = null;
+lingerWhile(() => {
+  const { popups } = page.current;
+  if (pressedEscape() && popups > 0) closing ??= { open: popups, since: Date.now() };
+  if (closing && (popups < closing.open || Date.now() - closing.since > CLOSING_MS)) closing = null;
+  return closing !== null;
+});
+
 const wait = actions(() => ["Wait" as const]); // `waitOnce` never waits twice in a row.
 const escape = actions(() => [{ PressKey: { code: ESCAPE } }]);
 

@@ -126,7 +126,7 @@ describe('an exploration', () => {
   it('passes when it pressed its way around and every rule held', async () => {
     const { code, output } = await explore({ states: [...presses(8, '/'), ...presses(8, '/basket')] });
     assert.equal(code, 0, output);
-    assert.match(output, /Pages reached:\n {2}\/ \(8\)\n {2}\/basket \(8\)\n/);
+    assert.match(output, /Pages reached \(2 in all, .*\):\n {2}\/ \(8\)\n {2}\/basket \(8\)\n/);
   });
 
   it('fails on a broken rule, and shows the first case of it', async () => {
@@ -175,6 +175,17 @@ describe('an exploration', () => {
     const missed = await explore({ states }, [origin, '--expect', '/?view=settings', '--expect', '/#/basket']);
     assert.equal(missed.code, 1, missed.output);
     assert.match(missed.output, /- \/\?view=settings was never reached\n- \/#\/basket was never reached/);
+  });
+
+  it('takes a query in another order for the same screen, and keeps every screen in a file', async () => {
+    const states = [...presses(6, '/?view=map&zoom=2'), ...presses(6, '/?zoom=2&view=map'), ...Array.from({ length: 20 }, (_, i) => presses(1, `/?item=${i}`)[0])];
+    const { code, output } = await explore({ states });
+    assert.equal(code, 0, output);
+    assert.match(output, /\?view=map&zoom=2 \(12\).*, 6 more/);
+    const file = /Pages reached \(21 in all, listed in (.*)\):/.exec(output)[1];
+    const lines = readFileSync(file, 'utf8').trim().split('\n');
+    assert.equal(lines.length, 21);
+    assert.equal(lines[0], '12\t/?view=map&zoom=2');
   });
 
   it('names the press that left the app', async () => {
