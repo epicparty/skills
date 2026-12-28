@@ -15,7 +15,9 @@ Two-axis review of a piece of code:
 
 Both axes run as **parallel sub-agents**, so neither pollutes the other's context, then this skill aggregates their findings.
 
-**Invoking this skill is the user asking for them**, so spawn them without a separate ask. The isolation is the point: an axis that has read the other's findings anchors on them. Running both inline is a fallback to report as one, never the default.
+**A small diff is the exception**: under about 50 changed lines, all in one package, run both axes yourself in this context, Standards first and then Spec, by the briefs of § 4, and say in the report that you did. The two axes are still reported apart.
+
+**Invoking this skill is the user asking for the sub-agents**, so spawn them without a separate ask. On a larger diff the isolation is the point: an axis that has read the other's findings anchors on them. There, running both inline is a fallback to report as one, never the default.
 
 ## 1. Pin the code
 
@@ -30,7 +32,7 @@ Take the first that fits:
 - **Uncommitted changes**, when the user asked for working changes or the branch has no commits of its own — `git diff HEAD` for the tracked files, plus every untracked one, `git ls-files --others --exclude-standard`, read whole as new. Work that is only new files has an empty `git diff HEAD`.
 - **The branch** — the default: the merge-base with the default branch, `git merge-base HEAD origin/<default>`, the default from `git symbolic-ref refs/remotes/origin/HEAD`, or `gh repo view --json defaultBranchRef` where that is unset — `git diff --merge-base <merge-base>` plus the untracked files, and its commits `git log <merge-base>..HEAD --oneline`. This is what a branch review means and what `/ep-implement` and `/ep-babysit` ask for.
 
-Capture the diff once. Where it compares against another line of work, it starts from the merge-base, not from whatever else has landed since. `--merge-base` compares the working tree, so the commits and any uncommitted work are reviewed together, and the untracked files (`git ls-files --others --exclude-standard`) are read whole as new: work left uncommitted on a branch that has commits is reviewed too. Confirm every ref resolves (`git rev-parse`) and the code is non-empty — a diff, or untracked files — before going further. A bad ref should fail here, not inside two sub-agents.
+Capture the diff once. Where it compares against another line of work, it starts from the merge-base, not from whatever else has landed since. `--merge-base` compares the working tree, so the commits and any uncommitted work are reviewed together, and the untracked files (`git ls-files --others --exclude-standard`) are read whole as new: work left uncommitted on a branch that has commits is reviewed too. Confirm every ref resolves (`git rev-parse`) and the code is non-empty — a diff, or untracked files — before going further. A bad ref should fail here, not inside two sub-agents. Count the changed lines too (`git diff --stat`, the untracked files with them): the count and the packages it touches decide whether § 4 is a small diff.
 
 Done when you have the code to review — a non-empty diff with its commits, the untracked files with it, or the named files.
 
@@ -55,11 +57,13 @@ The project documents its rules in its agent files and the documents they route 
 
 **Skip what tooling already enforces.** The formatter, linter and typechecker the project's scripts run already gate their rules. A review finding about a rule the gate would have caught spends the reviewer's attention on something a command already answers.
 
-The Standards axis also carries the **smell baseline** — the flat reference at the foot of this file. Step 4 pastes it into the sub-agent verbatim, so have it to hand.
+The Standards axis also carries the **smell baseline** — the flat reference at the foot of this file. Step 4 pastes it into a sub-agent verbatim, so have it to hand.
 
 Done when you have the `AGENTS.md` chain, the routed standards for every touched path, and the baseline ready to paste.
 
-## 4. Spawn both sub-agents in parallel
+## 4. Run both axes
+
+Spawn both sub-agents in parallel, or, on a small diff, follow the two briefs yourself, one after the other.
 
 **Standards sub-agent** — give it the diff command and the untracked files, the commit list, the standards files from step 3 by path, and the smell baseline **pasted in full**, since it has no other access to it. The brief:
 
@@ -73,7 +77,7 @@ Done when you have the `AGENTS.md` chain, the routed standards for every touched
 
 Skip the Spec sub-agent when step 2 holds no spec.
 
-Done when both sub-agents have returned, or the Spec axis is recorded as skipped with its reason.
+Done when both axes have their findings, or the Spec axis is recorded as skipped with its reason.
 
 ## 5. Aggregate
 
