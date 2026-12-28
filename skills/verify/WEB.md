@@ -1,6 +1,6 @@
 # A web app
 
-How `/ep-verify` walks and explores an app in the browser. Read it before § 4.
+How `/ep-verify` walks and explores an app in the browser. Read it before [`BUILD.md`](./BUILD.md) § 4, and before you walk or explore a change.
 
 **Contents:** [The explorer](#the-explorer) · [The app's own rules](#the-apps-own-rules) · [Explore](#explore) · [Read the result](#read-the-result) · [Walk](#walk)
 
