@@ -69,9 +69,9 @@ Route the work through the project's standards the same way the original change 
 
 A conflict with the base, or a base that moved under the PR (step 9), is fixed first, by a rebase onto `origin/<base>` (`/ep`'s [`GIT.md`](../router/GIT.md) `## Catching up with the default branch`). The other fixes are then written against the base they will land on, and one suite run covers them all.
 
-Validate before pushing, per the **Full suite** setting ([Settings](#settings)). Under **CI runs it**, the push is what runs it, and step 9 reads the result. Under any other option, run what it names for what the PR touches — the suite is yours to run, because nothing else will.
+Validate before pushing, once every fix of this sweep is committed — do not run the suite on a head that you will still change — per the **Full suite** setting ([Settings](#settings)). Under **CI runs it**, the push is what runs it, and step 9 reads the result. Under any other option, run what it names for what the PR touches — the suite is yours to run, because nothing else will.
 
-Commit per `GIT.md` `## Commits`, and push to the PR's head branch — after a rebase, with the pinned lease that `GIT.md` gives. Where the PR body carries a suite report, update it to name the commit you just validated — a report against an older commit says nothing about the one that will merge.
+Commit each fix per `GIT.md` `## Commits`, and push to the PR's head branch — after a rebase, with the pinned lease that `GIT.md` gives. Where the PR body carries a suite report, update it to name the commit you just validated — a report against an older commit says nothing about the one that will merge.
 
 Done when your work is committed, the push landed, and `git status` shows nothing of yours left behind.
 

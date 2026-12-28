@@ -40,7 +40,7 @@ Read the **Full suite** setting now, per [Settings](#settings).
 - **CI runs it** — nothing runs here. The required checks on the head commit are the evidence, and `/ep-babysit` reads them.
 - **Any other option** — run what it names for what the branch touches, on the head commit. **You are the check**, and step 4 reports what you found.
 
-Note the SHA you ran it against. A suite result belongs to one commit: when another lands, run this step again on the new head.
+Note the SHA you ran it against. A suite result belongs to one commit: when another lands, run this step again on the new head. Do not run the suite on a head that you will still change: finish the edits, commit, then run it once.
 
 Done when the suite has run and you can name its result and the SHA it judged, or state the concrete reason it could not run — or the setting leaves it to CI.
 
