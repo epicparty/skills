@@ -10,7 +10,7 @@ metadata:
 
 Fill the missing translations in a project's `.po` message catalogs. Read the **Message catalogs** setting first ([Settings](#settings)): it holds the commands, where the catalogs are, the protected terms and what never to translate. Where the project has several apps, work on the ones the user named, and ask when none is named.
 
-**Write only the `msgstr` values of target-language catalogs.** Extract generates the rest — `msgid`, `#:` references, flags, headers and the `.pot` templates — and overwrites an edit to it. The one exception is the `fuzzy` flag (§ 3).
+**Write only the `msgstr` values of target-language catalogs.** Extract generates the rest — `msgid`, `#:` references, flags, headers and the `.pot` templates — and overwrites an edit to it. The one exception is a fuzzy entry's flag and its `#|` lines (§ 3).
 
 **Never write legal text**, or anything else the setting lists under never translate. A privacy policy or terms of service has legal effect in each language, so a named person reviews its translation. One of these strings in a catalog is a fault in the extract configuration: report it, leave that string alone, and go on with the rest.
 
@@ -29,9 +29,9 @@ rg -n -B1 -A1 '^msgstr(\[\d+\])? ""$' <catalog>
 rg -n '^#,.*fuzzy' <catalog>
 ```
 
-The first hit is the file's header, and a `msgstr ""` with a quoted line under it is a long translation, not a gap. A **fuzzy** entry holds a guess that a compiler leaves out: it is a gap, although its `msgstr` has text.
+The first hit is the file's header, and a `msgstr ""` with a quoted line under it is a long translation, not a gap. A **fuzzy** entry holds a guess that a compiler leaves out: it is a gap, although its `msgstr` has text. A fuzzy header and an obsolete entry (`#~`) are not.
 
-Done when the gaps you found match the count extract gave.
+Done when the empty entries, a plural entry counted once, match the missing count, and every fuzzy entry is listed. Where the count includes the fuzzy ones, add them.
 
 ## 3. Translate
 
@@ -46,9 +46,9 @@ Done when every gap has its translation, or a named reason it has none.
 
 ## 4. Prove it
 
-Run extract again, then the compile command, in the form that fails on a missing string; where the project has none, run the searches of § 2 again. Extract can bring new strings: translate those too.
+Run extract again, then the compile command, in the form that fails on a missing string; where the project has none, run the empty search of § 2 again. Run the fuzzy search in every case, since a compile can pass one. Extract can bring new strings: translate those too.
 
-Done when every target language in scope reports nothing missing and the catalogs compile, or each string still missing has a concrete blocker in the report.
+Done when every target language in scope reports nothing missing and the catalogs compile, or each string still missing has a concrete blocker in the report. To ship the result, commit it on a branch (`/ep`'s [`GIT.md`](../router/GIT.md)): `/ep-to-pr` starts from one.
 
 ## Settings
 
@@ -64,7 +64,7 @@ Topic `translate`. Question: *How does the project extract and compile its messa
 
 | Option | Follow-up | Recommend when |
 | --- | --- | --- |
-| **These catalogs** | The extract command; the command that counts missing strings, where extract prints no count (`msgfmt --statistics`); the compile command, in the form that fails on a missing string where there is one; the glob of the catalogs, with the source language; the file that lists the protected terms; what is never translated, such as legal notices | The project has `.po` catalogs |
+| **These catalogs** | The extract command; the command that counts missing strings, where extract prints no count (`msgfmt --statistics -o /dev/null <catalog>`); the compile command, in the form that fails on a missing string where there is one; the glob of the catalogs, with the source language; the file that lists the protected terms; what is never translated, such as legal notices | The project has `.po` catalogs |
 | **None** | — | The project has no `.po` catalogs. The skill then says so and stops |
 
 Propose the facts from the code: the extract and compile scripts in `package.json`, the i18n configuration (`lingui.config.*`), the paths of the `.po` files, and the document the project's copy rules are in.
