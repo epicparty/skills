@@ -137,7 +137,7 @@ A finding earns a durable home in exactly four cases: the user asked for one, it
 
 Every `ep-*` skill works by these, in every checkout.
 
-- **Preserve work you did not write.** The tree may be dirty, and humans and other agents may write to it at the same time. A `git status` change after one of your commands does not prove you caused it. Before discarding any change you did not make — `git checkout --`, `git restore`, `git stash`, a reset — show that you caused it, show the diff, and ask. When in doubt, leave the tree alone.
+- **Preserve work you did not write.** The tree may be dirty, and humans and other agents may write to it at the same time. A `git status` change after one of your commands does not prove you caused it. Discard a change — `git checkout --`, `git restore`, `git stash`, a reset — only after you show that you caused it, show the diff, and ask. When in doubt, leave the tree alone.
 - **Ask the decisions one at a time; grill only a tree.** Decisions only the user can make go to them **one question at a time**, through the harness's question tool where it has one — such as Claude Code's `AskUserQuestion` — and in plain chat where it has none. The user may answer one, leave, and come back to the next one waiting. Each question stands on its own: the context it needs inside the question, since the dialog may be all the user sees, and your recommended answer as the first option. The work waits for the answers, and that is the whole exchange. [`/ep-grill`](../grill/SKILL.md) runs only when the user asks for it, or when the decisions turn on each other so tightly that no list can be written up front — each answer would change the next questions.
 - **Do not agree by default.** A flawed premise or a non-standard approach gets corrected when you see it, not after it is built.
 - **Weigh what you propose.** Every story, fix, guard or follow-up you put to the user carries its weighing in the same message: what it buys, what it costs to build, run and keep, what it can break, and your verdict — worth it or not worth it. First check the facts the verdict turns on: how often the problem happens, and whom it reaches. A finding you named and work a hand-off leaves you are proposals too, until someone has weighed them.
@@ -288,7 +288,5 @@ The highest bump in a release sets its version.
 
 ## Guardrails
 
-- **One goal, one story, one PR.** A story is as large as the outcome the user asked for, and one PR delivers it whole. A second story exists for a second goal and nothing else (`/ep-to-story`'s `SPLITTING.md`); a tracker of fragments hides the stories that matter.
-- **The user owns the decisions.** Facts you look up in the codebase. Decisions you put to them and wait for.
 - **The pull to start coding is strongest on the requests that least deserve it.** A big vague ask feels fastest to attack directly, and it is exactly the one where ten minutes of questions saves a week of building the wrong thing.
 - **A request outside these routes just gets done.** Not everything is a feature. When no route fits, do the thing and say that is what you did.

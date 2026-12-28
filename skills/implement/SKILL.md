@@ -40,7 +40,7 @@ Before editing, read what governs the code you are about to touch:
 - Every standard and skill they route those paths to.
 - The glossary and the ADRs for the area, per `/ep`'s [`DECISIONS.md`](../router/DECISIONS.md), so the code speaks the domain's words. Where the story uses a word the glossary avoids, the code takes the glossary's term and the hand-off names the mismatch.
 
-Then read the neighbouring implementation. The pattern already in the codebase beats the pattern you would invent, and matching it is what keeps the next agent able to navigate.
+Then read the neighbouring implementation: the pattern already in the codebase beats the one you would invent.
 
 Done when every path you are about to touch has its routed standards and its neighbouring pattern named.
 
@@ -123,7 +123,7 @@ Report the branch, the issue, what you built, the validation result, the proof �
 
 ## Guardrails
 
-- **The story's goal is this branch's scope, and a small fix rides along.** What the goal needs is built here and written into the story (step 4). A **small fix** the work turns up lands here as its own commit, and anything larger goes under **Found in passing** in the PR body. A **sibling** of the defect you are fixing is an **open question**: ask before it ships ([Vocabulary](../router/VOCABULARY.md#sibling)).
+- **The story's goal is this branch's scope.** A **small fix**, a **sibling** and a larger finding each go where the [Vocabulary](../router/VOCABULARY.md) sends them.
 - **Validation is evidence.** Make the code satisfy the gate, and leave the gate's config alone. The same holds for the tests once red ([`TDD.md`](./TDD.md) `## Rules of the loop`) and for a measured target's harness (`VERIFY.md`).
 - **A test you had to reach into the implementation to write is telling you the seam is wrong.** Raise it rather than reaching further.
 
@@ -135,7 +135,7 @@ This skill asks for two **settings** when they are missing: **Test levels** at �
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 
-It also reads four settings `/ep` `## Settings` defines — **Tracker** and **Checkout** at § 1, **Labels** and **Scopes** at § 2 — when they are set, and never asks for them: without them it uses GitHub where `gh repo view` finds the repo, and names the branch from the change. The same holds for **Recap** at § 7, which `/ep-recap` defines: unset, no recap is written. And for **App harness** at § 8, which `/ep-verify` defines: unset, the stories are proven without one.
+It also reads **Tracker** and **Checkout** (§ 1), **Labels** and **Scopes** (§ 2), **Recap** (§ 7, defined by `/ep-recap`) and **App harness** (§ 8, defined by `/ep-verify`) where they are set, and never asks for them.
 
 ### Scoped check
 

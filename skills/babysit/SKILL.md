@@ -150,11 +150,10 @@ A merged PR is not yet a shipped one. [`/ep-ship`](../ship/SKILL.md) runs these 
 
 ## Guardrails
 
-- **The PR's history is append-only, except for a rebase onto the base.** Review fixes land as new commits, because amend and force-push move ground the reviewer is standing on. A conflict with the base is the one rewrite: rebase onto `origin/<base>` by `/ep`'s [`GIT.md`](../router/GIT.md) `## Catching up with the default branch`, and never merge the base into the branch.
+- **The PR's history is append-only, except for a rebase onto the base** (step 6). Review fixes land as new commits: never amend, and never merge the base into the branch.
 - **Checks are evidence.** Make the code satisfy them, and leave workflow files, required-check settings, and `continue-on-error` flags as they are — editing the gate to pass it forfeits the only signal the PR has.
 - **Reviews get answered.** Dismissing a review or approving the PR yourself is the human's call, in every case.
 - **A PR the user pushes back on is a draft until it is settled.** When the user questions the diff, disagrees or asks for changes on an open PR, mark it a draft (`gh pr ready <pr-number> --undo`) and turn auto-merge off before you investigate, so nobody merges it mid-discussion. Once the answer is pushed, mark it ready (`gh pr ready <pr-number>`), so checks and reviewers run on the head the gate will judge.
-- **The story's goal is the PR's scope, and a small fix rides along.** A finding the goal needs is a fix, and so is a **small fix**. A larger finding that serves another goal is deferred under **Found in passing**, and the user settles it before the merge.
 
 ## Settings
 

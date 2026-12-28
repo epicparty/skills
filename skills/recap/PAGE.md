@@ -63,7 +63,6 @@ The date, the commit the page was written from, and that it was written before t
 
 ## Writing
 
-- **From the diff.** Every claim on the page maps to a hunk, and every hunk that changes behaviour maps to a claim.
 - **The domain's words**, from the glossary (`/ep`'s [`DECISIONS.md`](../router/DECISIONS.md)), and the story's names for its people and things.
 - **Numbers over adjectives.** "4 new tests, 1 changed" says what "thoroughly tested" only claims.
 - **The change, not the work.** The page says what the branch does, never how the agent got there: "First I explored…" is the chat's, and the chat already has it.

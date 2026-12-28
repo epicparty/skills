@@ -76,11 +76,9 @@ The coordinator sends a catch-up to a thread it started whose story merged or cl
 
 ## Guardrails
 
-- **Merging is the user's step.** A catch-up ends at a summary that names it, however green the PR.
 - **A teammate's work is read-only** but for the one comment of § 3B. Their PR and issue stay as they are, and so do the shared ones their PR will close.
-- **Clean up by handle.** A thing the thread started is stopped by the id the thread recorded, never by a pattern that could match another session's.
 - **Preserve work you did not write** (`/ep` `## Working rules`). Uncommitted changes stay where they are, and the report names them.
 
 ## Settings
 
-This skill reads two settings `/ep` `## Settings` defines — **Checkout** at § 1 and § 3B — and `/ep-implement`'s **Scoped check** at § 3C when it is set. A **Merged** verdict reads what `/ep-ship` reads.
+This skill reads one setting `/ep` `## Settings` defines, **Checkout**, at § 1 and § 3B, and `/ep-implement`'s **Scoped check** at § 3C when it is set. A **Merged** verdict reads what `/ep-ship` reads.

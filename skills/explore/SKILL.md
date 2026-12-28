@@ -10,7 +10,7 @@ metadata:
 
 The first move on a piece of work. Explore ends in a **brief**: what already exists, where the change lands, and what nobody has decided yet.
 
-It answers questions. The decisions stay with the user, and the code stays untouched — a brief is what [`/ep`](../router/SKILL.md) reads to choose a route, and what any question put to the user is built on.
+It answers questions. The decisions stay with the user, and the tree and the tracker stay exactly as they were: no edit, no commit, no issue. A brief is what [`/ep`](../router/SKILL.md) reads to choose a route, and what any question put to the user is built on.
 
 ## 1. Restate the request
 
@@ -73,6 +73,5 @@ Done when the user can answer the unsettled list without opening a file.
 
 ## Guardrails
 
-- **Explore reads.** Edits, commits and issues are the later stages' work; this one leaves the tree exactly as it found it.
 - **Depth follows stakes.** A one-line copy change earns a two-minute look. A change across a critical path earns every step above in full. Say which you did.
 - **An empty unsettled list is a real result.** Some work genuinely has nothing left to decide, and saying so is what sends `/ep` straight to `/ep-to-story`. Manufacturing a question to look thorough costs the user an answer they did not need to give.

@@ -10,7 +10,7 @@ metadata:
 
 Synthesis, not interview. This skill takes what the conversation and the codebase already settled and writes it up as **one user story** on the project's tracker, governed by [`STORIES.md`](./STORIES.md).
 
-**One goal, one story, one PR.** The goal is the outcome the user asked for, and the story carries everything reaching it takes — every layer, every edge, the tests and the translations. A large story reads as one piece of work on the tracker; four fragments of it read as noise around it.
+**One goal, one story, one PR** ([`STORIES.md`](./STORIES.md) `## Splitting`). The goal is the outcome the user asked for, and the story carries everything reaching it takes — every layer, every edge, the tests and the translations.
 
 A question you still need answered means the story is not ready to be written. Ask it, the way `/ep` `## Working rules` says — one question at a time, each with your recommendation — and write once it is answered. Decisions that turn on each other go to [`/ep-grill`](../grill/SKILL.md) first.
 
@@ -33,7 +33,7 @@ Name the goal in one sentence: the outcome the user asked for. Then hold everyth
 - It all serves that goal: one story, however large. Go to step 3.
 - Something serves a second goal — an outcome that would be asked for on its own, and worth shipping if the first never existed: that is a second story. Read [`SPLITTING.md`](./SPLITTING.md) before writing anything, because a set of stories has its own wiring.
 
-Size, layers and readiness leave a story whole ([`STORIES.md`](./STORIES.md) `## Splitting`). A part still waiting on a decision holds the story until it is decided.
+Size, layers and readiness leave a story whole (`STORIES.md` `## Splitting`).
 
 Done when the goal is named in one sentence, and every settled decision sits inside it or is named as a second goal.
 
