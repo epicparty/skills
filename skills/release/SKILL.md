@@ -27,7 +27,7 @@ List every change merged since the last release, from the tool the setting names
 - **Commit-driven** — the commits on the default branch since the last release tag, each with the bump its type implies.
 - **Tags by hand** — the commits since the last tag (`git describe --tags --abbrev=0`).
 
-Hold each change's bump to the **Bump rules** (`/ep` `## Settings`, under **Releases**). A fix filed as `minor`, a new capability filed as `patch`, and a change a project must act on without its **Action:** line are findings. Correct a mislabelled changeset in a pull request of its own before the release, so the version says what it means.
+Hold each change's bump to the **Bump rules** (`/ep`'s [`SETTINGS.md`](../router/SETTINGS.md#releases), under **Releases**). A fix filed as `minor`, a new capability filed as `patch`, and a change a project must act on without its **Action:** line are findings. Correct a mislabelled changeset in a pull request of its own before the release, so the version says what it means.
 
 Done when every change in the batch is listed with its bump, and each bump agrees with the rules or is named as a finding.
 

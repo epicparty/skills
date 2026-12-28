@@ -13,7 +13,7 @@ A request arrives — a feature, a bug, a half-formed idea, a question. `/ep` re
 
 The user asked for their thing done. Routing is your job.
 
-Called as `/ep handoff`, skip to [Hand off](#hand-off).
+Called as `/ep handoff`, follow [`HANDOFF.md`](./HANDOFF.md) and nothing else here.
 
 **The route's destination is one merged PR, deployed, and a clean default branch to start the next task from** — unless the request was a question. Everything below is sized to that.
 
@@ -50,7 +50,7 @@ Done when you can name the issue this work came from or say it has none, name wh
 | A committed branch with no PR | `/ep-to-pr` → `/ep-ship` |
 | An open PR that needs carrying to merged | `/ep-ship` |
 | An old thread to pick back up — "catch me up", "is anything left?", "can we settle this?" | `/ep-catch-up`. Clears the thread out when its work merged or is no longer needed, or brings it up to date and names the next step. It never merges |
-| An idea to keep, not to build now — "save it as an idea" | A draft in the board's Ideas stage ([`BOARD.md`](./BOARD.md) `board_idea`). Ends in the draft, not a PR |
+| An idea to keep, not to build now — "save it as an idea" | A draft in the board's Ideas stage ([`BOARD.md`](./BOARD.md#github-projects-commands)). Ends in the draft, not a PR |
 | "Check the board", "update the statuses" | [Checking the board](./BOARD.md#checking-the-board). Ends in a report of every card moved, not a PR |
 | A release to cut — the merged changes are ready to ship together | `/ep-release`. Ends in a published version, not a PR of the work |
 | Several stories marked to start, or named together | `/ep-orchestrate` — the coordinator walks them in sequence or starts a worker per story, and prints where each one stands |
@@ -106,26 +106,7 @@ A route that ended anywhere else takes the same three sections at whatever size 
 
 ## Hand off
 
-<!-- upstream: mattpocock/skills skills/productivity/handoff/SKILL.md -->
-
-When a thread fills before the work reaches a durable home, write a **handoff document** a fresh agent can continue from. Words after `handoff` say what the next session is for; shape the document to that.
-
-Read what the thread points at first — the issue, the branch — so you know what already lives somewhere durable. Where everything does, write nothing: say no handoff is needed, and name the next step.
-
-- **Date it** — open with the date and time you wrote it, and tell the next agent each claim held then and may have moved on: check a branch, a PR or an issue before acting on it.
-- **Save it outside the checkout** — the session's scratch directory where the harness names one, else the OS temporary directory (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows).
-- **Point, never copy.** An issue, a branch, a commit, an ADR or a brief already holds what it holds: reference it by URL or path.
-- **Carry what lives only in this thread** — the decisions reached, the open questions, what was tried and ruled out, and the stage the route stopped at.
-- **End with the next steps**: the remaining stages of the route, by skill name, so the next agent knows which to invoke. Where no route ran in this thread, take it from the table in § 2.
-- **Redact** every key, password and piece of personal data.
-
-<!-- upstream: mattpocock/skills skills/in-progress/claude-handoff/SKILL.md -->
-
-Where this session has a tool that starts an agent thread — the one `/ep-orchestrate`'s **Orchestration** setting names, or another the harness offers — offer to start the fresh agent now, with the document as its brief. On the user's yes, start it, pass the document's path, and give its link in the report.
-
-Report in § 5's shape — the path, or why none was needed, the thread you started, and the next step — then stop.
-
-Done when a fresh agent with only the document and the links in it could continue without asking what happened — or, with no document, with only the links you named.
+On `/ep handoff`, or when a thread fills before the work reaches a durable home, follow [`HANDOFF.md`](./HANDOFF.md): one document a fresh agent can continue from.
 
 ## Vocabulary
 
@@ -141,6 +122,7 @@ Every `ep-*` skill works by these, in every checkout.
 - **Ask the decisions one at a time; grill only a tree.** Decisions only the user can make go to them **one question at a time**, through the harness's question tool where it has one — such as Claude Code's `AskUserQuestion` — and in plain chat where it has none. The user may answer one, leave, and come back to the next one waiting. Each question stands on its own: the context it needs inside the question, since the dialog may be all the user sees, and your recommended answer as the first option. The work waits for the answers, and that is the whole exchange. [`/ep-grill`](../grill/SKILL.md) runs only when the user asks for it, or when the decisions turn on each other so tightly that no list can be written up front — each answer would change the next questions.
 - **Do not agree by default.** A flawed premise or a non-standard approach gets corrected when you see it, not after it is built.
 - **Weigh what you propose.** Every story, fix, guard or follow-up you put to the user carries its weighing in the same message: what it buys, what it costs to build, run and keep, what it can break, and your verdict — worth it or not worth it. First check the facts the verdict turns on: how often the problem happens, and whom it reaches. A finding you named and work a hand-off leaves you are proposals too, until someone has weighed them.
+- **Naming an issue in prose.** Every `ep-*` skill names an issue with the **Tracker** setting's prefix in chat replies, reports, issue and PR bodies, and commit bodies. A form the tracker parses keeps the tracker's own syntax: on GitHub, `Closes #<n>`, `Part of #<n>` and `Refines #<n>` keep `#`, because GitHub closes the issue or writes the backlink from them, and an `EP-` string would be inert text. In a chat reply, a report or a PR body, an issue is a **link**, and its first mention carries its title in bold — `[EP-42](<url>) **"<title>"**` — read from the tracker, never from memory. Later mentions are the bare link. A fixed-width table that already has a title column is exempt.
 - **GitHub's rate limit.** When `gh` fails on a spent GraphQL limit (`gh api rate_limit --jq .resources.graphql`), carry on through REST, which `gh api` reaches with its own budget: `gh api repos/<owner>/<repo>/pulls/<n>`, `.../commits/<sha>/check-runs`, and `gh api repos/<owner>/<repo>/pulls -f title=… -f head=… -f base=… -F body=@<file>` to open a PR. Resolving a review thread has no REST form: wait for the limit's reset, which the same call names.
 - **No remote.** Where `git remote` lists none, the work ends in commits on a local branch, and `origin/<default>` reads as the local default branch. A skill that pushes, opens a PR, merges or deploys stops there and says so, and the settings only those skills read — **Merge strategy**, **Full suite**, **External reviewers** and **Deploy** — are not asked.
 - **Git** — how work is committed, named, merged and caught up — is [`GIT.md`](./GIT.md).
@@ -155,136 +137,11 @@ The skills on a route share the **settings** defined here. A skill that writes t
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 
-### Tracker
+The questions are in [`SETTINGS.md`](./SETTINGS.md) `## Settings`: **Tracker**, **Labels**, **Scopes**, **Merge strategy**, **Test levels**, **Full suite**, **Checkout**, **Found in passing** and **Releases**. A set value is enough to work from. Open the file when one is missing or changes, and for what these mean to a skill:
 
-Topic `issue-tracker`. Question: *Where does the project track its work, how does its writing refer to an issue, and does a board follow the work?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **GitHub Issues** | An issue prefix, optional — such as `EP-`, so issue 42 reads `EP-42` and `#42` is always a PR. Recommend one when the agent files or recent commit messages use it (`git log --oneline -200`); otherwise none, and issues read `#<n>`. Then the board, optional — a GitHub Project linked to the repo, by its number, with its status name for each [stage](./BOARD.md#stages) and the automations it runs (add on create, done on close, review on a linked PR). Recommend it when the repo links one open project | `gh repo view` finds the repo |
-| **Another tracker** | How to create, read with comments, search, comment on, label and close an issue there, and how a PR names the issue it closes. The issue key it numbers by, such as `ENG-` in Linear or `PROJ-` in Jira, where it has one. Its board, where the work moves through one: its status name for each [stage](./BOARD.md#stages), and how to read and set one | The work lives anywhere else |
-| **None** | — | `gh repo view` fails, the user names no other tracker, and the request names no issue. A request that names one means the tracker exists: ask where it lives |
-
-With **Another tracker**, every step that names a `gh issue` command does the same thing the way this setting describes.
-
-<!-- upstream: mattpocock/skills skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md -->
-
-**A fork files where you say.** In a fork, `gh` can resolve issues to the upstream parent rather than the fork. When `gh repo view --json nameWithOwner,isFork,parent` reports a fork, the **GitHub Issues** answer names the repo that owns the work, as `owner/name`, and every `gh issue` command passes `-R <owner/name>`. Before the first issue a skill files in a fork, check that the repo `gh` resolves is that one.
-
-With a board, [`BOARD.md`](./BOARD.md) is how the skills keep it. Without one, they skip every board step.
-
-With **None**, the project tracks no issues, and nobody asks again. A skill that looks an issue up searches nothing and says no tracker was searched, even where `gh repo view` finds a repo. The skills skip every label and board step. **Labels** is never asked, and neither are `/ep-orchestrate`'s settings, because it does not run. A skill whose job is an issue says in its own steps what it does instead: `/ep-to-story` prints the story, and a route through `/ep-triage` skips it and builds from the printed story.
-
-**Naming an issue in prose.** Every `ep-*` skill names an issue with the prefix in chat replies, reports, issue and PR bodies, and commit bodies. A form the tracker parses keeps the tracker's own syntax: on GitHub, `Closes #<n>`, `Part of #<n>` and `Refines #<n>` keep `#`, because GitHub closes the issue or writes the backlink from them, and an `EP-` string would be inert text. In a chat reply, a report or a PR body, an issue is a **link**, and its first mention carries its title in bold — `[EP-42](<url>) **"<title>"**` — read from the tracker, never from memory. Later mentions are the bare link. A fixed-width table that already has a title column is exempt.
-
-### Labels
-
-Topic `issue-tracker`. Question: *Which labels mark an issue's state, and which axes classify it?*
-
-The skills name labels by **role**: triage (not yet evaluated), info (waiting on the reporter), discovery (a decision is unmade), ready for an agent, ready for a human, won't fix, and epic. An **axis** is a family of labels every issue carries one of — a type, a priority, a product.
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **The defaults** | — | The tracker uses none of these yet. Roles are `needs-triage`, `needs-info`, `needs-grilling`, `ready-for-agent`, `ready-for-human`, `wontfix` and `epic`; there are no axes. |
-| **A document** | The file and heading that map the roles and define the axes | The agent files or a tracker document already do |
-| **This mapping** | Each role's label, and each axis with its values | The tracker has labels that no document holds |
-| **None** | — | The tracker has no labels: the skills skip labelling, and an issue's state lives where the **Tracker** setting says |
-
-**Once answered**, compare the labels the answer names with the ones the tracker has. On GitHub, list the missing ones and ask whether to create them now; on yes, `gh label create` each. On another tracker, name the missing ones and ask the user how they want them made. A skill that later finds a label missing names it in its report, and never creates it.
-
-### Scopes
-
-Topic `naming`. Question: *Which scopes name a piece of work — the product or layer, and the area inside it?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **A document** | The file and heading that hold the vocabulary | The agent files or a commit standard already fix one |
-| **This list** | The scopes, one per line | The project uses scopes that no document holds |
-| **None** | — | One product, no areas: commit scopes are absent or free |
-
-A document keeps the vocabulary in one place: the setting points at it rather than copying it.
-
-### Merge strategy
-
-Topic `git`. Question: *How does a PR merge into the default branch?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **Rebase** | — | The repository allows only rebase merges (`gh repo view --json rebaseMergeAllowed,squashMergeAllowed,mergeCommitAllowed`) |
-| **Squash** | — | It allows only squash merges |
-| **Merge commit** | — | It allows only merge commits |
-
-Where the repository allows several, recommend the one its recent history shows (`git log --oneline -30 origin/<default>`). [`GIT.md`](./GIT.md) `## Merging` says what each one means for commits and PR bodies.
-
-### Test levels
-
-Topic `testing`. Question: *Which levels does the project test at, and what does each one prove?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **These levels** | One row per level: its name, what it proves, its tool, its run command, and the standard that governs it | Always: propose the rows from the test tools in `package.json` and their configs, the test scripts, and any testing standard the agent files route to |
-
-The "proves" column decides the level, so write it as a kind of behaviour — "a pure function", "a journey across the UI" — never as a tool.
-
-### Full suite
-
-Topic `validation`. Question: *Which suite proves a branch before it merges, and who runs it?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **CI runs it** | — | The PR's required checks run the whole suite on every push (`gh api repos/{owner}/{repo}/branches/<default>/protection`, and the workflows they name) |
-| **A document** | The file and heading that say what to run, by what the change touches | The agent files already say what runs before a push |
-| **This table** | One row per kind of change — a package, a layer, root files — and the commands it runs, in order | The checks run locally, and no document holds them |
-| **One command** | The command, such as `pnpm test:all` | One script runs everything |
-
-This is the one run that proves the branch, on its head commit before the PR. **Scoped check** (`/ep-implement`) is the faster run while building, and **Full gate** (`/ep-upgrade`) covers every package at once.
-
-Under **CI runs it**, the suite's evidence is the required checks passing on the PR's head commit. Under any other option, the skill runs the suite on the head commit itself, and the PR body carries a **suite report** — the commands, the commit SHA and the result — because nothing else proves that commit was tested.
-
-### Checkout
-
-Topic `checkout`. Question: *Which kinds of checkout does the work happen in, and how is each one set up and cleaned up?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **This checkout** | — | The project is worked in one clone that switches branches in place (`git worktree list` shows one) |
-| **These kinds** | One row per kind: how to recognise it (a path, a directory name), its setup command, and its cleanup once the work merged — switch back to the default branch, or commands, whether the user chooses among them, and when a command runs without a choice. Then which kind a worker started in parallel gets (`/ep-orchestrate`) | The project works in worktrees, numbered clones, or a tool that prepares them |
-
-Under **This checkout**, setup is a fresh branch off the default branch, and cleanup switches back to the default branch, pulls it, and deletes the merged branch locally and remotely.
-
-### Found in passing
-
-Topic `delivery`. Question: *Who settles the findings under Found in passing before the merge?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **Ask me** | — | Default: you settle the findings in one question before each merge. Under `/ep-orchestrate`, the worker asks it on the PR and parks |
-| **As you recommend** | — | You trust the agent's calls on findings, and want `/ep-orchestrate` to ship without a stop for them |
-
-The prompt that starts a run overrides the setting for that run, such as `/ep-orchestrate as you recommend`. The `/ep-orchestrate` coordinator passes that choice on in each worker's brief. A skill reads this setting when it is set and never asks for it: unset, it is **Ask me**.
-
-### Releases
-
-Topic `release`. Question: *Does the project version what it ships, and how is a release cut and confirmed?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **None** | — | Nothing is versioned: a merge is the release, as for a product deployed on merge. No `.changeset/`, no release tool or workflow, no version tags |
-| **Changesets** | Which changes add a changeset; the release workflow and its release pull request; what publishing does — `npm publish`, a staged publish approved with 2FA, a deploy — and its receipt, such as `npm view <package> version`; the project's own bump rules, where it has them | `.changeset/config.json` exists |
-| **Commit-driven** | The tool — release-please, semantic-release — the commit types that bump, how a release is cut, what publishing does and its receipt | The tool's config or workflow exists |
-| **Tags by hand** | Where the version is bumped, the tag format, what publishes on a tag, and its receipt | Version tags exist (`git tag --list 'v*'`) and no tool cuts them |
-
-A release is the user's call, made when a batch of changes is ready: [`/ep-release`](../release/SKILL.md) cuts one when they ask, never after every merge.
-
-**Bump rules**, unless the setting names the project's own. Ask what a project using the release experiences:
-
-| Bump | When | For example |
-| --- | --- | --- |
-| `patch` | Nothing new to learn: a fix that makes a thing do what it already said, clearer wording, a step tightened inside its stated purpose | A check that misread valid input; a race in a claim that promised to be exclusive |
-| `minor` | Something new: a capability, a command, a step, a setting or an option, or behaviour a user would notice | A new verification step; a new kind of reviewer |
-| `major` | A project must act: a renamed or removed command or setting, a moved file, a changed default that breaks an existing setup. Before 1.0.0 it is a `minor` whose entry starts with **Action:** and says what to do | A renamed setting; a settings file that moved |
-
-The highest bump in a release sets its version.
+- **Tracker** at **None** or **Another tracker**, and the first issue filed in a fork.
+- **Checkout** at **This checkout**: its setup and its cleanup.
+- The **Bump rules**, under **Releases**.
 
 ## Guardrails
 

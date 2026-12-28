@@ -72,7 +72,7 @@ The recommendation is advice until the user takes it.
 
 - **Decisions still open** — ask the items of **Decisions for you** one at a time, the way `/ep` `## Working rules` says, each with its recommendation first. [`/ep-grill`](../grill/SKILL.md) only when the user asks, or an answer opens decisions you could not list.
 - **Agreed** — [`/ep-to-story`](../to-story/SKILL.md) writes the story with these seams, and names them as agreed. An issue that already exists takes them into its `## Implementation Decisions` and `## Testing Decisions`.
-- **An ADR the user accepts** — written per [`DECISIONS.md`](../router/DECISIONS.md#writing-an-adr): here, once the user accepts it.
+- **An ADR the user accepts** — written per `/ep`'s [`ADR-FORMAT.md`](../router/ADR-FORMAT.md): here, once the user accepts it.
 
 Done when the user has answered **Decisions for you**, and taken the recommendation or changed it.
 

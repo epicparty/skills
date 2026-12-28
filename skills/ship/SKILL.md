@@ -85,16 +85,7 @@ Three things the commands do not tell you:
 
 - **`-d` refusing is expected after a rebase or squash merge.** The commits reached the default branch under new SHAs, and git cannot see the old branch as merged. The merged PR is the authority; once you have confirmed it merged, `-D` is the correct delete.
 - **Uncommitted work that is not yours stays put** (`/ep` `## Working rules`). Switch branches only when `git status` is clean or carries nothing but your own leftovers. Otherwise leave the checkout alone and name the files in the report.
-- **Confirm the issue closed, and that the board followed** where there is one. Check both, because they fail differently: an issue still open means the closing link never landed — unless this PR was a stage that named the story as a part, and the story stays open by design until its last stage — while an issue closed with its board card still reading shipping means something overwrote the board's own move. Report either rather than setting done by hand. On GitHub:
-
-```sh
-read -r owner name < <(gh repo view --json owner,name --jq '"\(.owner.login) \(.name)"')
-gh api graphql -f query='
-  query($o:String!,$r:String!,$n:Int!){ repository(owner:$o,name:$r){ issue(number:$n){
-    state projectItems(first:5){ nodes{
-      fieldValueByName(name:"Status"){ ... on ProjectV2ItemFieldSingleSelectValue { name } } } } } } }' \
-  -f o="$owner" -f r="$name" -F n=<issue>
-```
+- **Confirm the issue closed, and that the board followed** where there is one. Check both, because they fail differently: an issue still open means the closing link never landed — unless this PR was a stage that named the story as a part, and the story stays open by design until its last stage — while an issue closed with its board card still reading shipping means something overwrote the board's own move. Report either rather than setting done by hand. On GitHub, `/ep`'s [`scripts/board.sh`](../router/scripts/board.sh) `show <issue>` prints both.
 
 Done when the issue is closed with the board — where there is one — on done, and the checkout is settled: its kind's cleanup carried out, with `git status` clean and the shipped branch gone locally and remotely, or the user's choice carried out — or kept, with the session, for the **Your turn** items still open. Otherwise, name which of those stopped and why.
 
