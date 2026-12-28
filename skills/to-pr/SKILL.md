@@ -35,6 +35,8 @@ Done when you have the issue, or have searched and can say there is none.
 
 ## 3. Validate the head commit
 
+**A changeset**, under **Releases** at **Changesets**: when the branch changes what the project ships, add one (`npx changeset`) before opening, its bump by the **Bump rules** (`/ep`'s [`SETTINGS.md`](../router/SETTINGS.md#releases)) and its entry in the project's format, and commit it on the branch. A change to tests, CI or tooling alone ships nothing and adds none.
+
 Read the **Full suite** setting now, per [Settings](#settings).
 
 - **CI runs it** — nothing runs here. The required checks on the head commit are the evidence, and `/ep-babysit` reads them.
@@ -47,8 +49,6 @@ Done when the suite has run and you can name its result and the SHA it judged, o
 ## 4. Write it
 
 Read the **Scopes** setting when it is set, and the **Merge strategy** setting now, per [Settings](#settings): it decides who reads the body.
-
-**A changeset**, under **Releases** at **Changesets**: when the branch changes what the project ships, add one (`npx changeset`) before opening, its bump by the **Bump rules** (`/ep`'s [`SETTINGS.md`](../router/SETTINGS.md#releases)) and its entry in the project's format, and commit it on the branch. A change to tests, CI or tooling alone ships nothing and adds none.
 
 **Title** — the conventional-commit subject that summarises the whole branch, per `GIT.md` `## Naming an issue, a PR and a branch`: `type(<scope>): description`, the scope matching the issue's, the type the branch's dominant change, and the description the outcome rather than the mechanism. Individual commits keep their own narrower scopes.
 
@@ -85,4 +85,4 @@ This skill reads five settings, all defined in `/ep` `## Settings` together with
 - **Full suite** at § 3 and **Merge strategy** at § 4. This skill runs the one and writes the body the other shapes, so it asks for each one that is missing.
 - **Tracker** at § 2: read when set, and asked for only when there is an issue to link.
 - **Scopes** at § 4, when it is set.
-- **Releases** at § 4, when it is set: a project that versions nothing never hears of it.
+- **Releases** at § 3, when it is set: a project that versions nothing never hears of it.

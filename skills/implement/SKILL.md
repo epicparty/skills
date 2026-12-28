@@ -109,13 +109,13 @@ Run [`/ep-code-review`](../code-review/SKILL.md) against the merge-base, and pas
 
 Fix the Standards findings. A Spec finding naming a missing requirement means the feature is not done — go back to step 4, give the requirement its map row, and build it, rather than carrying the gap into the PR.
 
-A fix the review asks for is new code: review what it changed before you go on, by running the skill on those changes alone.
+A fix the review asks for is new code: review what it changed before you go on. Stage the reviewed work before you fix (`git add`, your own files), so that `git diff` and any new file are the fixes, and run the skill on those alone.
 
 Done when the diff has been reviewed, the fixes with it, and every finding is fixed or dispositioned with a stated reason.
 
 ## 10. Commit
 
-Commit per [`GIT.md`](../router/GIT.md) `## Commits`: Conventional Commit subjects, each commit standing alone, written for the reader who finds it on the default branch.
+Commit per [`GIT.md`](../router/GIT.md) `## Commits`: Conventional Commit subjects, each commit standing alone, written for the reader who finds it on the default branch. Check the messages against the project's commit rules yourself: § 9 ran before they existed.
 
 Where the committed code is what § 9 reviewed, note the head SHA as the **reviewed** one, for `/ep-to-pr`'s `## Review` line.
 
@@ -135,7 +135,7 @@ Report the branch, the issue, what you built, the validation result, the reviewe
 
 This skill asks for two **settings** when they are missing: **Test levels** at § 4, defined in `/ep` `## Settings` and shared with the other skills that name a level, and its own **Scoped check** at § 6.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

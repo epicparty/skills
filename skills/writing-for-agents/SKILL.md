@@ -59,7 +59,7 @@ Three more levers sit beside the criterion:
 
 Splitting one document into two spends one of the two loads, so split only when the cut earns it:
 
-- **By sequence**: split a run of steps where the later ones tempt the agent to rush the one in front of it.
+- **By sequence**: split a run of steps where the later ones tempt the agent to rush the one in front of it. Merging two sequences does the reverse.
 - **By invocation**, skill-specific: see [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md).
 
 ## Leading words

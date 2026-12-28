@@ -52,6 +52,7 @@ Done when you can name the issue this work came from or say it has none, name wh
 | An old thread to pick back up — "catch me up", "is anything left?", "can we settle this?" | `/ep-catch-up`. Clears the thread out when its work merged or is no longer needed, or brings it up to date and names the next step. It never merges |
 | An idea to keep, not to build now — "save it as an idea" | A draft in the board's Ideas stage ([`BOARD.md`](./BOARD.md#github-projects-commands)). Ends in the draft, not a PR |
 | "Check the board", "update the statuses" | [Checking the board](./BOARD.md#checking-the-board). Ends in a report of every card moved, not a PR |
+| Missing translations, or an incomplete message catalog | `/ep-translate` → `/ep-to-pr` → `/ep-ship`. No story |
 | A release to cut — the merged changes are ready to ship together | `/ep-release`. Ends in a published version, not a PR of the work |
 | Several stories marked to start, or named together | `/ep-orchestrate` — the coordinator walks them in sequence or starts a worker per story, and prints where each one stands |
 | A session to learn from — one that went slow or wrong, or the stories a `/ep-orchestrate` run parked | `/ep-retro`, which the user types. Ends in ranked proposals, and a story or a branch for each one they accept |
@@ -133,7 +134,7 @@ Every `ep-*` skill works by these, in every checkout.
 
 The skills on a route share the **settings** defined here. A skill that writes to what a setting names asks for it per these steps when it is missing; a skill that only looks something up reads it when it is set and never asks.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 
@@ -141,6 +142,8 @@ The questions are in [`SETTINGS.md`](./SETTINGS.md) `## Settings`: **Tracker**, 
 
 - **Tracker** at **None** or **Another tracker**, and the first issue filed in a fork.
 - **Checkout** at **This checkout**: its setup and its cleanup.
+- **Labels** at **The defaults**: the label of each role. At any value, a label the tracker lacks is named in the report, never created.
+- **Found in passing**: the prompt that starts a run overrides it.
 - The **Bump rules**, under **Releases**.
 
 ## Guardrails
