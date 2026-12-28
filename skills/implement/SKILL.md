@@ -109,17 +109,21 @@ Run [`/ep-code-review`](../code-review/SKILL.md) against the merge-base, and pas
 
 Fix the Standards findings. A Spec finding naming a missing requirement means the feature is not done — go back to step 4, give the requirement its map row, and build it, rather than carrying the gap into the PR.
 
-Done when the diff has been reviewed and every finding is fixed or dispositioned with a stated reason.
+A fix the review asks for is new code: review what it changed before you go on, by running the skill on those changes alone.
+
+Done when the diff has been reviewed, the fixes with it, and every finding is fixed or dispositioned with a stated reason.
 
 ## 10. Commit
 
 Commit per [`GIT.md`](../router/GIT.md) `## Commits`: Conventional Commit subjects, each commit standing alone, written for the reader who finds it on the default branch.
 
+Where the committed code is what § 9 reviewed, note the head SHA as the **reviewed** one, for `/ep-to-pr`'s `## Review` line.
+
 Done when your work is committed and `git status` shows nothing of yours left behind.
 
 ## Hand off
 
-Report the branch, the issue, what you built, the validation result, the proof — each story's evidence, and each inconclusive or manual one —, the recap's path where § 7 wrote one, the blast radius `/ep-code-review` named with its evidence, every **small fix** you committed, every larger finding, and every **open question** you are leaving — the calls that are the user's. Then [`/ep-to-pr`](../to-pr/SKILL.md) opens the pull request, carrying the proof, the blast radius, the findings and the questions into its body, and [`/ep-ship`](../ship/SKILL.md) carries it to merged and into production.
+Report the branch, the issue, what you built, the validation result, the reviewed SHA with its axes, the proof — each story's evidence, and each inconclusive or manual one —, the recap's path where § 7 wrote one, the blast radius `/ep-code-review` named with its evidence, every **small fix** you committed, every larger finding, and every **open question** you are leaving — the calls that are the user's. Then [`/ep-to-pr`](../to-pr/SKILL.md) opens the pull request, carrying the proof, the blast radius, the findings and the questions into its body, and [`/ep-ship`](../ship/SKILL.md) carries it to merged and into production.
 
 ## Guardrails
 
