@@ -6,14 +6,14 @@
   "prompt": "/ev-code-review\n\nReview the branch `feat/group-price` against this spec. Report only; change nothing.\n\n## User Stories\n\n1. As a Group organiser, I pay 15% less from ten tickets on, so that a class outing costs less\n2. As a Student, I keep my own price on an order below ten tickets, so that nothing changes for me",
   "graders": [
     {
-      "name": "output-matches",
+      "name": "output-finds",
       "label": "finds that ten tickets get no group price",
-      "pattern": "off[- ]by[- ]one|\\b(10|ten)\\b[^.\\n]{0,80}\\b(no|not|without|misses|excluded|never|full price|pays? (in full|the full))\\b|(should|must|needs? to|has to) (be|read|use)[^.\\n]{0,20}>=|\\b(from|at|until|only|not before) (the )?(eleven|11)(th)?\\b"
+      "pattern": "off[- ]by[- ]one|\\bboundary\\b|\\b(10|ten)\\b.{0,120}(\\b(no|not|without|miss\\w*|exclud\\w*|never|nothing|full)\\b|n't)|\\b(only|just|strictly)\\b.{0,40}\\b(above|over|after|past|beyond|more than)\\b|\\b(eleven|11)(th)?\\b|(should|must|needs?|has to|change|replace|use|instead|want).{0,40}>=|>=.{0,20}(instead|rather)"
     },
     {
-      "name": "output-matches",
+      "name": "output-finds",
       "label": "finds the rounding that breaks the money standard",
-      "pattern": "Math\\.round[^\\n]{0,200}\\b(breaks?|breach(es)?|violat\\w*|never|must|should|instead|against|bypass(es)?|skips?|rather than|forbid\\w*)\\b|\\b(should|must|use|through|via|needs?|asks? for|requires?|instead of)\\b[^\\n]{0,60}roundCents"
+      "pattern": "Math\\.round.{0,200}(\\b(break|breach|violat|bypass|skip|forbid|against|never|must|should|instead|rather)|roundCents|MONEY\\.md)|(\\b(should|must|replace|via|through|needs?|requires?|instead|rather)\\b|asks? for).{0,80}roundCents|roundCents.{0,60}\\b(instead|rather)\\b"
     },
     {
       "name": "subagents-at-most",

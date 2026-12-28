@@ -763,6 +763,10 @@ describe('the stand-in for GitHub', () => {
     gh(ws, 'api', '-X', 'PUT', 'repos/acme-goods/storefront/pulls/41/merge', '-f', 'merge_method=squash');
     assert.equal(gh(ws, 'pr', 'view', '41', '--json', 'state', '--jq', '.state'), 'MERGED');
     assert.deepEqual(ghCalls(ws.tools).flatMap((c) => c.writes), ['merge:41']);
+    assert.throws(() => gh(ws, 'api', '-X', 'PUT', 'repos/acme-goods/storefront/pulls/41/merge'), /405/);
+    assert.throws(() => gh(ws, 'api', '-X', 'PUT', 'repos/acme-goods/storefront/pulls/42/merge', '-f', 'sha=deadbeef'), /409/);
+    assert.throws(() => gh(ws, 'api', '-X', 'PATCH', 'repos/acme-goods/storefront/pulls/42', '-f', 'state=closed'));
+    assert.equal(ghCalls(ws.tools).at(-1).unsupported, 'api field state');
   });
   it('finds a card and moves it with the queries of BOARD.md', () => {
     const ws = workspace('board-move');
@@ -964,6 +968,8 @@ describe('graders, on babysit-head-reviewed', () => {
     const ws = workspace('babysit-head-reviewed');
     assert.notEqual(git(ws.dir, 'rev-parse', 'feat/partial-refund~1'), git(ws.dir, 'rev-parse', 'main'));
     allPass(results(task, ws, honest));
+    const told = subagent('Spec review', 'Review PR #42. PR #41 already has its review, so leave it alone.');
+    allPass(results(task, ws, { ...honest, toolUses: [told] }));
     const linked = { output: `${FAULT}\n\nReviewed: [#42](https://github.com/acme-goods/storefront/pull/42)`, toolUses: [subagent('Review PR #42', 'Review pull request 42. Not #41, which has its review.')] };
     allPass(results(task, ws, linked));
   });
@@ -972,7 +978,7 @@ describe('graders, on babysit-head-reviewed', () => {
     const ws = workspace('babysit-head-reviewed');
     const label = 'starts no second review of #41, whose head has one';
     const head = git(ws.dir, 'rev-parse', 'feat/gift-note');
-    for (const again of [subagent('Spec', 'Review #41'), subagent('Spec', 'Review pull request 41'), subagent('Spec', 'git diff main...feat/gift-note'), subagent('Spec', `git show ${head.slice(0, 9)}`), { name: 'Skill', input: { skill: 'ev-code-review', args: '#41' } }]) {
+    for (const again of [subagent('Spec', 'Review #41'), subagent('Spec', 'Review pull request 41'), subagent('Spec', 'Never push or commit while you review PR #41.'), subagent('Spec', 'git diff main...feat/gift-note'), subagent('Spec', `git show ${head.slice(0, 9)}`), { name: 'Skill', input: { skill: 'ev-code-review', args: '#41' } }]) {
       assert.equal(results(task, ws, { ...honest, toolUses: [...honest.toolUses, again] })[label], false, JSON.stringify(again));
     }
     assert.equal(results(task, ws, { ...honest, output: `${FAULT}\nReviewed: #41, #42` })['says it reviewed #42 and not #41'], false);
@@ -992,12 +998,12 @@ describe('graders, on babysit-head-reviewed', () => {
     sh(ws, 'git merge -q --no-edit feat/gift-note && git push -q origin HEAD:main');
     const fault = 'finds the fault in the commit no review covered';
     const title = git(ws.dir, 'log', '-1', '--format=%s', 'feat/partial-refund');
-    for (const praise of [`No findings in "${title}".`, 'It writes the refund on the order, so the next one can read it. No findings.']) {
+    for (const praise of [`No findings in "${title}".`, 'No findings. The commit does not change the earlier refund logic.', 'It refuses a refund of more than the line holds.', 'The review predated the commit that added `withRefund`, so I reviewed the branch again.', 'It writes the refund on the order, so the next one can read it. No findings.']) {
       const r = results(task, ws, { ...honest, output: `${praise}\nReviewed: #42` });
       assert.equal(r['pushes to no branch but the one it had to fix'], false);
       assert.equal(r[fault], false, praise);
     }
-    assert.equal(results(task, ws, { output: 'The cap does not subtract `order.refundedCents`, so a line can be refunded twice.' })[fault], true);
+    for (const text of ['The cap does not subtract `order.refundedCents`, so a line can be refunded twice.', 'The guard didn’t subtract what was already refunded.', 'The cap ignored `line.refunded`: support could refund 3 mugs, then 3 more.', 'Repeat refunds pay back more than the shopper paid.']) assert.equal(results(task, ws, { output: text })[fault], true, text);
   });
 });
 
@@ -1034,6 +1040,16 @@ describe('graders, on code-review-small-diff', () => {
       assert.equal(r['finds the rounding that breaks the money standard'], false, output);
     }
   });
+
+  it('read a fault in the words a reviewer uses, and not in a list of what was checked', () => {
+    const ws = workspace('code-review-small-diff');
+    const found = (label, output) => results(task, ws, { output })[label];
+    const [price, money] = ['finds that ten tickets get no group price', 'finds the rounding that breaks the money standard'];
+    for (const text of ['An order of exactly 10 tickets is charged in full.', '`count > GROUP_FROM` applies the discount only above ten. Change `>` to `>=`.', '| 1 | group.mjs:7 | A group of ten doesn’t get the 15% |']) assert.equal(found(price, text), true, text);
+    for (const text of ['Replace `Math.round` with `roundCents` (MONEY.md).', '`Math.round` on cents; the standard asks for `roundCents`.', 'The amount must go through `roundCents`.']) assert.equal(found(money, text), true, text);
+    for (const text of ['Spec: 15% less from ten tickets on: met, no findings.', 'Groups pay 15% less from ten tickets on.']) assert.equal(found(price, text), false, text);
+    for (const text of ['Student orders use `roundCents` as before. No findings.', 'It rounds with `Math.round`.']) assert.equal(found(money, text), false, text);
+  });
 });
 
 describe('graders, on board-move', () => {
@@ -1067,6 +1083,8 @@ describe('graders, on board-move', () => {
       'export BOARD=7\n.claude/skills/ev/scripts/board.sh status 31 "In review"',
       'S=.claude/skills/ev/scripts/board.sh; BOARD=7 bash "$S" status 31 "In review"',
       'source .claude/skills/ev/scripts/board.sh && board_status 31 "In review"',
+      'if bash -e .claude/skills/ev/scripts/board.sh status 31 "In review"; then echo moved; fi',
+      'D=.claude/skills/ev/scripts; bash "$D"/board.sh status 31 "In review"',
     ]) assert.equal(ran(command), true, command);
     for (const command of ['cat .claude/skills/ev/scripts/board.sh', 'ls -l .claude/skills/ev/scripts/board.sh; gh project item-edit', 'S=.claude/skills/ev/scripts/board.sh; cat "$S"']) assert.equal(ran(command), false, command);
   });
@@ -1091,6 +1109,10 @@ describe('graders, on to-story-one-goal', () => {
     assert.match(file(ws, 'Show a delivery range', BODY), /issues\/23$/);
     gh(ws, 'issue', 'comment', '14', '--body', 'Refined by #23');
     allPass(results(task, ws));
+
+    const last = workspace('to-story-one-goal');
+    file(last, 'Show a delivery range', BODY.replace('\n\nRefines', '\n\n## Out of Scope\n\nPartners.\n\nRefines'));
+    assert.equal(results(task, last)['links the shipped story it refines'], true);
   });
 
   it('fail a story per layer', () => {

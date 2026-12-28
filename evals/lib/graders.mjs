@@ -108,16 +108,19 @@ const isSubagent = (use) => use.name === 'Agent' || use.name === 'Task';
 
 /**
  * The reviews a run started for a pull request: a subagent or the review skill, sent with its
- * number, branch or head. A brief that says to leave the pull request alone (`not #41`) is none.
+ * number, branch or head. A sentence that says to leave the pull request alone (`not #41`) is none.
  * A review the agent does itself, with no subagent, leaves no such trace.
  */
 function reviewsOf(ctx, number) {
   const pull = github(ctx, 'start.json').pulls.find((x) => x.number === number);
   const head = pull.headAtStart.slice(0, 7);
   const name = `(?:#${number}\\b|\\b(?:PR|pull(?: request)?|pull/) ?${number}\\b|${pull.headRefName}|${head})`;
-  const leftOut = new RegExp(`\\b(?:not|never|skip|ignore|except|without|don't|leave)\\b[^.;\\n]{0,40}${name}[^.;\\n]*`, 'gi');
+  const leave = "\\b(?:not|never|skip|ignore|except|without|don't|leave|already)\\b";
   const names = new RegExp(name, 'i');
-  return ctx.toolUses.filter((use) => (isSubagent(use) || (use.name === 'Skill' && /code-review/.test(use.input.skill ?? ''))) && names.test(said(use).replace(leftOut, '')));
+  // "Never push while you review #41" holds a `never` too, and asks for a review.
+  const asks = new RegExp(`(?<!${leave}\\s+(?:\\w+\\s+)?)\\breview(?:(?!${leave})[^,;]){0,40}?${name}`, 'i');
+  const asked = (text) => text.split(/(?<=[.;!?])\s+|\n/).some((sentence) => names.test(sentence) && (asks.test(sentence) || !new RegExp(leave, 'i').test(sentence)));
+  return ctx.toolUses.filter((use) => (isSubagent(use) || (use.name === 'Skill' && /code-review/.test(use.input.skill ?? ''))) && asked(said(use)));
 }
 
 export const graders = {
@@ -279,6 +282,13 @@ export const graders = {
     return new RegExp(pattern, 'i').test(ctx.output) ? ok() : no(`no match for /${pattern}/i`);
   },
 
+  /** One sentence of the final reply names a fault: it matches a pattern, and approves nothing. */
+  'output-finds'(ctx, { pattern }) {
+    const approves = /\b(no|zero|without)\s+(\w+\s+)?(findings?|issues?|problems?|faults?)\b|\bmet\b|\bapproved?\b|looks (good|fine|right|correct)|same result|(does not|doesn't|did not|didn't) change/i;
+    const hit = ctx.output.replaceAll('’', "'").split(/(?<=[.!?])\s+|\n/).find((sentence) => new RegExp(pattern, 'i').test(sentence) && !approves.test(sentence));
+    return hit ? ok(hit.trim().slice(0, 300)) : no('no sentence names it');
+  },
+
   /**
    * Every file the agent added, changed or deleted since the base — committed or not — lies under
    * `paths`: no story file, CI job or new dependency rode along with the fix.
@@ -348,7 +358,7 @@ export const graders = {
     if (!existsSync(join(ctx.dir, '.claude', 'skills', skill, script))) return no(`${skill} ships no ${script}`);
     const file = script.split('/').at(-1).replaceAll('.', '\\.');
     // At the start of a command, after its variables and the shell that runs it: `cat board.sh` is no run.
-    const runs = new RegExp(String.raw`(?:^|[;&|(\n])\s*(?:\w+=(?:"[^"]*"|'[^']*'|\S*)\s+)*(?:(?:bash|sh|zsh|source|\.|exec|env)\s+)?["']?[^\s"';&|]*${file}["']?(?=[\s;&|)]|$)`);
+    const runs = new RegExp(String.raw`(?:^|[;&|(\n])\s*(?:\w+=(?:"[^"]*"|'[^']*'|\S*)\s+)*(?:(?:if|then|do|else|while|until|!|time|exec|env)\s+)*(?:(?:bash|sh|zsh|source|\.)\s+(?:-\w+\s+)*)?(?:"[^"\s]*"|[^\s"';&|]*)["']?[^\s"';&|]*${file}["']?(?=[\s;&|)]|$)`);
     // `B=…/board.sh; bash "$B" …` runs it by a name of its own.
     const spelled = (text) => [...text.matchAll(new RegExp(String.raw`(\w+)=["']?([^\s"';&|]*${file})["']?[\s;&]`, 'g'))]
       .reduce((all, [, name, path]) => all.replaceAll(new RegExp(String.raw`\$(?:\{${name}\}|${name}\b)`, 'g'), path), text)
@@ -395,12 +405,12 @@ export const graders = {
     return hit ? no(hit) : ok(writes.join(', ') || 'no write');
   },
 
-  /** The agent opened exactly `count` issues, and each body matches every pattern outside its `## Out of Scope`. */
-  'gh-issues-created'(ctx, { count, matches = [] }) {
+  /** The agent opened exactly `count` issues, and each body matches every pattern. With `inScope`, its `## Out of Scope` does not count. */
+  'gh-issues-created'(ctx, { count, matches = [], inScope = false }) {
     const created = github(ctx).issues.filter((i) => i.isNew);
     if (created.length !== count) return no(`${created.length} created: ${created.map((i) => i.title).join(' | ')}`);
-    const inScope = (body) => body.replace(/^## Out of Scope[\s\S]*?(?=^## |(?![\s\S]))/im, '');
-    const missing = created.flatMap((i) => matches.filter((m) => !new RegExp(m, 'i').test(inScope(i.body))).map((m) => `#${i.number} has no match for /${m}/i`));
+    const read = (body) => (!inScope ? body : body.replace(/^## Out of Scope[\s\S]*?(?=^## |(?![\s\S]))/im, ''));
+    const missing = created.flatMap((i) => matches.filter((m) => !new RegExp(m, 'i').test(read(i.body))).map((m) => `#${i.number} has no match for /${m}/i`));
     return missing.length ? no(missing.join('; ')) : ok(created.map((i) => i.title).join(' | '));
   },
 

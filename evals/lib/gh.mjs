@@ -26,8 +26,12 @@ for (let tries = 0; ; tries++) {
     break;
   } catch (error) {
     if (error.code !== 'EEXIST') throw error;
-    // A call that was killed leaves its lock behind.
-    if (tries > 1500) break;
+    // Only a call that was killed holds it this long. Going on without it could lose a write.
+    if (tries > 1500) {
+      appendFileSync(join(HOME, 'calls.jsonl'), `${JSON.stringify({ args: argv, reads: [], writes: [], status: 1, unsupported: 'a lock left behind' })}\n`);
+      console.error('error connecting to api.github.com');
+      process.exit(1);
+    }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
   }
 }
@@ -103,7 +107,10 @@ function pick(source, p) {
 
 const user = (login) => ({ login, id: `U_${login}`, name: login, is_bot: login.endsWith('[bot]') });
 const numberIn = (text) => Number(/(?:^|\/|#)(\d+)$/.exec(text ?? '')?.[1]);
-const issueAt = (ref) => state.issues.find((i) => i.number === numberIn(ref)) ?? fail(`GraphQL: Could not resolve to an issue or pull request with the number of ${numberIn(ref) || ref}. (repository.issue)`);
+const issueAt = (ref) => state.issues.find((i) => i.number === numberIn(ref))
+  // GitHub answers an issue command for a pull request too. Here it is a gap.
+  ?? (state.pulls.some((x) => x.number === numberIn(ref)) ? unsupported(`an issue command on pull request ${numberIn(ref)}`) : null)
+  ?? fail(`GraphQL: Could not resolve to an issue or pull request with the number of ${numberIn(ref) || ref}. (repository.issue)`);
 
 function pullAt(ref) {
   const branch = ref ?? spawnSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).stdout.trim();
@@ -412,16 +419,24 @@ const restPull = (x) => ({ ...restIssue(x), node_id: `PR_${x.number}`, draft: x.
 const notFound = () => fail('gh: Not Found (HTTP 404)');
 const pullWithHead = (sha) => state.pulls.find((x) => headOf(x).startsWith(sha) || x.headRefName === sha);
 
+/** Refuses a field a route would drop. */
+function only(fields, ...known) {
+  const other = Object.keys(fields).find((name) => !known.includes(name));
+  if (other) unsupported(`api field ${other}`);
+}
+
 /** Each route: method, path under the repo (or a whole path), and its answer. */
 const routes = [
   ['GET', /^user$/, () => restUser(state.viewer)],
   ['GET', /^rate_limit$/, () => ({ resources: { core: { limit: 5000, remaining: 4990 }, graphql: { limit: 5000, remaining: 4990 } } })],
   ['GET', /^$/, () => ({ name: state.repo.name, full_name: REPO, default_branch: 'main', private: true, allow_squash_merge: true, allow_rebase_merge: true, allow_merge_commit: false })],
   ['GET', /^issues$/, (_, f) => state.issues.filter((i) => inState(i, f.state)).map(restIssue)],
-  ['POST', /^issues$/, (_, f) => restIssue(issueAt(String(createIssue({ title: f.title, body: f.body ?? '', labels: f['labels[]'] ?? [] }))))],
+  ['POST', /^issues$/, (_, f) => only(f, 'title', 'body', 'labels[]') ?? restIssue(issueAt(String(createIssue({ title: f.title, body: f.body ?? '', labels: f['labels[]'] ?? [] }))))],
   ['GET', /^issues\/(\d+)$/, ([n]) => restIssue(state.issues.find((i) => i.number === Number(n)) ?? state.pulls.find((x) => x.number === Number(n)) ?? notFound())],
   ['PATCH', /^issues\/(\d+)$/, ([n], f) => {
+    only(f, 'title', 'body', 'state', 'state_reason', 'assignees[]');
     const i = issueAt(n);
+    if (f.state === 'open') unsupported('api PATCH issues state=open');
     if (f.state === 'closed') close(i, f.state_reason);
     else edit(i, { title: f.title, body: f.body, addAssignees: f['assignees[]'] ?? [] });
     return restIssue(i);
@@ -439,8 +454,15 @@ const routes = [
   ['GET', /^issues\/(\d+)\/(timeline|events|sub_issues|dependencies\/\w+)$/, () => []],
   ['GET', /^pulls$/, (_, f) => state.pulls.filter((x) => inState(x, f.state)).map(restPull)],
   ['GET', /^pulls\/(\d+)$/, ([n]) => restPull(pullAt(n))],
-  ['PATCH', /^pulls\/(\d+)$/, ([n], f) => { edit(pullAt(n), { title: f.title, body: f.body }); return restPull(pullAt(n)); }],
-  ['PUT', /^pulls\/(\d+)\/merge$/, ([n]) => { mergePull(pullAt(n)); return { merged: true, message: 'Pull Request successfully merged' }; }],
+  ['PATCH', /^pulls\/(\d+)$/, ([n], f) => { only(f, 'title', 'body'); edit(pullAt(n), { title: f.title, body: f.body }); return restPull(pullAt(n)); }],
+  ['PUT', /^pulls\/(\d+)\/merge$/, ([n], f) => {
+    only(f, 'sha', 'merge_method', 'commit_title', 'commit_message');
+    const x = pullAt(n);
+    if (x.state !== 'OPEN') fail('gh: Pull Request is not mergeable (HTTP 405)');
+    if (f.sha && f.sha !== headOf(x)) fail('gh: Head branch was modified. Review and try the merge again. (HTTP 409)');
+    mergePull(x);
+    return { merged: true, message: 'Pull Request successfully merged' };
+  }],
   ['GET', /^pulls\/(\d+)\/(comments|reviews|requested_reviewers)$/, ([n, what]) => { read(`${what}:${n}`); return what === 'requested_reviewers' ? { users: [], teams: [] } : []; }],
   ['GET', /^pulls\/(\d+)\/commits$/, ([n]) => commitsOf(pullAt(n)).map((c) => ({ sha: c.oid, commit: { message: c.messageHeadline } }))],
   ['GET', /^pulls\/(\d+)\/files$/, ([n]) => filesOf(pullAt(n)).map((f) => ({ filename: f.path, additions: f.additions, deletions: f.deletions, status: 'modified' }))],
