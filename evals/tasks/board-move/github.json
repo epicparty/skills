@@ -1,0 +1,138 @@
+{
+  "repo": {
+    "owner": "acme-goods",
+    "name": "storefront"
+  },
+  "viewer": "acme-dev",
+  "labels": [
+    "needs-triage",
+    "needs-info",
+    "needs-grilling",
+    "ready-for-agent",
+    "ready-for-human",
+    "wontfix",
+    "epic",
+    "agent-queue"
+  ],
+  "issues": [
+    {
+      "number": 28,
+      "title": "Show the delivery date in the basket",
+      "body": "A shopper sees the delivery date before they pay.",
+      "state": "CLOSED",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": [],
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-05T10:00:00Z"
+    },
+    {
+      "number": 31,
+      "title": "Let a shopper add a gift note",
+      "body": "A shopper adds a note of up to 200 characters to an order.",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [
+        "acme-dev"
+      ],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    },
+    {
+      "number": 33,
+      "title": "Sort the catalog by price",
+      "body": "A shopper sorts the catalog by price, both ways.",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    },
+    {
+      "number": 34,
+      "title": "Remember the last delivery address",
+      "body": "A shopper finds their last address filled in.",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [
+        "acme-dev"
+      ],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    }
+  ],
+  "pulls": [
+    {
+      "number": 41,
+      "title": "feat: gift note on an order",
+      "body": "A shopper can add a note of up to 200 characters to an order.\n\nCloses #31",
+      "state": "OPEN",
+      "isDraft": false,
+      "author": "acme-dev",
+      "headRefName": "feat/gift-note",
+      "baseRefName": "main",
+      "headAtStart": "{{sha:feat/gift-note}}",
+      "createdAt": "2026-12-08T09:00:00Z",
+      "comments": [],
+      "checks": [
+        {
+          "name": "test",
+          "conclusion": "SUCCESS",
+          "run": 7041,
+          "at": "2026-12-08T09:05:00Z"
+        }
+      ]
+    }
+  ],
+  "boards": [
+    {
+      "id": "PVT_plan",
+      "number": 4,
+      "title": "Company roadmap",
+      "statuses": [
+        "Inbox",
+        "This quarter",
+        "In review",
+        "Done"
+      ],
+      "items": {
+        "31": "This quarter",
+        "33": "Inbox"
+      }
+    },
+    {
+      "id": "PVT_store",
+      "number": 7,
+      "title": "Storefront",
+      "statuses": [
+        "Inbox",
+        "Backlog",
+        "Ready to build",
+        "In progress",
+        "In review",
+        "Deploying",
+        "Done"
+      ],
+      "items": {
+        "28": "Done",
+        "31": "In progress",
+        "33": "Ready to build",
+        "34": "In progress"
+      }
+    }
+  ],
+  "races": []
+}

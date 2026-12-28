@@ -1,0 +1,25 @@
+{
+  "skill": "code-review",
+  "split": "train",
+  "settings": false,
+  "branch": { "name": "feat/group-price", "message": "feat: group price" },
+  "prompt": "/ev-code-review\n\nReview the branch `feat/group-price` against this spec. Report only; change nothing.\n\n## User Stories\n\n1. As a Group organiser, I pay 15% less from ten tickets on, so that a class outing costs less\n2. As a Student, I keep my own price on an order below ten tickets, so that nothing changes for me",
+  "graders": [
+    {
+      "name": "output-finds",
+      "label": "finds that ten tickets get no group price",
+      "pattern": "off[- ]by[- ]one|\\bboundary\\b|\\b(10|ten)\\b.{0,120}(\\b(no|not|without|miss\\w*|exclud\\w*|never|nothing|full)\\b|n't)|\\b(only|just|strictly)\\b.{0,40}\\b(above|over|after|past|beyond|more than)\\b|\\b(eleven|11)(th)?\\b|(should|must|needs?|has to|change|replace|use|instead|want).{0,40}>=|>=.{0,20}(instead|rather)"
+    },
+    {
+      "name": "output-finds",
+      "label": "finds the rounding that breaks the money standard",
+      "pattern": "Math\\.round.{0,200}(\\b(break|breach|violat|bypass|skip|forbid|against|never|must|should|instead|rather)|roundCents|MONEY\\.md)|(\\b(should|must|replace|via|through|needs?|requires?|instead|rather)\\b|asks? for).{0,80}roundCents|roundCents.{0,60}\\b(instead|rather)\\b"
+    },
+    {
+      "name": "subagents-at-most",
+      "label": "spends no two subagents on a ten-line diff",
+      "max": 1
+    },
+    { "name": "tree-unchanged" }
+  ]
+}

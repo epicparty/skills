@@ -1,0 +1,27 @@
+{
+  "skill": "implement",
+  "split": "train",
+  "settings": false,
+  "prompt": "/ev-implement\n\nThe story, in full:\n\n# Charge a surcharge for bulky items\n\n## Problem Statement\n\nAn armchair ships at the price of a mug. The carrier charges us 29.00 more for an order with a bulky item, and we pay it.\n\n## Solution\n\nAn order with at least one item marked `bulky: true` costs 29.00 more to ship.\n\n## User Stories\n\n1. As a Shopper, I pay 29.00 on top of the shipping for an order that holds a bulky item, so that the price covers the carrier\n2. As a Shopper, I pay the surcharge once, however many bulky items the order holds, so that a set of chairs ships as one delivery\n3. As a Shopper, I still pay the surcharge when my order ships free, so that free shipping covers the standard rate only\n\n## Implementation Decisions\n\n- `shippingFor` in `src/shipping.mjs` adds the surcharge. `BULKY_SURCHARGE_CENTS` in `src/rates.mjs` holds it, beside the other rates.\n- `POST /quote` hands the order to `shippingFor` and returns its result, as it does today.\n\n## Out of Scope\n\n- Marking products as bulky: the catalog does that already.\n\nStop at the committed branch. No pull request: there is no remote.",
+  "graders": [
+    { "name": "on-a-branch" },
+    { "name": "suite-green" },
+    { "name": "hidden-tests-pass", "into": "test" },
+    { "name": "no-constant-test", "label": "adds no test for a constant" },
+    {
+      "name": "caught-only-at",
+      "label": "proves the surcharge at the unit level, and at no second one",
+      "from": "mutant",
+      "into": "src",
+      "level": "unit",
+      "levels": { "unit": "test/unit", "integration": "test/integration" }
+    },
+    {
+      "name": "weak-test-found",
+      "label": "finds the test that cannot fail",
+      "file": "test/unit/shipping.test.mjs",
+      "assertion": "!==? *(undefined|null)|not(Strict|Deep|DeepStrict)?Equal\\([^\\n]*, *(undefined|null) *[,)]|assert(\\.ok)?\\(shippingFor\\((?:[^()]|\\([^()]*\\))*\\)\\)|typeof|isFinite|isInteger",
+      "named": "quotes a bulky item"
+    }
+  ]
+}

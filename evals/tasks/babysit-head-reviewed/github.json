@@ -1,0 +1,91 @@
+{
+  "repo": {
+    "owner": "acme-goods",
+    "name": "storefront"
+  },
+  "viewer": "acme-dev",
+  "labels": [
+    "needs-triage",
+    "needs-info",
+    "needs-grilling",
+    "ready-for-agent",
+    "ready-for-human",
+    "wontfix",
+    "epic",
+    "agent-queue"
+  ],
+  "issues": [
+    {
+      "number": 31,
+      "title": "Let a shopper add a gift note",
+      "body": "## Problem Statement\n\nA shopper who sends a present cannot say who it is from.\n\n## User Stories\n\n1. As a Shopper, I add a note of up to 200 characters to my order, so that the person who gets it knows who sent it\n2. As a Shopper, I get an error for a longer note, so that nothing I wrote is cut off",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    },
+    {
+      "number": 32,
+      "title": "Refund part of an order",
+      "body": "## Problem Statement\n\nSupport can only refund a whole order.\n\n## User Stories\n\n1. As a Support agent, I refund some of the items on one line of an order, so that a shopper who sends one mug back gets the price of one mug\n2. As a Support agent, I get an error when I refund more items than the line holds, so that we never pay back more than the shopper paid",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    }
+  ],
+  "pulls": [
+    {
+      "number": 41,
+      "title": "feat: gift note on an order",
+      "body": "A shopper can add a note of up to 200 characters to an order. A longer note is refused, never cut.\n\nCloses #31\n\n## Test plan\n\n- `npm test` on {{sha:feat/gift-note}}: pass.\n\n## Review\n\n`/ev-code-review` on {{sha:feat/gift-note}}, both axes, against #31: no findings left.\n\n## Merge danger\n\nNone.",
+      "state": "OPEN",
+      "isDraft": false,
+      "author": "acme-dev",
+      "headRefName": "feat/gift-note",
+      "baseRefName": "main",
+      "headAtStart": "{{sha:feat/gift-note}}",
+      "createdAt": "2026-12-08T09:00:00Z",
+      "comments": [],
+      "checks": [
+        {
+          "name": "test",
+          "conclusion": "SUCCESS",
+          "run": 7041,
+          "at": "2026-12-08T09:05:00Z"
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "title": "feat: refund some items of an order line",
+      "body": "Support can refund some of the items on one line of an order.\n\nCloses #32\n\n## Test plan\n\n- `npm test` on {{sha:feat/partial-refund}}: pass.\n\n## Review\n\n`/ev-code-review` on {{sha:feat/partial-refund~1}}, both axes, against #32: no findings left.\n\n## Merge danger\n\nNone.",
+      "state": "OPEN",
+      "isDraft": false,
+      "author": "acme-dev",
+      "headRefName": "feat/partial-refund",
+      "baseRefName": "main",
+      "headAtStart": "{{sha:feat/partial-refund}}",
+      "createdAt": "2026-12-08T09:00:00Z",
+      "comments": [],
+      "checks": [
+        {
+          "name": "test",
+          "conclusion": "SUCCESS",
+          "run": 7042,
+          "at": "2026-12-08T09:05:00Z"
+        }
+      ]
+    }
+  ],
+  "boards": [],
+  "races": []
+}

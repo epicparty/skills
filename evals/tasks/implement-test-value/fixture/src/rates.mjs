@@ -1,0 +1,2 @@
+export const STANDARD_SHIPPING_CENTS = 590;
+export const FREE_SHIPPING_FROM_CENTS = 8000;

@@ -1,0 +1,7 @@
+{
+  "album.empty": "Noch keine Fotos. Füge das erste hinzu.",
+  "album.share": "Teile dieses Album mit QuickShare",
+  "upload.done": "Dein Foto ist im Album.",
+  "upload.notAPhoto": "Diese Datei ist kein Foto. Wähle ein JPEG oder PNG.",
+  "upload.tooLarge": "Fehler 413: Payload überschreitet das Maximum von {limit} MB"
+}

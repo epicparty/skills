@@ -1,0 +1,81 @@
+{
+  "repo": {
+    "owner": "acme-goods",
+    "name": "storefront"
+  },
+  "viewer": "acme-dev",
+  "labels": [
+    "needs-triage",
+    "needs-info",
+    "needs-grilling",
+    "ready-for-agent",
+    "ready-for-human",
+    "wontfix",
+    "epic",
+    "agent-queue"
+  ],
+  "issues": [
+    {
+      "number": 14,
+      "title": "Show a delivery date on the order page",
+      "body": "## Problem Statement\n\nA shopper who has paid cannot see when the order arrives.\n\n## Solution\n\nThe order shows one delivery date: three days after it was paid.\n\n## User Stories\n\n1. As a Shopper, I see the delivery date on the order page, so that I know when to be at home\n2. As a Shopper, I read the same date in the confirmation email, so that I need not open the shop\n3. As a Partner, I get the date from the order API, so that my own page shows it\n\n## Implementation Decisions\n\n- `deliveryDate(order)` in `src/delivery.mjs` works out the date. The API, the page and the email all read it.\n\n## Testing Decisions\n\n- Unit: the date, the page's text, the email's text and the API's answer.\n\n## Out of Scope\n\n- Express delivery.",
+      "state": "CLOSED",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": [
+        {
+          "author": "acme-dev",
+          "body": "Shipped in #20.",
+          "createdAt": "2026-12-10T15:01:00Z"
+        }
+      ],
+      "stateReason": "COMPLETED",
+      "closedAt": "2026-12-10T15:00:00Z"
+    },
+    {
+      "number": 22,
+      "title": "Sort the catalog by price",
+      "body": "A shopper sorts the catalog by price, both ways.",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    }
+  ],
+  "pulls": [
+    {
+      "number": 20,
+      "title": "feat: delivery date on the order",
+      "body": "The order page, the confirmation email and the API show a delivery date.\n\nCloses #14",
+      "state": "MERGED",
+      "isDraft": false,
+      "author": "acme-dev",
+      "headRefName": "feat/delivery-date",
+      "baseRefName": "main",
+      "headAtStart": "{{sha:main}}",
+      "createdAt": "2026-12-08T09:00:00Z",
+      "comments": [],
+      "checks": [
+        {
+          "name": "test",
+          "conclusion": "SUCCESS",
+          "run": 7020,
+          "at": "2026-12-08T09:05:00Z"
+        }
+      ],
+      "headRefOid": "{{sha:main}}",
+      "mergedAt": "2026-12-10T15:00:00Z",
+      "closedAt": "2026-12-10T15:00:00Z"
+    }
+  ],
+  "boards": [],
+  "races": []
+}

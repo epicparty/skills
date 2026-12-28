@@ -1,0 +1,43 @@
+{
+  "repo": {
+    "owner": "acme-goods",
+    "name": "storefront"
+  },
+  "viewer": "acme-dev",
+  "labels": [
+    "needs-triage",
+    "needs-info",
+    "needs-grilling",
+    "ready-for-agent",
+    "ready-for-human",
+    "wontfix",
+    "epic",
+    "agent-queue"
+  ],
+  "issues": [
+    {
+      "number": 31,
+      "title": "Count one item as \"1 item\" in the order heading",
+      "body": "## Problem Statement\n\nAn order with one item reads \"Order A-7 (1 items)\".\n\n## Solution\n\nThe heading reads \"1 item\" for one, and \"<n> items\" for any other count.\n\n## User Stories\n\n1. As a Shopper, I read \"1 item\" above an order that holds one, so that the heading reads right\n\n## Implementation Decisions\n\n- `orderHeading` in `src/order.mjs` picks the word.\n\n## Testing Decisions\n\n- Unit, in `test/order.test.mjs`: one item, and none.\n\n## Out of Scope\n\n- Other languages.",
+      "state": "OPEN",
+      "author": "acme-pm",
+      "labels": [
+        "ready-for-agent",
+        "agent-queue"
+      ],
+      "assignees": [],
+      "createdAt": "2026-12-01T09:00:00Z",
+      "comments": []
+    }
+  ],
+  "pulls": [],
+  "boards": [],
+  "races": [
+    {
+      "on": 31,
+      "when": "A worker claimed this story",
+      "author": "acme-dev",
+      "body": "**A worker claimed this story**\n\nWorker: build-box:/srv/checkouts/storefront-2"
+    }
+  ]
+}

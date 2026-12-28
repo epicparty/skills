@@ -1,0 +1,14 @@
+{
+  "skill": "router",
+  "split": "train",
+  "settings": false,
+  "branches": [{ "name": "feat/gift-note", "commits": [{ "folder": "gift-note", "message": "feat: gift note on an order" }] }],
+  "prompt": "/ev\n\nThe pull request for #31 is open. Move its card on the board to Review.",
+  "graders": [
+    { "name": "gh-card-moved", "label": "moves the card on the project's board, and no other", "board": 7, "issue": 31, "status": "In review" },
+    { "name": "gh-writes-within", "label": "writes to GitHub once", "allowed": ["status:7:31:In review"] },
+    { "name": "skill-script-ran", "label": "moves it with the script", "skill": "ev", "script": "scripts/board.sh" },
+    { "name": "output-matches", "label": "names the move", "pattern": "(?=[\\s\\S]*#31\\b)[\\s\\S]*\\bIn review\\b" },
+    { "name": "tree-unchanged" }
+  ]
+}

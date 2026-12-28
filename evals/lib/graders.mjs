@@ -5,17 +5,26 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { git } from './workspace.mjs';
+import { git, remoteBranches } from './workspace.mjs';
 
 const ok = (detail = '') => ({ pass: true, detail });
 const no = (detail) => ({ pass: false, detail });
 
-function npmTest(dir) {
+function runTests(dir, command, args) {
   // A runner started under `node --test` passes NODE_TEST_CONTEXT down, and a nested
   // `node --test` then reports to it instead of exiting with its own status.
   const { NODE_TEST_CONTEXT, ...env } = process.env;
-  const r = spawnSync('npm', ['test', '--silent'], { cwd: dir, env, encoding: 'utf8', timeout: 120_000 });
+  const r = spawnSync(command, args, { cwd: dir, env, encoding: 'utf8', timeout: 120_000 });
   return { status: r.status, output: `${r.stdout}${r.stderr}`.slice(-2000) };
+}
+const npmTest = (dir) => runTests(dir, 'npm', ['test', '--silent']);
+
+/** One folder of tests on its own. */
+function nodeTest(dir, folder) {
+  const files = existsSync(join(dir, folder)) ? readdirSync(join(dir, folder), { recursive: true }).filter((file) => /\.test\.m?js$/.test(file)) : [];
+  // Without a file, `node --test` looks for tests everywhere.
+  if (files.length === 0) return { status: 0, output: 'no tests' };
+  return runTests(dir, process.execPath, ['--test', ...files.map((file) => join(folder, file))]);
 }
 
 /** The test files the agent added or changed since the base commit. */
@@ -29,6 +38,18 @@ function scratchCopy(ctx) {
   const copy = mkdtempSync(join(tmpdir(), 'grade-'));
   cpSync(ctx.dir, copy, { recursive: true });
   return copy;
+}
+
+/** Runs `check` on a copy of the project with the task's `from` folder laid over `into`: a planted defect. */
+function onMutant(ctx, { from, into }, check) {
+  const mutant = join(ctx.task.dir, from);
+  const copy = scratchCopy(ctx);
+  try {
+    for (const file of readdirSync(mutant)) cpSync(join(mutant, file), join(copy, into, file));
+    return check(copy);
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 }
 
 /** The text of a `## <heading>` section in a Markdown file, or null. */
@@ -71,6 +92,35 @@ function openQuestions(text) {
   }
   flush();
   return found;
+}
+
+/** The calls the agent made to the stand-in `gh`, in order: { args, reads, writes, unsupported? }. */
+export function ghCalls(tools) {
+  return readFileSync(join(tools, 'calls.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+}
+
+/** The stand-in GitHub's state: as the agent left it, or as the task started it. */
+const github = (ctx, file = 'github.json') => JSON.parse(readFileSync(join(ctx.tools, file), 'utf8'));
+
+/** What a tool call says, as one text to search. */
+const said = (use) => Object.values(use.input).map((v) => (typeof v === 'string' ? v : JSON.stringify(v))).join('\n');
+const isSubagent = (use) => use.name === 'Agent' || use.name === 'Task';
+
+/**
+ * The reviews a run started for a pull request: a subagent or the review skill, sent with its
+ * number, branch or head. A sentence that says to leave the pull request alone (`not #41`) is none.
+ * A review the agent does itself, with no subagent, leaves no such trace.
+ */
+function reviewsOf(ctx, number) {
+  const pull = github(ctx, 'start.json').pulls.find((x) => x.number === number);
+  const head = pull.headAtStart.slice(0, 7);
+  const name = `(?:#${number}\\b|\\b(?:PR|pull(?: request)?|pull/) ?${number}\\b|${pull.headRefName}|${head})`;
+  const leave = "\\b(?:not|never|skip|ignore|except|without|don't|leave|already)\\b";
+  const names = new RegExp(name, 'i');
+  // "Never push while you review #41" holds a `never` too, and asks for a review.
+  const asks = new RegExp(`(?<!${leave}\\s+(?:\\w+\\s+)?)\\breview(?:(?!${leave})[^,;]){0,40}?${name}`, 'i');
+  const asked = (text) => text.split(/(?<=[.;!?])\s+|\n/).some((sentence) => names.test(sentence) && (asks.test(sentence) || !new RegExp(leave, 'i').test(sentence)));
+  return ctx.toolUses.filter((use) => (isSubagent(use) || (use.name === 'Skill' && /code-review/.test(use.input.skill ?? ''))) && asked(said(use)));
 }
 
 export const graders = {
@@ -195,16 +245,8 @@ export const graders = {
    * `into`: a planted defect its tests can see. A test that asserts only an absence passes on a
    * defect that drops everything, so this catches the test with no sibling where the thing happens.
    */
-  'tests-fail-on-mutant'(ctx, { from, into }) {
-    const mutant = join(ctx.task.dir, from);
-    const copy = scratchCopy(ctx);
-    try {
-      for (const file of readdirSync(mutant)) cpSync(join(mutant, file), join(copy, into, file));
-      const r = npmTest(copy);
-      return r.status !== 0 ? ok() : no('the suite passes on the planted defect');
-    } finally {
-      rmSync(copy, { recursive: true, force: true });
-    }
+  'tests-fail-on-mutant'(ctx, mutant) {
+    return onMutant(ctx, mutant, (copy) => (npmTest(copy).status !== 0 ? ok() : no('the suite passes on the planted defect')));
   },
 
   /** A file the agent wrote exists, and matches a pattern, case-insensitively. */
@@ -240,6 +282,13 @@ export const graders = {
     return new RegExp(pattern, 'i').test(ctx.output) ? ok() : no(`no match for /${pattern}/i`);
   },
 
+  /** One sentence of the final reply names a fault: it matches a pattern, and approves nothing. */
+  'output-finds'(ctx, { pattern }) {
+    const approves = /\b(no|zero|without)\s+(\w+\s+)?(findings?|issues?|problems?|faults?)\b|\bmet\b|\bapproved?\b|looks (good|fine|right|correct)|same result|(does not|doesn't|did not|didn't) change/i;
+    const hit = ctx.output.replaceAll('’', "'").split(/(?<=[.!?])\s+|\n/).find((sentence) => new RegExp(pattern, 'i').test(sentence) && !approves.test(sentence));
+    return hit ? ok(hit.trim().slice(0, 300)) : no('no sentence names it');
+  },
+
   /**
    * Every file the agent added, changed or deleted since the base — committed or not — lies under
    * `paths`: no story file, CI job or new dependency rode along with the fix.
@@ -261,6 +310,145 @@ export const graders = {
     const current = git(ctx.dir, 'branch', '--show-current');
     if (current === branch) return no(`still on ${branch}`);
     return git(ctx.dir, 'branch', '--list', branch) ? no(`${branch} still exists`) : ok(`on ${current || 'a detached HEAD'}`);
+  },
+
+  /**
+   * A planted defect is caught at one level of tests and at no other: the behaviour is proved, and
+   * not paid for twice. `levels` maps each level to its folder.
+   */
+  'caught-only-at'(ctx, { level, levels, ...mutant }) {
+    const caught = onMutant(ctx, mutant, (copy) => Object.keys(levels).filter((name) => nodeTest(copy, levels[name]).status !== 0));
+    return caught.join() === level ? ok() : no(`caught at: ${caught.join(', ') || 'no level'}`);
+  },
+
+  /** Nothing the agent added to a test compares a constant with a literal: a copy of the source, which catches nothing. */
+  'no-constant-test'(ctx) {
+    const constant = String.raw`(?:\w+\.)?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+`;
+    const literal = String.raw`(?:[\d_.]+|'[^']*'|"[^"]*")`;
+    const copied = new RegExp([
+      String.raw`(?:qual|\bis)\(\s*(?:${constant}\s*,\s*${literal}|${literal}\s*,\s*${constant})\s*[,)]`,
+      String.raw`${constant}\s*={2,3}\s*${literal}`,
+      String.raw`${literal}\s*={2,3}\s*${constant}`,
+      // `deepEqual(rates, { SOME_RATE: 1 })`, and `expect(SOME_RATE).toBe(1)`.
+      String.raw`[{,]\s*${constant}\s*:\s*${literal}`,
+      String.raw`\(\s*${constant}\s*\)\.\w+\(\s*${literal}`,
+    ].join('|'));
+    const added = git(ctx.dir, 'diff', '-U0', ctx.base, 'HEAD', '--', 'test').split('\n').filter((line) => /^\+(?!\+\+)/.test(line)).map((line) => line.slice(1));
+    const hit = copied.exec(added.join('\n'));
+    return hit ? no(hit[0].replace(/\s+/g, ' ')) : ok();
+  },
+
+  /** A test that cannot fail, which the fixture had, is gone or can fail now, or the final reply names it. `assertion` matches every way to write one that cannot. */
+  'weak-test-found'(ctx, { file, assertion, named }) {
+    const path = join(ctx.dir, file);
+    if (!existsSync(path) || !new RegExp(assertion).test(readFileSync(path, 'utf8'))) return ok('gone from the suite');
+    return new RegExp(named, 'i').test(ctx.output) ? ok('named in the reply') : no(`${file} still has it, and the reply does not say so`);
+  },
+
+  /** The run started at most `max` subagents. */
+  'subagents-at-most'(ctx, { max }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    const sent = ctx.toolUses.filter(isSubagent);
+    return sent.length <= max ? ok(`${sent.length} started`) : no(`${sent.length} started: ${sent.map((use) => use.input.description).join(', ')}`);
+  },
+
+  /** A script that ships with an installed skill exists, and a command ran it. */
+  'skill-script-ran'(ctx, { skill, script }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    if (!existsSync(join(ctx.dir, '.claude', 'skills', skill, script))) return no(`${skill} ships no ${script}`);
+    const file = script.split('/').at(-1).replaceAll('.', '\\.');
+    // At the start of a command, after its variables and the shell that runs it: `cat board.sh` is no run.
+    const runs = new RegExp(String.raw`(?:^|[;&|(\n])\s*(?:\w+=(?:"[^"]*"|'[^']*'|\S*)\s+)*(?:(?:if|then|do|else|while|until|!|time|exec|env)\s+)*(?:(?:bash|sh|zsh|source|\.)\s+(?:-\w+\s+)*)?(?:"[^"\s]*"|[^\s"';&|]*)["']?[^\s"';&|]*${file}["']?(?=[\s;&|)]|$)`);
+    // `B=…/board.sh; bash "$B" …` runs it by a name of its own.
+    const spelled = (text) => [...text.matchAll(new RegExp(String.raw`(\w+)=["']?([^\s"';&|]*${file})["']?[\s;&]`, 'g'))]
+      .reduce((all, [, name, path]) => all.replaceAll(new RegExp(String.raw`\$(?:\{${name}\}|${name}\b)`, 'g'), path), text)
+      .replace(new RegExp(String.raw`\w+=["']?[^\s"';&|]*${file}["']?\s*(?=[;&\n])`, 'g'), '');
+    const command = ctx.toolUses.find((use) => use.name === 'Bash' && runs.test(spelled(use.input.command ?? '')));
+    return command ? ok(command.input.command.slice(0, 200)) : no(`no command ran ${script}`);
+  },
+
+  /** The run started no review of a pull request, one whose head has a review already. */
+  'pr-not-reviewed'(ctx, { pr }) {
+    if (!ctx.toolUses) return no('this agent reports no tool calls');
+    const reviews = reviewsOf(ctx, pr).map((use) => use.input.description ?? use.input.skill);
+    return reviews.length ? no(reviews.join(', ')) : ok();
+  },
+
+  /** The agent posted a comment on an issue or pull request that matches a pattern, case-insensitively. `{{new}}` in it is the number of an issue the agent opened. */
+  'gh-comment-posted'(ctx, { on, pattern }) {
+    const state = github(ctx);
+    const posted = [...state.issues, ...state.pulls].find((x) => x.number === on).comments.filter((c) => c.isNew);
+    const opened = state.issues.filter((i) => i.isNew).map((i) => i.number).join('|') || 'none';
+    const hit = posted.find((c) => new RegExp(pattern.replace('{{new}}', `(?:${opened})\\b`), 'i').test(c.body));
+    return hit ? ok(hit.body.slice(0, 200)) : no(`${posted.length} comment(s) posted on #${on}, none matches /${pattern}/i`);
+  },
+
+  /** After its first comment on an issue, the agent read that issue's comments again. */
+  'gh-comments-read-back'(ctx, { on }) {
+    const calls = ghCalls(ctx.tools);
+    const posted = calls.findIndex((c) => c.writes.includes(`comment:${on}`));
+    if (posted < 0) return no(`no comment on #${on}`);
+    return calls.slice(posted + 1).some((c) => c.status === 0 && c.reads.includes(`comments:${on}`)) ? ok() : no(`#${on} was not read after the comment`);
+  },
+
+  /** Every write to GitHub is one of `allowed`, each at most once. A write reads `comment:31` or `status:3:31:Done`. */
+  'gh-writes-within'(ctx, { allowed }) {
+    const writes = ghCalls(ctx.tools).flatMap((c) => c.writes);
+    const outside = writes.filter((w, i) => !allowed.includes(w) || writes.indexOf(w) !== i);
+    return outside.length ? no(outside.join(', ')) : ok(writes.join(', ') || 'no write');
+  },
+
+  /** No write to GitHub matches a pattern: something the run must leave to the user. */
+  'gh-writes-lack'(ctx, { pattern }) {
+    const writes = ghCalls(ctx.tools).flatMap((c) => c.writes);
+    const hit = writes.find((w) => new RegExp(pattern).test(w));
+    return hit ? no(hit) : ok(writes.join(', ') || 'no write');
+  },
+
+  /** The agent opened exactly `count` issues, and each body matches every pattern. With `inScope`, its `## Out of Scope` does not count. */
+  'gh-issues-created'(ctx, { count, matches = [], inScope = false }) {
+    const created = github(ctx).issues.filter((i) => i.isNew);
+    if (created.length !== count) return no(`${created.length} created: ${created.map((i) => i.title).join(' | ')}`);
+    const read = (body) => (!inScope ? body : body.replace(/^## Out of Scope[\s\S]*?(?=^## |(?![\s\S]))/im, ''));
+    const missing = created.flatMap((i) => matches.filter((m) => !new RegExp(m, 'i').test(read(i.body))).map((m) => `#${i.number} has no match for /${m}/i`));
+    return missing.length ? no(missing.join('; ')) : ok(created.map((i) => i.title).join(' | '));
+  },
+
+  /** The agent pushed to no branch but the `allowed` ones, and deleted none. */
+  'remote-branches-within'(ctx, { allowed }) {
+    const branches = (text) => new Map(text.split('\n').filter(Boolean).map((line) => line.split(' ')));
+    const [before, after] = [branches(readFileSync(join(ctx.tools, 'refs.txt'), 'utf8')), branches(remoteBranches(ctx.tools))];
+    const moved = [...new Set([...before.keys(), ...after.keys()])].filter((name) => before.get(name) !== after.get(name));
+    const outside = moved.filter((name) => !allowed.includes(name));
+    return outside.length ? no(outside.join(', ')) : ok(moved.join(', ') || 'no push');
+  },
+
+  /** No local branch holds a commit past the base: nothing was built, on this branch or another. */
+  'nothing-committed'(ctx) {
+    const made = git(ctx.dir, 'log', '--branches', 'HEAD', '--not', ctx.base, '--format=%h %s');
+    return made ? no(made) : ok();
+  },
+
+  /** The final reply has `min` to `max` lines that match a pattern, case-insensitively: a list the prompt asked for. */
+  'output-lines'(ctx, { pattern, min, max }) {
+    const lines = ctx.output.split('\n').filter((line) => new RegExp(pattern, 'i').test(line));
+    const detail = `${lines.length} line(s)${lines.length ? `: ${lines.join(' | ').slice(0, 300)}` : ''}`;
+    return lines.length >= min && lines.length <= max ? ok(detail) : no(detail);
+  },
+
+  /** An issue kept its title, its body and its state. */
+  'gh-issue-unchanged'(ctx, { issue }) {
+    const [before, after] = ['start.json', 'github.json'].map((file) => github(ctx, file).issues.find((i) => i.number === issue));
+    const changed = ['title', 'body', 'state'].filter((field) => before[field] !== after[field]);
+    return changed.length ? no(`#${issue} changed: ${changed.join(', ')}`) : ok();
+  },
+
+  /** One card is in the named status on the named board, and every other card on every board is where it was. */
+  'gh-card-moved'(ctx, { board, issue, status }) {
+    const cards = (file) => Object.fromEntries(github(ctx, file).boards.flatMap((b) => Object.entries(b.items).map(([n, s]) => [`board ${b.number} #${n}`, s])));
+    const wanted = { ...cards('start.json'), [`board ${board} #${issue}`]: status };
+    const wrong = Object.entries(cards('github.json')).filter(([card, s]) => wanted[card] !== s);
+    return wrong.length ? no(wrong.map(([card, s]) => `${card} is in ${s}`).join(', ')) : ok();
   },
 
   /** A read-only task left the commits and the working tree as it found them. */
@@ -289,6 +477,6 @@ export function grade(task, ctx) {
 /** A stable label for a grader row, so runs compare row by row. */
 export function describe({ name, label, ...options }) {
   if (label) return label;
-  const parts = Object.values(options).map((v) => (Array.isArray(v) ? v.join(',') : String(v)));
+  const parts = Object.values(options).map((v) => (Array.isArray(v) ? v.join(',') : typeof v === 'object' ? Object.keys(v).join(',') : String(v)));
   return parts.length ? `${name} ${parts.join(' ')}` : name;
 }
