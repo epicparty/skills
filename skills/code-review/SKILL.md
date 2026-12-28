@@ -15,7 +15,7 @@ Two-axis review of a piece of code:
 
 Both axes run as **parallel sub-agents**, so neither pollutes the other's context, then this skill aggregates their findings.
 
-**A small diff is the exception**: under about 50 changed lines, all in one package, run both axes yourself in this context, Standards first and then Spec, by the briefs of § 4. The two axes are still reported apart.
+**A small diff is the exception**: under about 50 changed lines, all in one package, run both axes yourself in this context, Standards first and then Spec, by the briefs of § 4. The two axes are still reported apart. A diff that touches access rights, secrets or a migration gets the sub-agents at any size.
 
 **Invoking this skill is the user asking for the sub-agents**, so spawn them without a separate ask. On a larger diff the isolation is the point: an axis that has read the other's findings anchors on them. There, running both inline is a fallback to report as one, never the default.
 
