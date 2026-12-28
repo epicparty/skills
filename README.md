@@ -41,6 +41,7 @@ Install through this CLI, not `npx skills add epicparty/skills`: the skills refe
 | `<prefix>-orchestrate` | Orchestrates the stories marked to start, in sequence or across parallel workers. |
 | `<prefix>-release` | Cuts a release when the merged changes are ready. Opt-in, through the **Releases** setting. |
 | `<prefix>-copy` | Writes or reviews user-facing copy. |
+| `<prefix>-translate` | Fills the missing translations in `.po` message catalogs. |
 | `<prefix>-research` | Investigates a question against primary sources. |
 | `<prefix>-outdated` | Reports what a pnpm workspace's dependencies released since your versions. |
 | `<prefix>-upgrade` | Upgrades those dependencies and migrates the code. |
