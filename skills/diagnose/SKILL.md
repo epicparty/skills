@@ -16,7 +16,7 @@ Where the failure has an issue — named by the user, or found by searching the 
 
 <!-- upstream: backnotprop/pstack automations/benny/skills/reproduce-and-fix-issues/SKILL.md -->
 
-**Look for a fix that already exists** before writing one: a PR linked to the issue or naming the symptom, or a commit on the default branch since the report — on GitHub, the issue's linked PRs and `gh pr list --search "<the symptom's nouns>" --state all`. A candidate is a fix only once the § 1 loop goes red without it and green with it; a comment saying it is fixed, with no commit behind it, is a lead. A fix that holds ends the diagnosis: report both runs, and the work is that PR's — [`/ep-babysit`](../babysit/SKILL.md) carries an open one, and a merged one closes the issue on the user's word. A bug that came back after its fix shipped is a **regression**: the fixing commit is a known good state to bisect from (§ 1, item 8).
+**Look for a fix that already exists** before writing one: a PR linked to the issue or naming the symptom, or a commit on the default branch since the report — on GitHub, the issue's linked PRs and `gh pr list --search "<the symptom's nouns>" --state all`. A candidate is a fix only once the § 1 loop goes red without it and green with it; a comment saying it is fixed, with no commit behind it, is a lead. A fix that holds ends the diagnosis: report both runs, and the work is that PR's — [`/ep-babysit`](../babysit/SKILL.md) carries an open one, and a merged one closes the issue on the user's word. A bug that came back after its fix shipped is a **regression**: the fixing commit is a known good state to bisect from (§ 1).
 
 **Redact every secret** in what you show — commands, outputs, captured artifacts: write `<REDACTED>` in its place. Build loops against environment variables, so the credential stays in the environment. Captured artifacts carry auth headers: quote only the lines that carry the signal. If the redacted output is not enough to diagnose, say so and ask the user.
 
@@ -24,20 +24,9 @@ Where the failure has an issue — named by the user, or found by searching the 
 
 **This is the skill.** With a **tight** pass/fail signal that goes **red** on _this_ bug, you will find the cause — bisection, hypotheses and instrumentation all just consume it. Without one, no amount of reading code will save you. Spend most of the diagnosis here, since every later phase consumes the loop, and try each way below before you conclude there is none.
 
-Ways to build one, roughly in this order:
+Take the cheapest one that reaches the bug: a failing test at whatever seam does, a script against the running app or its CLI, a replayed trace, a throwaway harness, a fuzz loop for "sometimes wrong", `git bisect run` between two known states, or the same input through two versions with the outputs diffed. **A human in the loop** comes last: when a person must click, drive _them_ with [`scripts/hitl-loop.template.sh`](./scripts/hitl-loop.template.sh), so the loop stays structured and its captured output feeds back to you.
 
-1. **A failing test** at whatever seam reaches the bug — unit, integration, end-to-end.
-2. **A curl or HTTP script** against a running dev server.
-3. **A CLI run** with a fixture input, diffing its output against a known-good snapshot.
-4. **A headless browser script** that drives the UI and asserts on the DOM, the console or the network.
-5. **A replayed trace** — a real request, payload or event log saved to disk and replayed through the code path alone.
-6. **A throwaway harness** — the smallest subset of the system that reaches the bug's path in one call.
-7. **A property or fuzz loop** — for "sometimes wrong", a thousand random inputs, looking for the failure.
-8. **A bisection harness** — when the bug appeared between two known states, automate "boot at state X, check" and `git bisect run` it.
-9. **A differential loop** — the same input through the old and the new version, or two configs, with the outputs diffed.
-10. **A human in the loop**, last — when a person must click, drive _them_ with [`scripts/hitl-loop.template.sh`](./scripts/hitl-loop.template.sh), so the loop stays structured and its captured output feeds back to you.
-
-**A slowdown's loop is a measurement** — a timing harness, a profiler, a query plan — against a threshold the user agrees: red is slower than it. A regression with a known fast state bisects to it (8); a slowness with none is a profiling job, and the threshold is still its red.
+**A slowdown's loop is a measurement** — a timing harness, a profiler, a query plan — against a threshold the user agrees: red is slower than it. A regression with a known fast state bisects to it; a slowness with none is a profiling job, and the threshold is still its red.
 
 Then **tighten** it, treating the loop as a product: faster (cache setup, skip unrelated start-up, narrow the test scope), sharper (assert the specific symptom, not "did not crash"), more deterministic (pin time, seed randomness, isolate the file system, freeze the network). A thirty-second flaky loop is barely better than none.
 
