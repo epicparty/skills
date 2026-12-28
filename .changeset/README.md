@@ -16,7 +16,7 @@ Use the skill's folder name under `skills/` — `implement`, not `ep-implement`.
 
 ## The bump
 
-Ask what a project using the pack experiences. These are the **Bump rules** in `skills/router/SKILL.md` (**Releases**), applied to this pack:
+Ask what a project using the pack experiences. These are the **Bump rules** in `skills/router/SETTINGS.md` (**Releases**), applied to this pack:
 
 | Bump | When | In this repo's history |
 | --- | --- | --- |
