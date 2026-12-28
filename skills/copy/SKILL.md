@@ -63,16 +63,11 @@ Completion criterion: `COPY.md`'s completion criterion is met for every string i
 
 ## Settings
 
-This skill reads one **setting**, **Copy standard**, at § 1. Writing copy asks for it when it is missing; a review reads it when set and asks nothing. Each `###` heading below is one setting: its topic, its question, and its options. `/ep-setup` reads the same headings to ask every setting up front.
+This skill reads one **setting**, **Copy standard**, at § 1. Writing copy asks for it when it is missing; a review reads it when set and asks nothing.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` — or `CLAUDE.md`, whichever the project has — names where `ep-*` settings live and in what form. With neither file present, first ask which to create, recommending `AGENTS.md`, which most agents read. With no such line, ask the user where to keep them, the default first:
-   - **`docs/agents/<topic>.md`** (default) — one Markdown file per topic, one `##` heading per setting, named as the setting. Other headings in the file are the project's own notes.
-   - **One file** — at a path the user names.
-   - **Another form** — as the user describes it.
-
-   Write their answer as one line in that block, creating the block when it is missing — for the default, `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
-2. **The setting.** Read it at the settings home. Present: use it, and ask nothing.
-3. **Missing.** Ask its question below, recommended answer first, with the follow-up its option needs. Write the answer at the settings home, tell the user where it went and that they can edit it there or through `/ep-setup`, then continue.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+2. **The setting.** Present there: use it, and ask nothing.
+3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 
 ### Copy standard
 
