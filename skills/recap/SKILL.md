@@ -1,6 +1,6 @@
 ---
 name: recap
-description: Writes a one-page HTML recap of a branch's change — what it does, its picture, the calls made for the user, where to look — for a human to read before the change is proven. Use when the Recap setting is on, or to see what a branch changed.
+description: Writes a one-page HTML recap of a branch's change for a person to read. Use when the Recap setting is on, or to see what a branch changed.
 metadata:
   pack: epicparty/skills
   version: 0.3.1

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Investigates a question against primary sources and reports the findings, publishing a large one where the project keeps its research. Use when a question needs facts from outside this repo, or the user asks for a topic researched. A failure in this code goes to /ep-diagnose instead.
+description: Answers a question from primary sources outside this repo. Use when asked to research a topic, or when work needs an outside fact. For a failure in this code, use /ep-diagnose.
 metadata:
   pack: epicparty/skills
   version: 0.1.1
