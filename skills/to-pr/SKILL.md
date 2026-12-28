@@ -52,7 +52,7 @@ Read the **Scopes** setting when it is set, and the **Merge strategy** setting n
 
 **Title** — the conventional-commit subject that summarises the whole branch, per `GIT.md` `## Naming an issue, a PR and a branch`: `type(<scope>): description`, the scope matching the issue's, the type the branch's dominant change, and the description the outcome rather than the mechanism. Individual commits keep their own narrower scopes.
 
-**Body** — check for a template first (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`) and fill its headings when one exists. Otherwise write prose covering:
+**Body** — check for a template first (`.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/`) and fill its headings when one exists, with the `## Review` line below added, since `/ep-babysit` reads it. Otherwise write prose covering:
 
 - **Why this exists** — the problem, in the reviewer's terms. One or two sentences; the issue holds the long version.
 - **What it does** — the change, at the level of behaviour rather than file-by-file. A reviewer reads this to know where to look. Where the change has a shape — a call path, a component tree, a file layout — show it in the smallest picture that makes the point ([`PICTURES.md`](PICTURES.md)).
@@ -60,6 +60,7 @@ Read the **Scopes** setting when it is set, and the **Merge strategy** setting n
 - **Merge danger** — two lines. **Door**: **two-way** when a revert undoes the merge, **one-way** when it cannot — a migration that drops or rewrites data, mail or a charge to real users, a public API or stored format others will build on in the meantime; name what makes it one-way. **Blast radius**: the one fact this change is safe because of, with its evidence, from `/ep-code-review`'s Spec report, and what breaks, for whom, if that fact is false.
 - **Found in passing** — each **small fix** the branch carries, named by commit, and each larger finding, for the user to settle before the merge ([Vocabulary](../router/VOCABULARY.md#found-in-passing)). Leave the heading out when there is neither.
 - **The suite report** — the command you ran, the SHA, and the result. Say plainly when it could not run. Leave it out when CI runs the suite.
+- **The review** — a `## Review` heading over one line: the head `/ep-code-review` read, its axes, its spec, and what is left. `/ep-babysit` reviews only the commits after that SHA, so it is the commit the review really read, never one that came later: `` `/ep-code-review` on 3f2a91c…, both axes, against #31: no findings left. `` No review ran: say so, and `/ep-babysit` runs it.
 - **The proof** — from `/ep-implement`'s hand-off: each numbered user story with its evidence from the running product, each one inconclusive or still to check by hand, and a measured target's table. Where the change alters what a person sees or what a run prints, show it **before and after**: a screenshot first, where the change is visual and the environment can take one, a command's output or a test going red then green next. Leave it out when the branch has no story, such as a refactor proven by its tests.
 - **The issue link** from step 2.
 

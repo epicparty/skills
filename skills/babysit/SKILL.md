@@ -89,11 +89,18 @@ Done when every fixed finding has a reply and a resolved thread, and every other
 
 ## 8. Review the diff
 
-**Ours, on the first sweep and after every push.** Run [`/ep-code-review`](../code-review/SKILL.md) against the merge-base (`git merge-base HEAD origin/<base>`), passing it the issue the PR closes as its spec, on the first sweep, and on later sweeps only when you pushed. An unchanged diff yields an unchanged review, so re-running it spends tokens to learn nothing. Feed its findings back through step 5. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate.
+**Ours, once for each commit.** Review only the commits no review covered. The PR body's `## Review` line names the head the last `/ep-code-review` read, and the axes it ran:
+
+- **It names the current head** — the diff is reviewed. Start no second review: an unchanged diff yields an unchanged review.
+- **It names an earlier commit of this branch** — run [`/ep-code-review`](../code-review/SKILL.md) on the range since, `<reviewed sha>..HEAD`, reading what it touches in the whole file.
+- **A rebase onto the base** — a clean one adds no commit to review: where `git range-diff <old base>..<reviewed sha> <new base>..<rebased sha>` marks every reviewed commit `=`, the line moves to the commit's new SHA. A commit whose conflict you resolved is reviewed again.
+- **No line, a SHA you cannot find, or an axis missing that the PR's issue calls for** — review the whole diff against the merge-base (`git merge-base HEAD origin/<base>`).
+
+Pass it the issue the PR closes as its spec, and feed its findings back through step 5. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate. Your own fixes are commits no review covered: review them the same way after the push. Then write the head you reviewed into the PR body's `## Review` line.
 
 **External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. Read the **External reviewers** setting on the first sweep, per [Settings](#settings). Unless it says **None**, follow that file: when each kind of reviewer is asked, what counts as **no review**, and how many requests each one gets.
 
-Done when the current diff has had our review, every automatic reviewer has reviewed the head commit or has a re-request out, a rate limit to wait for, or its cap spent, the requested kinds are settled — requested, not wanted, or not earned — and every finding raised carries a disposition.
+Done when every commit up to the head has had our review and the PR body names that head, every automatic reviewer has reviewed the head commit or has a re-request out, a rate limit to wait for, or its cap spent, the requested kinds are settled — requested, not wanted, or not earned — and every finding raised carries a disposition.
 
 ## 9. The merge gate
 
@@ -108,7 +115,7 @@ Take a fresh read **after** your last push — a gate judged on state from befor
 - every finding under **Found in passing** is settled ([Vocabulary](../router/VOCABULARY.md#found-in-passing)): one by one in the user's answer, or all at once by **As you recommend** — from the user's answer, the prompt that started this run, or the **Found in passing** setting. Write each settlement beside its finding in the PR body, and land the fixes it puts on this branch before you merge
 - every **automatic** reviewer has reviewed **that head SHA** — its run finished there, and not as **no review** (step 8) — and every finding it raised carries a disposition. No review there with its cap spent holds the gate: report it, and the user decides whether to merge without it
 - the requested kinds are settled (step 8), and every external review requested has landed; merging while one is still running throws away quota you spent
-- code-review findings fixed or dispositioned
+- the PR body's `## Review` line names **this** head SHA, and every code-review finding is fixed or dispositioned
 - where the **Full suite** runs locally, the PR body's suite report names **this** head SHA — that report is the only evidence the merging commit was ever tested
 
 Then merge the way the **Merge strategy** setting says ([Settings](#settings)), and delete the branch:
