@@ -109,7 +109,7 @@ Run [`/ep-code-review`](../code-review/SKILL.md) against the merge-base, and pas
 
 Fix the Standards findings. A Spec finding naming a missing requirement means the feature is not done — go back to step 4, give the requirement its map row, and build it, rather than carrying the gap into the PR.
 
-A fix the review asks for is new code: review what it changed before you go on. Stage the reviewed work before you fix (`git add`, your own files), so that `git diff` and any new file are the fixes, and run the skill on those alone.
+A fix the review asks for is new code: review what it changed before you go on. Stage the reviewed work before you fix (`git add`, your own files), so that `git diff` and any new file are the fixes, and run the skill on those alone. Before § 10, unstage it where it becomes several commits (`git reset`).
 
 Done when the diff has been reviewed, the fixes with it, and every finding is fixed or dispositioned with a stated reason.
 

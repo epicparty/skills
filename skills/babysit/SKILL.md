@@ -96,10 +96,10 @@ Done when every fixed finding has a reply and a resolved thread, and every other
 | Missing, its SHA not found, without an axis the PR's issue calls for, or on a PR from a fork (`isCrossRepository`) and not written by this session: there it is the author's claim | The whole diff |
 | Names the current head | Nothing: an unchanged diff yields an unchanged review |
 | Names an ancestor of the head (`git merge-base --is-ancestor`), with no merge commit since | The range `<reviewed sha>..HEAD`, reading what it touches in the whole file |
-| Names a commit that a rebase or an amend replaced | Each commit that `git range-diff <old base>..<reviewed sha> <new base>..HEAD` does not mark `=`, new ones included; each base is that side's `git merge-base <sha> origin/<base>`. All `=`: nothing |
+| Names a commit that a rebase or an amend replaced, with no merge commit on either side (`git rev-list --merges <base>..<head>`), since `range-diff` leaves merges out | Each commit that `git range-diff <old base>..<reviewed sha> <new base>..HEAD` does not mark `=`, new ones included; each base is that side's `git merge-base <sha> origin/<base>`. All `=`: nothing. One marked `<`, which the new branch lacks, or a changed binary file: the whole diff |
 | Anything else, such as the base merged into the branch | The whole diff |
 
-The whole diff is the one against the merge-base (`git merge-base HEAD origin/<base>`). Run [`/ep-code-review`](../code-review/SKILL.md) on what the row names, with the issue the PR closes as its spec. Where the issue came to ask for more after the review, run Spec on the whole diff again. Feed the findings through step 5, with each one the line leaves open. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate. Your own fixes are commits no review covered: review them the same way after the push. Then write the head you reviewed into the PR body's `## Review` line.
+The whole diff is the one against the merge-base (`git merge-base HEAD origin/<base>`). Run [`/ep-code-review`](../code-review/SKILL.md) on what the row names, with the issue the PR closes as its spec. Where the issue came to ask for more after the review, run Spec on the whole diff again. Feed the findings through step 5, with each one the line leaves open. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate. Your own fixes are commits no review covered: review them the same way after the push. Then write the head the review now covers into the PR body's `## Review` line, also when there was nothing to read.
 
 **External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. Read the **External reviewers** setting on the first sweep, per [Settings](#settings). Unless it says **None**, read and follow [`REVIEWERS.md`](./REVIEWERS.md): when each kind of reviewer is asked, what counts as **no review**, and how many requests each one gets.
 
@@ -129,7 +129,7 @@ gh pr merge <pr-number> --rebase --delete-branch --match-head-commit <the SHA th
 
 Never with `--admin`: it merges past the branch protection this gate stands in for.
 
-`/ep`'s [`GIT.md`](../router/GIT.md) `## Merging` says what each strategy leaves on the default branch. Where a merge queue is enabled, this enqueues the PR rather than merging it — that is success; report it as queued and let the queue's own gate run.
+`/ep`'s [`GIT.md`](../router/GIT.md) `## Merging` says what each strategy leaves on the default branch. Where a merge queue is enabled, leave out `--delete-branch`, which `gh` refuses there: the command enqueues the PR rather than merging it — that is success; report it as queued and let the queue's own gate run.
 
 Merging is the one irreversible act in the sweep. With the gate clear, take it — a merged PR is the whole point. With any part of it unclear, report and leave the PR open.
 
