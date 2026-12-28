@@ -14,7 +14,7 @@ The label names below — the triage, discovery, epic and ready labels — are r
 
 ## The unit
 
-One issue is **one goal**: the outcome someone asked for, carried whole — backend, frontend, tests and translations, every layer and every edge that reaching it takes. Shippable on its own and worth shipping on its own. A story is as large as its goal and never smaller: a large story reads as one piece of work on the tracker, where its fragments read as noise around the work that matters.
+One issue is **one goal**: the outcome someone asked for, carried whole — backend, frontend, tests and translations, every layer and every edge that reaching it takes. Shippable on its own and worth shipping on its own. A story is as large as its goal and never smaller ([Splitting](#splitting)).
 
 - **Written from the beneficiary's side.** A story names who gets something and what they get. The implementation is how, and it comes later in the body.
 - **In domain vocabulary.** Use the terms from the project's glossary — `/ep`'s [`DECISIONS.md`](../router/DECISIONS.md) says where it lives — capitalised as the domain capitalises them. An issue that invents its own words for existing concepts is a rename waiting to happen.
@@ -34,9 +34,9 @@ Which shape an issue takes depends on how settled it is, not on who is writing i
 
 A discovery ticket is a story that admits it isn't ready. It becomes a story when its decisions are answered — that rewrite is expected, and legitimate right up until the work ships.
 
-A **child story** is a full story in every way that matters: its own title, its own labels, its own PR, demoable on its own. What it does not do is repeat its parent. The problem and the solution are stated once, on the parent, and the child links to them. That is the one place an issue may depend on another issue for its meaning, and it is safe precisely because the parent is open: both are live, and a reader following the link finds a document that is still being maintained.
+A **child story** is a full story in every way that matters: its own title, its own labels, its own PR, demoable on its own. What it does not do is repeat its parent. The problem and the solution are stated once, on the parent, and the child links to them. That is the one place an issue may depend on another for its meaning, and it is safe only because the parent is open and still maintained.
 
-**This is not the refinement case.** A refinement of a *shipped* story restates it in full, because the original is frozen and can no longer be corrected. A child of an *open* parent links instead. The distinguishing question is the same one everything else here turns on: has the work landed on the default branch?
+**This is not the refinement case.** A refinement of a *shipped* story restates it in full, because the original is frozen and can no longer be corrected. A child of an *open* parent links instead. The question that tells them apart: has the work landed on the default branch?
 
 Epics and discovery tickets are written by hand. No form or skill can ask its way to either shape.
 
@@ -156,8 +156,6 @@ Still fine on a closed issue: labels, board status, a title scope that was wrong
 - **Restates the story in full.** Never a diff against the original; a reader must not need the old issue to understand what is being asked now.
 - Names its origin in the body: `Refines #<n>`.
 - Gets a pointer back: comment `Refined by #<m>` on the original, so the trail reads in both directions.
-
-A feature that keeps moving therefore has a chain of closed stories, one per delivered increment, and that chain is the history of the feature.
 
 ## Splitting
 

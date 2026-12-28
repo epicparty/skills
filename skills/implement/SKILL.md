@@ -10,7 +10,7 @@ metadata:
 
 One story in, one committed branch out. `/ep-implement` starts from a fresh context and the issue, and ends where [`/ep-ship`](../ship/SKILL.md) picks up.
 
-The story is the spec. Where it and your judgement disagree, the story wins until the user says otherwise — that disagreement is worth raising out loud, and it is never worth silently building the other thing.
+The story is the spec. Where it and your judgement disagree, the story wins until the user says otherwise — raise the disagreement, and never silently build the other thing.
 
 ## 1. Load the story
 
@@ -40,7 +40,7 @@ Before editing, read what governs the code you are about to touch:
 - Every standard and skill they route those paths to.
 - The glossary and the ADRs for the area, per `/ep`'s [`DECISIONS.md`](../router/DECISIONS.md), so the code speaks the domain's words. Where the story uses a word the glossary avoids, the code takes the glossary's term and the hand-off names the mismatch.
 
-Then read the neighbouring implementation: the pattern already in the codebase beats the one you would invent.
+Then read the neighbouring implementation, and follow its pattern.
 
 Done when every path you are about to touch has its routed standards and its neighbouring pattern named.
 
@@ -68,7 +68,7 @@ Build at the seams the story agreed — named in the terms of [`SEAMS.md`](../to
 
 Test the externally observable behaviour, never the implementation. Reuse the fixtures, page objects and factories the suite already has, and copy the prior art the story pointed at rather than inventing a new test shape beside it.
 
-Typecheck the package you are in with its own script, and run the single test file as you go, with the level's run command from **Test levels**; the full check comes next. A tight loop is what makes the slices cheap.
+Typecheck the package you are in with its own script, and run the single test file as you go, with the level's run command from **Test levels**; the full check comes next.
 
 Done when every row of the map has a test that has been seen red, then green.
 
