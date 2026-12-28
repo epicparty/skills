@@ -25,12 +25,13 @@ Done when you can name the packages, their families, and the quarantine in days.
 
 ## 2. Find the targets
 
-[`taze`](https://github.com/antfu-collective/taze) reads the catalogs and every manifest in one pass:
+[`taze`](https://github.com/made-in-common/taze) reads the catalogs and every manifest in one pass:
 
 ```sh
-pnpx taze latest -r -l --no-github-actions --no-node-version --include <a>,<b> --json
+pnpx taze@21.3.0 latest -r -l --no-github-actions --no-node-version --include <a>,<b> --json
 ```
 
+- The version is fixed because `pnpx` runs whatever it downloads: `taze` alone would run a release nobody has checked. Use another version only when the user names it.
 - `latest` crosses majors. Leave out `--include` for the whole workspace.
 - `-l` is required. Without it taze skips exact pins, and almost every catalog entry is one.
 - `--no-github-actions --no-node-version` keep the run to packages. Action pins and the Node version are outside this report.
