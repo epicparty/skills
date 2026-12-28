@@ -4,7 +4,7 @@
 
 <!-- upstream: mattpocock/skills skills/engineering/improve-codebase-architecture/HTML-REPORT.md -->
 
-The area scan's report is a single self-contained HTML file, written where [`SKILL.md`](./SKILL.md) § 5 says. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+The area scan's report is a single self-contained HTML file, written where [`SCAN.md`](./SCAN.md) says. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
 
 ## Scaffold
 

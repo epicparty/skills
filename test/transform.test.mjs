@@ -101,8 +101,8 @@ describe('the pack', () => {
   it('ships the NOTICE with every skill that carries adapted text, and only with those', () => {
     for (const s of skills) {
       const name = s === 'router' ? 'acme' : `acme-${s}`;
-      const adapted = readFileSync(join(tmp, 'acme', name, 'SKILL.md'), 'utf8').includes(UPSTREAM_MARK)
-        || ['implement', 'to-story', 'router', 'to-pr'].includes(s);
+      const adapted = readdirSync(join(tmp, 'acme', name))
+        .some((f) => f.endsWith('.md') && readFileSync(join(tmp, 'acme', name, f), 'utf8').includes(UPSTREAM_MARK));
       assert.equal(existsSync(join(tmp, 'acme', name, 'NOTICE')), adapted, s);
     }
   });
