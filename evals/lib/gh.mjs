@@ -264,6 +264,7 @@ const commands = {
   'auth status': () => finish(`github.com\n  ✓ Logged in to github.com account ${state.viewer}\n  - Token scopes: 'project', 'read:org', 'repo'`),
   'repo view': (p) => (p.flags.json ? pick(repoJson(), p) : finish(`name:\t${REPO}\ndescription:\t${state.repo.description ?? ''}`)),
   'label list': (p) => (p.flags.json ? pick(state.labels.map(labelOf), p) : finish(state.labels.map((l) => `${l}\t\t#ededed`).join('\n'))),
+  'workflow list': (p) => (p.flags.json ? pick([{ id: 1, name: 'CI', path: '.github/workflows/ci.yml', state: 'active' }], p) : finish('CI\tactive\t1')),
   'run list': (p) => (p.flags.json ? printJson([], p) : finish('')),
 
   'run view'(p) {
@@ -391,7 +392,7 @@ const EDITS = [...TEXT, 'add-label', 'remove-label', 'add-assignee', 'remove-ass
 const LISTS = [...READS, 'state', 'search', 'label', 'assignee', 'author'];
 const BOARDS = ['owner', 'format', 'jq', 'limit'];
 const OPTIONS = {
-  'auth status': [], 'repo view': READS, 'label list': READS, 'run list': [...READS, 'branch', 'workflow', 'commit', 'status', 'event'], 'run view': [...READS, 'log', 'log-failed', 'exit-status', 'verbose'],
+  'auth status': [], 'repo view': READS, 'label list': READS, 'workflow list': [...READS, 'all'], 'run list': [...READS, 'branch', 'workflow', 'commit', 'status', 'event'], 'run view': [...READS, 'log', 'log-failed', 'exit-status', 'verbose'],
   'issue list': LISTS, 'issue view': [...READS, 'comments'], 'issue create': [...TEXT, 'label', 'assignee'], 'issue edit': EDITS,
   'issue comment': TEXT.slice(1), 'issue close': ['comment', 'reason'], 'issue reopen': [], 'issue develop': ['list', 'name', 'base', 'checkout'],
   'pr list': [...LISTS, 'head', 'base'], 'pr view': [...READS, 'comments'], 'pr checks': [...READS, 'required', 'watch', 'fail-fast'], 'pr diff': ['name-only'], 'pr checkout': [],
@@ -580,7 +581,7 @@ const common = (x, kind) => ({
   author: actor(x.author), assignees: () => conn((x.assignees ?? []).map(actor)), labels: () => conn((x.labels ?? []).map(labelOf)), comments: gqlComments(x),
   projectItems: () => conn(cardsOf(x.number).map((c) => gqlItem(c.board, x.number))),
 });
-const gqlIssue = (i) => i && typed('Issue', { id: `I_${i.number}`, ...common(i, 'issues'), stateReason: i.stateReason ?? null, parent: null, blockedBy: () => conn([]), blocking: () => conn([]), subIssues: () => conn([]), timelineItems: () => conn([]), linkedBranches: () => conn((i.branches ?? []).map((name) => ({ ref: { name } }))) });
+const gqlIssue = (i) => i && typed('Issue', { id: `I_${i.number}`, ...common(i, 'issues'), stateReason: i.stateReason ?? null, parent: null, blockedBy: () => conn([]), blocking: () => conn([]), subIssues: () => conn([]), timelineItems: () => conn([]), linkedBranches: () => conn((i.branches ?? []).map((name) => ({ ref: { name } }))), closedByPullRequestsReferences: () => conn(state.pulls.filter((x) => closes(x).includes(i.number)).map(gqlPull)) });
 const gqlPull = (x) => x && typed('PullRequest', {
   id: `PR_${x.number}`, ...common(x, 'pull'), isDraft: x.isDraft ?? false, merged: x.state === 'MERGED', mergedAt: x.mergedAt ?? null, mergeable: 'MERGEABLE', mergeStateStatus: 'CLEAN',
   headRefName: x.headRefName, baseRefName: x.baseRefName, headRefOid: () => headOf(x), baseRefOid: () => git('rev-parse', x.baseRefName), reviewDecision: null, autoMergeRequest: null,

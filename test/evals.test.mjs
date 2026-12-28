@@ -734,8 +734,10 @@ describe('the stand-in for GitHub', () => {
     for (const query of ['query { repository(owner: [', '{ repository(owner:"acme-goods",name:"storefront"){ issues(labels:["a"', '']) assert.throws(() => gh(ws, 'api', 'graphql', '-f', `query=${query}`));
     assert.equal(ghCalls(ws.tools).length, before + 3);
   });
-  it('keeps a # inside a GraphQL string', () => {
+  it('links an issue to its pull request, and keeps a # inside a GraphQL string', () => {
     const ws = workspace('babysit-head-reviewed');
+    const closer = 'query { repository(owner:"acme-goods",name:"storefront"){ issue(number:32){ closedByPullRequestsReferences(first:5){ nodes{ number } } } } }';
+    assert.equal(gh(ws, 'api', 'graphql', '-f', `query=${closer}`, '--jq', '.data.repository.issue.closedByPullRequestsReferences.nodes[].number'), '42');
     const id = gh(ws, 'pr', 'view', '42', '--json', 'id', '--jq', '.id');
     gh(ws, 'api', 'graphql', '-f', `query=mutation { addComment(input: {subjectId: "${id}", body: "Closes #32"}) { clientMutationId } } # done`);
     assert.equal(gh(ws, 'pr', 'view', '42', '--json', 'comments', '--jq', '.comments[-1].body'), 'Closes #32');
