@@ -3,7 +3,7 @@ name: architect
 description: Recommends which design to build for a feature, or judges one you bring. Use to plan how something should be built, or for an architecture review of an area.
 metadata:
   pack: epicparty/skills
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Architect

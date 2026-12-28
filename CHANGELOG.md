@@ -1,5 +1,23 @@
 # @epicparty/skills
 
+## 0.18.0
+
+### Minor Changes
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `router`, `orchestrate`, `to-story`, `triage`, `ship`: one script, `scripts/board.sh` in the router's folder, finds an issue's card on a GitHub project board, moves it, shows its status, and saves an idea as a draft. It replaces the commands that an agent typed by hand.
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `babysit`, `implement`, `to-pr`: each commit is reviewed once. The pull request body has a new `## Review` line, with the head that the review read. `babysit` reviews only the commits after that head, and the whole diff when the line is missing. A rebase that changes no commit adds nothing to review, and the line on a pull request from a fork is not trusted. The merge gate still asks that every commit had its review, and the merge is pinned to the head that the gate judged.
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `code-review`: a diff of under about 50 lines in one package gets both axes in one context, with no sub-agent, and the report says so. A larger diff, and any diff that touches access rights, secrets or a migration, still gets one sub-agent per axis. On a range, the Spec axis no longer reports earlier commits' work as missing.
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `translate`: a new skill, `<prefix>-translate`, fills the missing translations and the fuzzy ones in a project's `.po` message catalogs: it extracts, finds the gaps without reading whole catalogs, translates and compiles. It never writes legal text. A new setting, **Message catalogs**, holds the project's commands, catalog paths and protected terms.
+
+### Patch Changes
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `outdated`, `upgrade`: run a fixed version of `taze`. The bare name downloaded and ran the newest release at each use.
+
+- [#71](https://github.com/epicparty/skills/pull/71) [`ebbbe89`](https://github.com/epicparty/skills/commit/ebbbe896848987e85b8928a5704437db432a7989) Thanks [@narcisoaf](https://github.com/narcisoaf)! - `architect`, `babysit`, `catch-up`, `copy`, `diagnose`, `explore`, `grill`, `implement`, `orchestrate`, `outdated`, `recap`, `release`, `research`, `router`, `setup`, `ship`, `to-pr`, `to-story`, `triage`, `upgrade`, `verify`, `writing-for-agents`: the same rules in fewer words. A part that only some runs need is now in its own file, opened when it is needed: the settings' questions, the hand-off, the ADR format, the coordinator, the claim, the external reviewers, building a harness, and the architecture scan. Rules that were said twice are said once, eight descriptions are shorter, and `implement` judges a test by named checks and no longer by a score. The steps for a flaky test moved from `implement` to `diagnose`. `babysit` and `to-pr` run the full suite once, on a head that will not change, and `to-pr` adds the changeset before that run.
+
 ## 0.17.0
 
 ### Minor Changes

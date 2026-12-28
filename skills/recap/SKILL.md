@@ -3,7 +3,7 @@ name: recap
 description: Writes a one-page HTML recap of a branch's change for a person to read. Use when the Recap setting is on, or to see what a branch changed.
 metadata:
   pack: epicparty/skills
-  version: 0.3.1
+  version: 0.3.2
 ---
 
 # Recap

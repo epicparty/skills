@@ -3,7 +3,7 @@ name: research
 description: Answers a question from primary sources outside this repo. Use when asked to research a topic, or when work needs an outside fact. For a failure in this code, use /ep-diagnose.
 metadata:
   pack: epicparty/skills
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Research

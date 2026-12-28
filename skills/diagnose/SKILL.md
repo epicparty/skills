@@ -3,7 +3,7 @@ name: diagnose
 description: Finds the cause of a failure with a loop that goes red on it, then fixes it under a regression test. Use when something is broken, failing, flaky or slow.
 metadata:
   pack: epicparty/skills
-  version: 0.5.2
+  version: 0.5.3
 ---
 
 # Diagnose

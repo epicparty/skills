@@ -3,7 +3,7 @@ name: translate
 description: Fills the missing translations of a project's message catalogs after extract. Use for missing i18n strings or an incomplete `.po` catalog.
 metadata:
   pack: epicparty/skills
-  version: 0.1.0
+  version: 0.2.0
 ---
 
 # Translate
