@@ -91,24 +91,7 @@ Done when every fixed finding has a reply and a resolved thread, and every other
 
 **Ours, on the first sweep and after every push.** Run [`/ep-code-review`](../code-review/SKILL.md) against the merge-base (`git merge-base HEAD origin/<base>`), passing it the issue the PR closes as its spec, on the first sweep, and on later sweeps only when you pushed. An unchanged diff yields an unchanged review, so re-running it spends tokens to learn nothing. Feed its findings back through step 5. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate.
 
-**External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. The **External reviewers** setting lists each one by kind; read it on the first sweep, per [Settings](#settings).
-
-**An automatic reviewer reviews every PR on its own.** Its review is the PR's external review, whether the change is substantial or not, and every head commit needs a review of its own: the substantial-push rule below is for the normal and security kinds only. Never ask the user about it, and request it only when the head commit has **no review** from it:
-
-- **No review** is what its row defines; by default, its check or status missing on the head SHA once the PR's other checks there have finished, or ended skipped, rate limited or neutral. A skip the row counts as a review — every file filtered out by the bot's config, "No files to review" — is its review.
-- **Then post its re-request comment.** After a rate limit, post it only once the limit has lifted — the bot's message says when; a sweep before then reports the wait and posts nothing.
-- **Each request counts against the row's cap** of requests per PR. With the cap spent and still no review on the head SHA, request no more: the gate holds the PR open, and the report says so.
-
-Its findings, in review threads or PR comments, go through steps 4 and 5 like any bot's.
-
-**A normal or security reviewer reviews only when asked, rarely, for a substantial change.** Its quota is small: the setting gives how to request each and the most reviews each one gives a PR. Our review carries most PRs; a requested one is the exception:
-
-- **Substantial** means the diff changes architecture or core logic: a module boundary, a schema or migration, auth and permissions, a shared package other code depends on, the rules of a domain flow. Copy, styling, docs and test-only changes are not substantial.
-- **Requested without asking**, within the caps: for a substantial change, and for any change where the user asked for an external review, or for a deep or deeper review. With more than one reviewer of a kind enabled, request the first the setting lists, unless the user named another. Record the request in the PR body, so a later sweep reads it rather than requesting again. A change that is not substantial gets none unless the user asked.
-- **One big review of each requested kind.** Request it once our review's findings are fixed and pushed, so it reads the shape that will merge. A later push earns another only when that push is substantial on its own — a rebase whose conflicts touched architecture or core logic, for example — and only within that kind's cap.
-- **A security review** is for a change to auth, permissions or secrets themselves, not to code beside them. Spend its cap by how sensitive the code is: a later push earns another only when it touches that code again.
-
-A later sweep reads its findings at step 3 and dispositions them at step 5 like any other bot.
+**External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. Read the **External reviewers** setting on the first sweep, per [Settings](#settings). Unless it says **None**, follow that file: when each kind of reviewer is asked, what counts as **no review**, and how many requests each one gets.
 
 Done when the current diff has had our review, every automatic reviewer has reviewed the head commit or has a re-request out, a rate limit to wait for, or its cap spent, the requested kinds are settled — requested, not wanted, or not earned — and every finding raised carries a disposition.
 
@@ -157,22 +140,11 @@ A merged PR is not yet a shipped one. [`/ep-ship`](../ship/SKILL.md) runs these 
 
 ## Settings
 
-This skill reads two settings `/ep` `## Settings` defines — **Full suite** at § 6 and **Merge strategy** at § 9 — and one of its own, **External reviewers** at § 8. It runs, merges and requests what they name, so it asks for each one that is missing. A third `/ep` setting, **Found in passing** at § 9, and its own **Who merges** at § 9, it reads when they are set and never asks for: unset, they are **Ask me** and **The agent**.
+This skill reads two settings `/ep` `## Settings` defines — **Full suite** at § 6 and **Merge strategy** at § 9 — and one of its own, **External reviewers** at § 8, whose question is in [`REVIEWERS.md`](./REVIEWERS.md). It runs, merges and requests what they name, so it asks for each one that is missing. A third `/ep` setting, **Found in passing** at § 9, and its own **Who merges** at § 9, it reads when they are set and never asks for: unset, they are **Ask me** and **The agent**.
 
 1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
-
-### External reviewers
-
-Topic `reviewers`. Question: *Which review bots outside this session review this repository's PRs — on their own, or when asked — and how often may each be asked?*
-
-| Option | Follow-up | Recommend when |
-| --- | --- | --- |
-| **These reviewers** | One row per reviewer and kind. **Automatic** — it reviews every PR on its own: the check or status name its run shows on the head commit, such as `CodeRabbit`; the comment that re-requests it, such as `@coderabbitai review`; the most requests per PR; and what counts as **no review** from it — by default its run missing, or ended skipped, rate limited or neutral — with any skip that counts as a review, such as every file filtered out by its config ("No files to review"). **Normal** or **security** — it reviews only when asked: the PR comment that requests it, the most requests per PR, and any rule its trigger needs | A review bot is installed — `gh api orgs/<owner>/installations` where the owner is an organisation — or has reviewed, commented or reported a check on the repository's recent PRs (`gh pr list --state merged --limit 20 --json number,comments,reviews`, then `gh pr checks <n>` on a few). A bot whose review or check appears on PRs where nobody asked for it is **automatic**: CodeRabbit, Copilot code review. One that only answers a request is **normal** |
-| **None** | — | No review bot is installed: step 8 runs our review alone |
-
-A reviewer the setting does not list is never requested, and an automatic one it does not list is a bot like any other: its findings still go through step 5, but the gate does not wait for it. Enabling one means installing it on the repository first, then adding its row.
 
 ### Who merges
 
