@@ -3,7 +3,7 @@ name: outdated
 description: Reports which dependencies of a pnpm workspace have newer releases, and what they mean for this code. Use when asked what is outdated, what a new release brings, or what an upgrade would involve.
 metadata:
   pack: epicparty/skills
-  version: 0.1.1
+  version: 0.1.2
 ---
 
 # Outdated

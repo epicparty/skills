@@ -3,7 +3,7 @@ name: grill
 description: Grills the user on a plan or idea in rounds of questions. Use when asked to grill or stress-test an idea, when decisions turn on each other so no list of questions can be written up front, or to define a domain term, or record an ADR.
 metadata:
   pack: epicparty/skills
-  version: 0.2.1
+  version: 0.2.2
 ---
 
 # Grill

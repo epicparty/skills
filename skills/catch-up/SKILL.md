@@ -3,7 +3,7 @@ name: catch-up
 description: Says where an old thread's work stands, then clears the thread out or updates it. Use when asked to catch up, or whether a thread still has anything left.
 metadata:
   pack: epicparty/skills
-  version: 0.2.0
+  version: 0.2.1
 ---
 
 # Catch up

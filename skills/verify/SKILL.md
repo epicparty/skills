@@ -3,7 +3,7 @@ name: verify
 description: Proves a change by using the running app, and keeps each app's harness file. Use to check a change in the app, to look for broken screens, or when a harness is missing or stale.
 metadata:
   pack: epicparty/skills
-  version: 0.4.0
+  version: 0.4.1
 ---
 
 # Verify
