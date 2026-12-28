@@ -1,6 +1,6 @@
 ---
 name: grill
-description: Grills the user on a plan, decision or idea in rounds of questions until nothing is left assumed, writing each term and decision it settles into the glossary or an ADR. Use when the user asks to be grilled or to have an idea stress-tested, when decisions turn on each other so no list of questions can be written up front, or to pin down a domain term or record an ADR.
+description: Grills the user on a plan or idea in rounds of questions. Use when asked to grill or stress-test an idea, define a domain term, or record an ADR.
 metadata:
   pack: epicparty/skills
   version: 0.2.1

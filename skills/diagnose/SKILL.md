@@ -1,6 +1,6 @@
 ---
 name: diagnose
-description: Diagnoses a failure in this codebase — a bug, an error, a failing or flaky test, a slowdown — with a loop that goes red on it before any theory, then fixes it under a regression test. Use when something is broken, failing or slow, or the user asks to debug or investigate why.
+description: Finds the cause of a failure with a loop that goes red on it, then fixes it under a regression test. Use when something is broken, failing, flaky or slow.
 metadata:
   pack: epicparty/skills
   version: 0.5.2

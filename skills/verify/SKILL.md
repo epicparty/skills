@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Proves a change by using the running app, on a disposable copy, and keeps one file per app that says how to run it, where its features are and which rules must always hold. Use to verify a change by using the app, to explore an app for broken screens, or when an app's harness is missing or out of date.
+description: Proves a change by using the running app, and keeps each app's harness file. Use to check a change in the app, to look for broken screens, or when a harness is missing or stale.
 metadata:
   pack: epicparty/skills
   version: 0.4.0
