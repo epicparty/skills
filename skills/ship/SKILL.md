@@ -81,9 +81,10 @@ Read the **Checkout** setting now, per [Settings](#settings), and find which kin
 
 Under `/ep-orchestrate` nobody is there to choose, so ask nothing: [its § 3](../orchestrate/SKILL.md#3-end-the-run) says what a worker posts, and what happens to the checkout.
 
-Three things the commands do not tell you:
+Four things the commands do not tell you:
 
 - **`-d` refusing is expected after a rebase or squash merge.** The commits reached the default branch under new SHAs, and git cannot see the old branch as merged. The merged PR is the authority; once you have confirmed it merged, `-D` is the correct delete.
+- **A merge queue leaves the remote branch**, since the merge command could not delete it. Once the PR is merged, and the branch still ends at the PR's head, delete it: `git push origin --delete <branch>`.
 - **Uncommitted work that is not yours stays put** (`/ep` `## Working rules`). Switch branches only when `git status` is clean or carries nothing but your own leftovers. Otherwise leave the checkout alone and name the files in the report.
 - **Confirm the issue closed, and that the board followed** where there is one. Check both, because they fail differently: an issue still open means the closing link never landed — unless this PR was a stage that named the story as a part, and the story stays open by design until its last stage — while an issue closed with its board card still reading shipping means something overwrote the board's own move. Report either rather than setting done by hand. On GitHub, `/ep`'s [`scripts/board.sh`](../router/scripts/board.sh) `show <issue>` prints both.
 
