@@ -11,7 +11,7 @@ metadata:
 
 Every `ep-*` skill asks for a **setting** the first time it needs one. Setup settles them all up front, so later runs ask nothing, and it asks as little as it can: it works out a recommended value for every setting first, shows them all in one table with the reason for each, and asks one question — accept the table, or change the rows you disagree with.
 
-Setup owns no setting. Each skill declares its own in its `## Settings` section — the steps that find a setting, then one `###` heading per setting with its topic, its question and its options. Setup reads those headings, so a newly installed skill's settings reach setup with no edit here.
+Setup owns no setting. Each skill declares its own in its `## Settings` section — the steps that find a setting, then one `###` heading per setting with its topic, its question and its options, there or under `## Settings` in the file the section names. Setup reads those headings, so a newly installed skill's settings reach setup with no edit here.
 
 With no argument, setup proposes every **unset** setting. Given a skill or a setting by name, it proposes that one again even when it is set: that is how a user changes an answer.
 
@@ -35,7 +35,7 @@ Done when every installed skill of the pack is listed once.
 
 ## 2. Collect the settings
 
-Read each skill's `## Settings` section. A skill without one has nothing to ask, and neither has a skill whose section only names settings another skill defines — `/ep-to-story`, `/ep-triage` and `/ep-to-pr` read only the ones `/ep` defines. Every `###` heading under a section is one setting, keyed by its **topic** and its heading.
+Read each skill's `## Settings` section, and the `## Settings` of the file it points to, such as `/ep`'s [`SETTINGS.md`](../router/SETTINGS.md). A skill without one has nothing to ask, and neither has a skill whose section only names settings another skill defines — `/ep-to-story`, `/ep-triage` and `/ep-to-pr` read only the ones `/ep` defines. Every `###` heading under a section is one setting, keyed by its **topic** and its heading.
 
 Two skills that declare the same topic and heading share one setting: propose it once. Where their questions or options differ, name both skills and show the difference under its row in § 5, because one of them has drifted.
 
@@ -58,7 +58,7 @@ For each setting in scope:
 - **Pick one of its options**, by its own name, the way the setting's **Recommend when** column and the text under its table say. A recommendation that reads the repo reads it now: `gh`, the CI workflows, `package.json` and the lockfile, the agent files, `git log`.
 - **Fill in its follow-up** so the value can be written as it stands — the issue prefix and the board's status names, each label role and axis, one row per test level, the commands in order. A follow-up left as "to be decided" turns the row back into a question.
 - **Keep the reason**: the fact that decided it — a file, a command's output, a count — in a few words.
-- **Settle the ones it shapes after it.** **Tracker** comes first: a setting that `/ep` `## Settings` or `## Working rules` rules out — under **Tracker** at **None**, or in a repo with no remote — gets no row and goes to the report as ruled out, with its reason.
+- **Settle the ones it shapes after it.** **Tracker** comes first: a setting that `/ep`'s `SETTINGS.md` or `## Working rules` rules out — under **Tracker** at **None**, or in a repo with no remote — gets no row and goes to the report as ruled out, with its reason.
 - **With no evidence either way**, recommend the option that commits the project least — the one the table marks as the default, or **None** — and say so in the reason. Mark a row `— ask` only when its value is a fact only the user has and no option's default covers it.
 
 An **action** is a step a setting attaches to its answer that changes something outside the settings home — **Labels** creating the labels the tracker lacks, on GitHub. Work it out with its setting and give it its own row under that setting, with what it does and to what: `create 3 labels: needs-info, needs-grilling, epic`. With **Labels** already set and out of scope, compare the labels it names with the tracker's all the same: a missing one is an action row of its own. Nothing outward-facing runs except an action row the user accepts.

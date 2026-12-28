@@ -691,6 +691,24 @@ describe('graders, on verify-monorepo', () => {
   });
 });
 
+describe("the router's board script", () => {
+  const board = (ws, ...args) => sh(ws, `BOARD=7 bash "${new URL('../skills/router/scripts/board.sh', import.meta.url).pathname}" "$@"`, ...args);
+
+  it("moves a card on the board it was given, and reads it back with the issue's state", () => {
+    const ws = workspace('board-move');
+    board(ws, 'status', '31', 'In review');
+    assert.match(board(ws, 'show', '31'), /^OPEN\n(?:.*\n)*7 In review$/m);
+  });
+  it('fails, and writes nothing, on a status, an issue or a call it does not know', () => {
+    const ws = workspace('board-move');
+    const before = board(ws, 'show', '31');
+    assert.throws(() => board(ws, 'status', '31', 'Reviewing'), /has no status named 'Reviewing'/);
+    assert.throws(() => board(ws, 'status', '9999', 'In review'));
+    assert.throws(() => board(ws, 'status', '31'), /board\.sh status <issue> <status>/);
+    assert.equal(board(ws, 'show', '31'), before);
+  });
+});
+
 describe('the stand-in for GitHub', () => {
   it('answers gh, --jq and git over the remote, and never the real GitHub', () => {
     const ws = workspace('babysit-head-reviewed');

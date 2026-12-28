@@ -18,7 +18,7 @@ Every place that took upstream text carries a marker naming its source, such as 
 | `skills/engineering/codebase-design/DESIGN-IT-TWICE.md` | `skills/architect/DESIGN-IT-TWICE.md` | Moved beside its one caller; points at `SEAMS.md`, and serves a new feature's interface as well as a deepening. |
 | `skills/engineering/domain-modeling/SKILL.md` | `skills/grill/SKILL.md` § 3, and `skills/router/DECISIONS.md` | Split. The session habits went to grill; where the files live and when to write them went to DECISIONS.md. |
 | `skills/engineering/domain-modeling/GLOSSARY-FORMAT.md` | `skills/router/GLOSSARY-FORMAT.md` | Adopted. The pack also accepts the older `CONTEXT.md` names. |
-| `skills/engineering/domain-modeling/ADR-FORMAT.md` | `skills/router/DECISIONS.md` `## Writing an ADR` | Merged with the pack's own ADR rules. |
+| `skills/engineering/domain-modeling/ADR-FORMAT.md` | `skills/router/ADR-FORMAT.md` | Merged with the pack's own ADR rules. |
 | `skills/productivity/grilling/SKILL.md` | `skills/grill/SKILL.md` § 2 | Adopted, with a facts-first step and a hand-on step. |
 | `skills/engineering/grill-with-docs/SKILL.md` | `skills/grill/SKILL.md` | Folded in: grill always keeps the glossary. |
 | `skills/productivity/grill-me/SKILL.md` | `skills/grill/SKILL.md` | Folded in: a one-line alias upstream. |
@@ -26,19 +26,19 @@ Every place that took upstream text carries a marker naming its source, such as 
 | `skills/engineering/diagnosing-bugs/scripts/hitl-loop.template.sh` | `skills/diagnose/scripts/hitl-loop.template.sh` | Copied unchanged. |
 | `skills/engineering/improve-codebase-architecture/SKILL.md` | `skills/architect/SKILL.md` § 5 | Reshaped. Upstream's whole-codebase scan became § 5, run only on request over a named area. §§ 1–4 — designing a feature or judging a design — are the pack's own, and model-invoked. |
 | `skills/engineering/improve-codebase-architecture/HTML-REPORT.md` | `skills/architect/HTML-REPORT.md` | Adopted; vocabulary from `SEAMS.md`, Tailwind and Mermaid pinned to exact versions, a viewport meta added. |
-| `skills/productivity/handoff/SKILL.md` | `skills/router/SKILL.md` `## Hand off` | Merged: `/ep handoff`. |
+| `skills/productivity/handoff/SKILL.md` | `skills/router/HANDOFF.md` | Merged: `/ep handoff`. |
 | `skills/productivity/writing-for-agents/SKILL.md` | `skills/writing-for-agents/SKILL.md` | Adapted. The rules for current models diverge on purpose: a weak word is deleted and the bar raised in the completion criterion, never replaced by an intensifier; prohibitions are scoped and give their reason; size limits, degrees of freedom, delegation, ownership and examples are the pack's. `## Encode the lesson` is the pack's own (see pstack below), and so are `MODELS.md`, `AUDIT.md` and `scripts/scan.mjs`. |
 | `skills/productivity/writing-for-agents/SKILL-MECHANICS.md` | `skills/writing-for-agents/SKILL-MECHANICS.md` | Copied. |
 | `skills/engineering/resolving-merge-conflicts/SKILL.md` | `skills/router/GIT.md` `## Catching up with the default branch` | Merged. Deleted upstream at `daa01d8`; nothing left to sync. |
 | `skills/engineering/triage/SKILL.md`, `OUT-OF-SCOPE.md` | `skills/triage/SKILL.md` §§ 1, 2 and 7 | Ideas only, in the pack's words: resume from an earlier triage note; reproduce a bug's claim; surface an earlier refusal, kept as an ADR rather than in `.out-of-scope/`; the two-part needs-info note; a marker on every comment it posts. Its state machine and labels stay the pack's own. |
-| `skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md` | `skills/to-story/SPLITTING.md` `## GitHub mechanics`, and `skills/router/SKILL.md` **Tracker** | The native `gh` sub-issue and blocking flags, with the REST calls kept for an older `gh`; the fork check. |
+| `skills/engineering/setup-matt-pocock-skills/issue-tracker-github.md` | `skills/to-story/SPLITTING.md` `## GitHub mechanics`, and `skills/router/SETTINGS.md` **Tracker** | The native `gh` sub-issue and blocking flags, with the REST calls kept for an older `gh`; the fork check. |
 | `skills/engineering/code-review/SKILL.md` | `skills/code-review/SKILL.md` §§ 1 and 4 | Ideas only: the diff reads the working tree with the commits (`git diff --merge-base`) plus the untracked files, and the sub-agents' reports carry no word cap. The two-axis review itself is the pack's own. |
 | `skills/engineering/pr/SKILL.md` | `skills/to-pr/PICTURES.md`, and `skills/to-pr/SKILL.md` § 4 | Ideas only: the menu of pictures (by way of Dex Horthy's `show-me`, credited in upstream's `CREDITS.md`), before-and-after proof, and **Merge danger** — the door and the blast radius, fed by `/ep-code-review`. Its template is not taken: the pack's body keeps its own headings, and `/ep-babysit` holds a one-way door. |
 | `skills/engineering/retro/SKILL.md` | `skills/retro/SKILL.md` | Reshaped into the pack's steps: moments with citations, the lenses, each fix on `writing-for-agents`' rung ladder, accepted fixes leaving as stories or branches. The pack lens is new. |
 | `skills/in-progress/ea/SKILL.md` (was `chief-of-staff`) | `skills/retro/SKILL.md` § 1 | One idea: retro the parked runs first, then one in five. |
 | `skills/engineering/prototype/SKILL.md` | `skills/grill/SKILL.md` § 2 | Cut down to its shared rules, as a way to answer a question that has to be seen. `LOGIC.md` and `UI.md` are not taken. |
 | `skills/engineering/ask-matt/PHASE-BOUNDARIES.md` | `skills/router/SKILL.md` § 4, **Context hygiene** | The decision at a boundary, and its order: continue, clear, hand off, compact. |
-| `skills/in-progress/claude-handoff/SKILL.md` | `skills/router/SKILL.md` `## Hand off` | One idea: offer to start the fresh agent with the document. |
+| `skills/in-progress/claude-handoff/SKILL.md` | `skills/router/HANDOFF.md` | One idea: offer to start the fresh agent with the document. |
 
 Every `agents/openai.yaml` is skipped: the pack's own install handles each agent.
 

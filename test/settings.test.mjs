@@ -2,19 +2,23 @@
 // from its "Recommend when" column, and compares the shared steps for drift. These tests keep the
 // sections in the shape it reads.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { packSkills } from '../lib/transform.mjs';
 
 const SOURCE = new URL('../skills', import.meta.url).pathname;
 
-/** Each skill's `## Settings` section, for the skills that have one. */
-const sections = packSkills(SOURCE).flatMap((skill) => {
-  const text = readFileSync(join(SOURCE, skill, 'SKILL.md'), 'utf8');
-  const m = /\n## Settings\n([\s\S]*?)(?=\n## |$)/.exec(text);
-  return m ? [{ skill, body: m[1] }] : [];
-});
+/** Each `## Settings` section: a skill's own, and the one in a file that its SKILL.md points to. */
+const sections = packSkills(SOURCE).flatMap((skill) =>
+  readdirSync(join(SOURCE, skill))
+    .filter((file) => file.endsWith('.md'))
+    .flatMap((file) => {
+      const text = readFileSync(join(SOURCE, skill, file), 'utf8');
+      const m = /\n## Settings\n([\s\S]*?)(?=\n## |$)/.exec(text);
+      return m ? [{ skill, file, body: m[1] }] : [];
+    }),
+);
 
 /** The numbered steps that find a setting: from step 1 to the end of step 3. */
 function sharedSteps(body) {
@@ -34,6 +38,13 @@ function settings(body) {
 
 describe('settings sections', () => {
   it('exist', () => assert.ok(sections.length > 0));
+
+  it('in a second file are named by the section in SKILL.md', () => {
+    for (const { skill, file } of sections.filter((s) => s.file !== 'SKILL.md')) {
+      const own = sections.find((s) => s.skill === skill && s.file === 'SKILL.md');
+      assert.ok(own?.body.includes(`](./${file})`), `${skill}'s ## Settings does not point to ${file}`);
+    }
+  });
 
   it('share identical steps wherever they carry them', () => {
     const copies = sections.flatMap(({ skill, body }) => {
