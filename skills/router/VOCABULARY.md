@@ -45,7 +45,7 @@ Off a branch, the finding goes in your reply before the push.
 
 ## As you recommend
 
-The answer that settles every finding under [**Found in passing**](#found-in-passing) at once, each by your recommendation. It comes from the user, from the prompt that started the run, or ahead of time from the **Found in passing** setting ([`SKILL.md`](./SKILL.md) `## Settings`).
+The answer that settles every finding under [**Found in passing**](#found-in-passing) at once, each by your recommendation. It comes from the user, from the prompt that started the run, or ahead of time from the **Found in passing** setting ([`SETTINGS.md`](./SETTINGS.md#found-in-passing)).
 
 Group related findings into one fix, one PR or one story. Then:
 

@@ -72,7 +72,7 @@ Done when the branch is up to date with the default branch or you have named why
 
 ## Under `/ep-orchestrate`
 
-The coordinator sends a catch-up to a thread it started whose story merged or closed while the thread or its checkout still stands ([`/ep-orchestrate` § 1](../orchestrate/SKILL.md#1-reconcile-what-is-in-flight)). Nobody is there to answer, so ask nothing: a **Merged** verdict follows `/ep-ship` § 3's rules for a worker, and any other verdict posts its summary on the story's PR, or on its issue where it has no PR, and stops.
+The coordinator sends a catch-up to a thread it started whose story merged or closed while the thread or its checkout still stands ([`/ep-orchestrate` § 1](../orchestrate/COORDINATOR.md#1-reconcile-what-is-in-flight)). Nobody is there to answer, so ask nothing: a **Merged** verdict follows `/ep-ship` § 3's rules for a worker, and any other verdict posts its summary on the story's PR, or on its issue where it has no PR, and stops.
 
 ## Guardrails
 

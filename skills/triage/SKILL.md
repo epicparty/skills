@@ -162,7 +162,7 @@ Nothing above wrote. When the user takes the verdict:
 - **A title change** § 4 proposed: on GitHub, `gh issue edit <n> --title`.
 - **Queue**, only on the user's explicit yes to that offer: set the **Ready signal** — move the card to its column per `/ep`'s [`BOARD.md`](../router/BOARD.md), or add its label. Their yes is them queuing it; never queue on a bare **apply**.
 - **The triage note goes on the issue as a comment** — the verdict, the premise findings and the label delta — so the next agent reading the comments finds the judgement where the story lives.
-- **Every comment triage posts opens with the `**Triage note, written by an agent**` line.** It goes out under the user's own login, so the marker is what tells a reader — and [`/ep-orchestrate`](../orchestrate/SKILL.md) § 6, which takes a comment from someone with write access as an answer — that no person wrote it.
+- **Every comment triage posts opens with the `**Triage note, written by an agent**` line.** It goes out under the user's own login, so the marker is what tells a reader — and `/ep-orchestrate`'s [`COORDINATOR.md` § 6](../orchestrate/COORDINATOR.md#6-relay-what-the-user-said), which takes a comment from someone with write access as an answer — that no person wrote it.
 
 On GitHub, `gh issue edit <n> --add-label … --remove-label …`, `gh issue comment` and `gh issue close --comment`. On another tracker, the way the **Tracker** setting describes.
 
