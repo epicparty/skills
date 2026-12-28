@@ -32,6 +32,8 @@ Then **tighten** it, treating the loop as a product: faster (cache setup, skip u
 
 **A non-deterministic bug** needs a higher reproduction rate, not a clean repro: loop the trigger a hundred times, parallelise, add stress, narrow timing windows. A 50 % flake is debuggable; 1 % is not, so keep raising the rate.
 
+**A flaky test** has three causes, and each shows under its own condition: **intrinsic**, it races itself — run it alone, 20 times; **load** — run it while other suites run on the machine; **order**, another test's leftovers — run the suite shuffled. A clean run proves less than it looks: N passing runs bound the failure rate below 3/N, so 20 runs prove less than 15 %. A fix counts when the test passes 20 of 20 alone, and in five full suite runs under load. Record the cause: a bad test, or a product defect, which is fixed in the product and not hidden in the test.
+
 **A loop blocked only by a permission or a missing install** is not "no loop": ask for the approval or the install, and wait.
 
 **No loop possible?** Stop and say so, with what you tried. Ask the user for access to an environment that reproduces it, a redacted captured artifact (a HAR file, a log dump, a screen recording with timestamps), or permission for temporary production instrumentation. Do not hypothesise without a loop.
