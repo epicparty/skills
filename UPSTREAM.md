@@ -11,8 +11,8 @@ Every place that took upstream text carries a marker naming its source, such as 
 | Upstream file | Went to | How |
 | --- | --- | --- |
 | `skills/engineering/tdd/SKILL.md` | `skills/implement/TDD.md` | Merged. Seams come from the story; refactoring points at implement § 9. |
-| `skills/engineering/tdd/tests.md` | `skills/implement/TDD.md` `## Good and bad tests` | Merged. |
-| `skills/engineering/tdd/mocking.md` | `skills/implement/TDD.md` `## When to mock` | Merged and shortened. |
+| `skills/engineering/tdd/tests.md` | `skills/implement/TDD.md` `## What a good test is` | Cut to its rules; the samples are not taken. |
+| `skills/engineering/tdd/mocking.md` | `skills/implement/TDD.md` `## What a good test is` | Cut to where to mock; the samples are not taken. |
 | `skills/engineering/codebase-design/SKILL.md` | `skills/to-story/SEAMS.md` | Merged. Read at to-story § 3, cited by implement and diagnose. |
 | `skills/engineering/codebase-design/DEEPENING.md` | `skills/to-story/SEAMS.md`, the last two sections | Merged as a table. |
 | `skills/engineering/codebase-design/DESIGN-IT-TWICE.md` | `skills/architect/DESIGN-IT-TWICE.md` | Moved beside its one caller; points at `SEAMS.md`, and serves a new feature's interface as well as a deepening. |

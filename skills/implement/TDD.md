@@ -1,16 +1,18 @@
 # Test-first
 
-**Contents:** [What a good test is](#what-a-good-test-is) · [Seams — where tests go](#seams--where-tests-go) · [Anti-patterns](#anti-patterns) · [Rules of the loop](#rules-of-the-loop) · [Good and bad tests](#good-and-bad-tests) · [When to mock](#when-to-mock)
-
 <!-- upstream: mattpocock/skills skills/engineering/tdd/SKILL.md -->
 
 The red → green loop of [`/ep-implement` § 5](./SKILL.md#5-build-it-test-first), and what makes it produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
 
 ## What a good test is
 
-Tests verify behaviour through public interfaces, not implementation details. Code can change entirely; tests should not. A good test reads like a specification — "user can checkout with valid cart" says exactly what capability exists — and survives refactors because it does not care about internal structure.
+<!-- upstream: mattpocock/skills skills/engineering/tdd/tests.md -->
 
-A good test fails when the behaviour a user or another system relies on breaks. Prefer the larger unit — a module, a feature — over a tiny isolated function where the seam allows it, and spend the tests on edge cases, error paths and meaningful transformations.
+A good test verifies behaviour through a public interface, reads like a specification — "user can checkout with valid cart" —, survives a refactor, and fails when the behaviour a user or another system relies on breaks. Prefer the larger unit — a module, a feature — over a tiny isolated function where the seam allows it, and spend the tests on edge cases, error paths and meaningful transformations.
+
+<!-- upstream: mattpocock/skills skills/engineering/tdd/mocking.md -->
+
+**Mock at system boundaries only**: external APIs, time and randomness, and — sometimes — the database and the file system, where the project has no test stand-in for them. Your own in-process modules are tested for real; a service of your own across a network sits behind a port, with an in-memory adapter in tests ([`SEAMS.md`](../to-story/SEAMS.md#dependencies-decide-how-a-seam-is-tested)).
 
 ## Seams — where tests go
 
@@ -34,121 +36,8 @@ When the shape of the interface is itself in question — how deep the module is
 
 ## Rules of the loop
 
-- **Would it catch a real bug?** Before writing a test, ask: if I introduced a real bug in the logic, would this test fail? That is its **P** in [`TEST-VALUE.md`](./TEST-VALUE.md): a test that cannot fail on a plausible defect is not written. Where a defect costs what a person sees, stored data, a permission or money, make the answer observable: break the logic by hand, watch the test go red, and revert.
+- **Would it catch a real bug?** Before writing a test, ask: if I introduced a real bug in the logic, would this test fail? That is its **protection** in [`TEST-VALUE.md`](./TEST-VALUE.md): a test that cannot fail on a plausible defect is not written. Where a defect costs what a person sees, stored data, a permission or money, make the answer observable: break the logic by hand, watch the test go red, and revert.
 - **Red tests are frozen.** Once a story's test has gone red, the build changes the code, not the test. The code is correct for every valid input the story covers, never shaped around the test's own inputs. A test that turns out wrong is fixed as a test, and the change and its reason go in the hand-off; a test whose expectation you doubt is an **open question** for the user.
 - **Red before green.** Write the failing test first, then only enough code to pass it. Do not anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review, [`/ep-implement` § 9](./SKILL.md#9-review-the-diff), not the red → green cycle.
-
-## Good and bad tests
-
-<!-- upstream: mattpocock/skills skills/engineering/tdd/tests.md -->
-
-**Through real interfaces**, not mocks of internal parts:
-
-```typescript
-// GOOD: tests observable behaviour
-test("user can checkout with valid cart", async () => {
-  const cart = createCart();
-  cart.add(product);
-  const result = await checkout(cart, paymentMethod);
-  expect(result.status).toBe("confirmed");
-});
-```
-
-A good test cares about what callers care about, uses the public API only, survives internal refactors, describes _what_ and not _how_, and makes one logical assertion.
-
-**Coupled to internal structure:**
-
-```typescript
-// BAD: tests implementation details
-test("checkout calls paymentService.process", async () => {
-  const mockPayment = jest.mock(paymentService);
-  await checkout(cart, payment);
-  expect(mockPayment.process).toHaveBeenCalledWith(cart.total);
-});
-```
-
-Red flags: mocking internal collaborators, testing private methods, asserting on call counts or order, a test name that describes _how_, and verifying by other means than the interface:
-
-```typescript
-// BAD: bypasses the interface to verify
-test("createUser saves to database", async () => {
-  await createUser({ name: "Alice" });
-  const row = await db.query("SELECT * FROM users WHERE name = ?", ["Alice"]);
-  expect(row).toBeDefined();
-});
-
-// GOOD: verifies through the interface
-test("createUser makes user retrievable", async () => {
-  const user = await createUser({ name: "Alice" });
-  const retrieved = await getUser(user.id);
-  expect(retrieved.name).toBe("Alice");
-});
-```
-
-**Tautological** — the expected value restates the implementation:
-
-```typescript
-// BAD: expected value recomputed the way the code computes it
-test("calculateTotal sums line items", () => {
-  const items = [{ price: 10 }, { price: 5 }];
-  const expected = items.reduce((sum, i) => sum + i.price, 0);
-  expect(calculateTotal(items)).toBe(expected);
-});
-
-// GOOD: expected value is an independent, known literal
-test("calculateTotal sums line items", () => {
-  expect(calculateTotal([{ price: 10 }, { price: 5 }])).toBe(15);
-});
-
-// BAD: a constant checked against itself — passes whatever signup does
-test("invalid email message mentions the email", () => {
-  expect(INVALID_EMAIL_MESSAGE).toContain("email");
-});
-
-// GOOD: the behaviour that uses the constant
-test("signup rejects an invalid email", async () => {
-  const result = await signup({ email: "not-an-email" });
-  expect(result.error).toBe(INVALID_EMAIL_MESSAGE);
-});
-```
-
-## When to mock
-
-<!-- upstream: mattpocock/skills skills/engineering/tdd/mocking.md -->
-
-Mock at **system boundaries** only: external APIs (payment, email), time and randomness, and — sometimes — the database and the file system, where the project has no test stand-in for them. Never mock your own in-process modules or internal collaborators: they are tested for real. A service of your own across a network is the exception: it sits behind a port, with an in-memory adapter in tests ([`SEAMS.md`](../to-story/SEAMS.md#dependencies-decide-how-a-seam-is-tested)).
-
-At a system boundary, shape the interface so it is easy to mock:
-
-- **Inject the dependency** rather than creating it inside:
-
-  ```typescript
-  // Easy to mock
-  function processPayment(order, paymentClient) {
-    return paymentClient.charge(order.total);
-  }
-
-  // Hard to mock
-  function processPayment(order) {
-    const client = new StripeClient(process.env.STRIPE_KEY);
-    return client.charge(order.total);
-  }
-  ```
-
-- **One function per external operation**, not one generic fetcher with conditional logic. Each mock then returns one shape, test setup carries no conditionals, and each test shows which endpoints it exercises:
-
-  ```typescript
-  // GOOD: each function is independently mockable
-  const api = {
-    getUser: (id) => fetch(`/users/${id}`),
-    getOrders: (userId) => fetch(`/users/${userId}/orders`),
-    createOrder: (data) => fetch("/orders", { method: "POST", body: data }),
-  };
-
-  // BAD: the mock needs conditional logic
-  const api = {
-    fetch: (endpoint, options) => fetch(endpoint, options),
-  };
-  ```
