@@ -89,16 +89,19 @@ Done when every fixed finding has a reply and a resolved thread, and every other
 
 ## 8. Review the diff
 
-**Ours, once for each commit.** Review only the commits no review covered. The PR body's `## Review` line names the head the last `/ep-code-review` read, and the axes it ran:
+**Ours, once for each commit.** Review only the commits no review covered. The PR body's `## Review` line names the head the last `/ep-code-review` read, and the axes it ran. Take the first row that fits:
 
-- **It names the current head** — the diff is reviewed. Start no second review: an unchanged diff yields an unchanged review.
-- **It names an earlier commit of this branch** — run [`/ep-code-review`](../code-review/SKILL.md) on the range since, `<reviewed sha>..HEAD`, reading what it touches in the whole file.
-- **A rebase onto the base** — a clean one adds no commit to review: where `git range-diff <old base>..<reviewed sha> <new base>..<rebased sha>` marks every reviewed commit `=`, the line moves to the commit's new SHA. A commit whose conflict you resolved is reviewed again.
-- **No line, a SHA you cannot find, or an axis missing that the PR's issue calls for** — review the whole diff against the merge-base (`git merge-base HEAD origin/<base>`).
+| The line | Review |
+| --- | --- |
+| Missing, its SHA not found, without an axis the PR's issue calls for, or on a PR from a fork (`isCrossRepository`) and not written by this session: there it is the author's claim | The whole diff |
+| Names the current head | Nothing: an unchanged diff yields an unchanged review |
+| Names an ancestor of the head (`git merge-base --is-ancestor`), with no merge commit since | The range `<reviewed sha>..HEAD`, reading what it touches in the whole file |
+| Names a commit that a rebase or an amend replaced | Each commit that `git range-diff <old base>..<reviewed sha> <new base>..HEAD` does not mark `=`, new ones included; each base is that side's `git merge-base <sha> origin/<base>`. All `=`: nothing |
+| Anything else, such as the base merged into the branch | The whole diff |
 
-Pass it the issue the PR closes as its spec, and feed its findings back through step 5. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate. Your own fixes are commits no review covered: review them the same way after the push. Then write the head you reviewed into the PR body's `## Review` line.
+The whole diff is the one against the merge-base (`git merge-base HEAD origin/<base>`). Run [`/ep-code-review`](../code-review/SKILL.md) on what the row names, with the issue the PR closes as its spec. Where the issue came to ask for more after the review, run Spec on the whole diff again. Feed the findings through step 5, with each one the line leaves open. A Standards finding is usually a fix. A Spec finding that names a missing requirement means the feature isn't done — report it and stop short of the gate. Your own fixes are commits no review covered: review them the same way after the push. Then write the head you reviewed into the PR body's `## Review` line.
 
-**External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. Read the **External reviewers** setting on the first sweep, per [Settings](#settings). Unless it says **None**, follow that file: when each kind of reviewer is asked, what counts as **no review**, and how many requests each one gets.
+**External.** An **external review** comes from a reviewer outside this session — a review bot installed on the repository. Read the **External reviewers** setting on the first sweep, per [Settings](#settings). Unless it says **None**, read and follow [`REVIEWERS.md`](./REVIEWERS.md): when each kind of reviewer is asked, what counts as **no review**, and how many requests each one gets.
 
 Done when every commit up to the head has had our review and the PR body names that head, every automatic reviewer has reviewed the head commit or has a re-request out, a rate limit to wait for, or its cap spent, the requested kinds are settled — requested, not wanted, or not earned — and every finding raised carries a disposition.
 
@@ -121,7 +124,7 @@ Take a fresh read **after** your last push — a gate judged on state from befor
 Then merge the way the **Merge strategy** setting says ([Settings](#settings)), and delete the branch:
 
 ```bash
-gh pr merge <pr-number> --rebase --delete-branch   # --squash or --merge per the setting
+gh pr merge <pr-number> --rebase --delete-branch --match-head-commit <the SHA the gate judged>   # --squash or --merge per the setting
 ```
 
 Never with `--admin`: it merges past the branch protection this gate stands in for.
@@ -149,7 +152,7 @@ A merged PR is not yet a shipped one. [`/ep-ship`](../ship/SKILL.md) runs these 
 
 This skill reads two settings `/ep` `## Settings` defines — **Full suite** at § 6 and **Merge strategy** at § 9 — and one of its own, **External reviewers** at § 8, whose question is in [`REVIEWERS.md`](./REVIEWERS.md). It runs, merges and requests what they name, so it asks for each one that is missing. A third `/ep` setting, **Found in passing** at § 9, and its own **Who merges** at § 9, it reads when they are set and never asks for: unset, they are **Ask me** and **The agent**.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

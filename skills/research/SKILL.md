@@ -86,7 +86,7 @@ Done when the citing document names the decision and the link.
 
 This skill reads one **setting**, **Destination**, at § 4.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

@@ -33,9 +33,9 @@ The **App harness** setting names the apps and each one's file, per [Settings](#
 1. **Name the apps it reaches.** Every app whose own folder changed, and **every app that takes a shared package or an API the change touched** — follow the imports and the calls, not the diff's folders. A change that is right for one app can break another that reads the same function differently. Prove it in each one where it can show; name each one you leave out with the reason: no harness, no device here, or the changed part is not used there.
 
    Then, for each of those apps, steps 2 to 6:
-2. **Start and check.** Run `start`, then `doctor`. When `start` says that the app already runs and you did not start it, ask whose it is rather than stopping it. A failing `doctor` is fixed first, per [Keep it true](#keep-it-true): evidence from a sick app, or from another branch's build, is worth nothing.
+2. **Start and check.** Run `start`, then `doctor`, per [`HARNESS.md`](./HARNESS.md#the-script). When `start` says that the app already runs and you did not start it, ask whose it is rather than stopping it. A failing `doctor` is fixed first, per [Keep it true](#keep-it-true): evidence from a sick app, or from another branch's build, is worth nothing.
 3. **Walk each numbered story** in the running app, by the map's route to the feature, as its user would. Include the way in from the screen before and the way back out. An app reached only through shared code is walked on the screens that use it. Keep the **evidence** in the folder `start` printed: a screenshot, the command with its output, the request with its response — and look at each screenshot before counting it. On a web app, look at each screen you walk for the general rules, per `WEB.md` [Walk](./WEB.md#walk).
-4. **Explore what changed**, under **Walk and explore**: one run of about a minute, started on each screen the change touches, with the app's own rules that concern those screens. The random part is an extra pair of eyes, and never the only check of a story.
+4. **Explore what changed**, under **Walk and explore**: one run of about a minute, started on each screen the change touches, with the app's own rules that concern those screens, per `WEB.md` [Explore](./WEB.md#explore) on a web app. A clean run proves nothing until it passes [`BUILD.md` § 5](./BUILD.md#5-explore-and-doubt-the-result). The random part is an extra pair of eyes, and never the only check of a story.
 5. **Update the map** where the change added, moved or removed a feature, in the same branch.
 6. **Stop** the copy you started. The evidence stays.
 
@@ -57,7 +57,7 @@ Done when every finding is fixed with its test, reported with its steps, or mark
 
 ## Keep it true
 
-Run `doctor`, then compare the map with the app's routes, commands or screens. Repair what differs — the run block, a route, a row — and drive each repaired row once. A rule the product has outgrown changes only with its source.
+Run `doctor`, then compare the map with the app's routes, commands or screens. Repair what differs — the run block (by the rules in [`HARNESS.md`](./HARNESS.md#the-run-block)), a route, a row — and drive each repaired row once. A rule the product has outgrown changes only with its source.
 
 Done when `doctor` passes and every row you touched was driven.
 
@@ -72,7 +72,7 @@ Done when `doctor` passes and every row you touched was driven.
 
 This skill asks for one **setting**, **App harness**, when it is missing. `/ep-implement` reads it when set, and asks nothing.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

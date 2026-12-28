@@ -89,13 +89,15 @@ A parked story is resumed by whichever worker next claims it, on the story's bra
 
 ## Guardrails
 
+- **A worker decides how, never what.** What the product should do was decided in the story.
 - **You never set the Ready signal on a story the user did not mark.** A skill that queues its own work has removed the only control the user has. Two writes are the exceptions: the return in [`COORDINATOR.md` § 1](./COORDINATOR.md#1-reconcile-what-is-in-flight), of a story the user marked whose claim produced nothing, and a story filed under **As you recommend**, which is the user's mark ([Vocabulary](../router/VOCABULARY.md#as-you-recommend)).
+- **The tracker is the state.** Anything that exists only in this context is gone when this session ends: a decision, a park and a failure reason all get written to the issue or the PR.
 
 ## Settings
 
 This skill reads two settings `/ep` `## Settings` defines — **Tracker** and **Checkout** — and two of its own, **Ready signal** and **Orchestration**. It claims stories and starts work, so it asks for each one that is missing. The coordinator reads **Labels** and **Scopes** at its § 3, and **Found in passing** at its § 4, when they are set, and asks for **Labels** only when it is about to write a label — the discovery or info label at an escalation.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

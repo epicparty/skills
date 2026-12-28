@@ -1,6 +1,6 @@
 ---
 name: outdated
-description: Reports which dependencies of a pnpm workspace have newer releases, and what they mean for this code. Use when asked what is outdated or what an upgrade would involve.
+description: Reports which dependencies of a pnpm workspace have newer releases, and what they mean for this code. Use when asked what is outdated, what a new release brings, or what an upgrade would involve.
 metadata:
   pack: epicparty/skills
   version: 0.1.1
@@ -31,7 +31,7 @@ Done when you can name the packages, their families, and the quarantine in days.
 pnpx taze@21.3.0 latest -r -l --no-github-actions --no-node-version --include <a>,<b> --json
 ```
 
-- The version is fixed because `pnpx` runs whatever it downloads: `taze` alone would run a release nobody has checked. Use another version only when the user names it.
+- The version is fixed because `pnpx` runs whatever it downloads: `taze` alone would run a release nobody has checked. Use another version only when the user names it. A change to this file raises it, after the changelog and the new version's `--json` output have been read; no other file names it.
 - `latest` crosses majors. Leave out `--include` for the whole workspace.
 - `-l` is required. Without it taze skips exact pins, and almost every catalog entry is one.
 - `--no-github-actions --no-node-version` keep the run to packages. Action pins and the Node version are outside this report.

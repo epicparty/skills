@@ -109,7 +109,7 @@ The last two sections hold only what **changes what the user does next**: a defe
 
 This skill reads two settings `/ep` `## Settings` defines — **Checkout** at § 3, shared with `/ep-orchestrate`, and **Releases** at § 4 when it is set — `/ep-babysit`'s **Who merges** at § 1 when it is set, and one of its own, **Deploy** at § 2. It acts on what they name, so it asks for each one that is missing. A second of its own, **Ignored items** at § 3 and § 4, it reads when it is set and never asks for: unset, it ignores nothing.
 
-1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting), and record the answer as one line in that block.
+1. **The settings home.** The `## Agent skills` block of the root `AGENTS.md` or `CLAUDE.md` names it. Neither file: ask which to create, `AGENTS.md` first. Not named: ask where, offering `docs/agents/<topic>.md` first (one `##` heading per setting, named as the setting; other headings are the project's own notes). Record the answer in that block, creating it when missing: `` `ep-*` settings: `docs/agents/<topic>.md`, one heading per setting. ``
 2. **The setting.** Present there: use it, and ask nothing.
 3. **Missing.** Ask its question below with the follow-up its option needs, recommended answer first. Write the answer at the settings home, say where it went, then continue.
 

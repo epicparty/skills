@@ -61,6 +61,8 @@ Then hold the whole against the **Ready bar** in [`STORIES.md`](../to-story/STOR
 
 A question the code, an ADR or a shipped story already answers is a fact, not a decision: cite the answer and grade it **held**.
 
+A decision to remove live data together with the code that stops reading it is **thin**: recommend a later stage, after that code has deployed.
+
 A thin decision is not yours to re-make. Put a recommendation beside it, with its reason, and leave the choice where it belongs.
 
 Done when every decision in the body carries a grade, every gap against the Ready bar is named, and the size question has an answer.
@@ -114,9 +116,11 @@ Blocked by <issues> · Blocks <issues> · PRs <PRs>
 
 ### Decisions
 | Decision | Grade | Note |
+| --- | --- | --- |
 
 ### Labels
 | Axis | Now | Proposed | Why |
+| --- | --- | --- | --- |
 
 ### Verdict — <verdict>
 <each row above it in § 5, ruled out in a sentence>
@@ -171,6 +175,7 @@ Done when the issue carries the labels, status, body and comment the verdict nam
 ## Guardrails
 
 - **A missing setting is the one write before § 7**: it is written when the user answers it.
+- **Ready is a real verdict.** A story with nothing left to decide gets a ready label, not a manufactured question.
 - **Every row cites.** A premise finding names a path, an issue or an ADR. A label change names the neighbour or the rule that moved it. A grade with no note is an opinion.
 - **Depth follows stakes.** A low-priority copy tweak earns a two-minute premise check; a story on a critical path earns every step in full. Say which you did.
 
