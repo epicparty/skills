@@ -64,7 +64,7 @@ A numbered list covering the whole surface: one story per distinct behaviour, th
 1. As a Shop Owner, I see which orders are still unpaid, so that I know whom to remind before I ship
 </user-story-example>
 
-Cover the whole surface of the change, edges included: what someone without permission sees, what happens when the thing is absent, what an existing user experiences after it ships. Roles are domain roles.
+Cover the whole surface of the change, each edge as its own story and not as a caveat: what someone without permission sees, what happens when the thing is absent, what an existing user experiences after it ships. Roles are domain roles.
 
 ## Implementation Decisions
 
@@ -108,8 +108,6 @@ Add `## Further Notes` after these only when something genuinely fits nowhere ab
 
 Each story is a sentence someone can hold a running build against and answer yes or no. In the **story** shape that is the acceptance criteria — it plus `## Testing Decisions`, with no separate section. A **child story** is the exception, and carries `## Acceptance criteria` explicitly: it has no `## User Stories` section for the criteria to be implied by, and it is the unit somebody picks up and builds.
 
-Cover the edges as their own stories, not as caveats: what the person without permission sees, what happens when the thing is absent, what an existing user experiences after the change ships.
-
 ## Bugs
 
 A bug is a story about behaviour that already exists and is wrong. Same title rule, the bug type, and a body that gives:
@@ -148,16 +146,7 @@ An issue records what was asked and what shipped for it. That record is only wor
 
 **Before the work is live** — nothing merged to the default branch for it — the body is working material. Sharpen it, split it, rescope it, rewrite the acceptance. Refining a story nobody has built is the point of having it written down.
 
-**Once the delivering change lands on the default branch, the body is frozen.** Do not edit a shipped issue to reflect what changed later. Each of these is a **new issue**:
-
-| What happened after it went live | What you do |
-| --- | --- |
-| Scope grew or shrank | New issue |
-| Core logic changed | New issue |
-| Real acceptance turned out different from what shipped | New issue |
-| Polish, follow-up, or a bug found later | New issue |
-
-Editing a shipped story rewrites history. The issue stops describing what was actually built and reviewed, the PR that closed it no longer matches its own issue, and the trail from "why does the product behave like this" back to "who asked for it, when, and against what acceptance" breaks. Two stories in sequence are readable; one story silently overwritten is not.
+**Once the delivering change lands on the default branch, the body is frozen.** Do not edit a shipped issue to reflect what changed later. Scope that grew or shrank, core logic that changed, acceptance that turned out different from what shipped, polish, a follow-up or a bug found later: each is a **new issue**.
 
 Still fine on a closed issue: labels, board status, a title scope that was wrong, links, and comments — metadata about the story, not the story. If a shipped body is factually wrong about what shipped, **correct it in a comment**, never in the body.
 

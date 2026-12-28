@@ -52,13 +52,7 @@ Resolve each conflicting commit as the rebase stops on it, and continue until ev
 
 <!-- upstream: mattpocock/skills skills/engineering/resolving-merge-conflicts/SKILL.md (removed upstream at daa01d8) -->
 
-Each stop, in order:
-
-1. **Read the state** — `git status`, the conflicting files, and the commit being replayed.
-2. **Find why each side changed.** Read the commit messages, then the PRs and issues behind them. A hunk resolved without knowing either intent is a guess.
-3. **Resolve each hunk.** Keep both intents where they fit together. Where they cannot, keep the one that matches the default branch's later decision, and name the trade-off in your report. Add no behaviour neither side had.
-4. **Run the checks** the change touches — `/ep-implement`'s **Scoped check** setting where it is set, or the project's typecheck and tests — and fix what the resolution broke.
-5. **Stage and continue** — `git add` the resolved files, then `git rebase --continue`.
+At each stop, find why each side changed (its commit message, then its PR and issue) before you resolve a hunk. Keep both intents where they fit together; where they cannot, keep the one that matches the default branch's later decision, and name the trade-off in your report. Add no behaviour neither side had. Run the checks the change touches (`/ep-implement`'s **Scoped check** where it is set) before you continue.
 
 Abort the rebase only when the user asks: a conflict is resolved, not walked away from.
 

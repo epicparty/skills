@@ -40,7 +40,7 @@ Read the **Full suite** setting now, per [Settings](#settings).
 - **CI runs it** — nothing runs here. The required checks on the head commit are the evidence, and `/ep-babysit` reads them.
 - **Any other option** — run what it names for what the branch touches, on the head commit. **You are the check**, and step 4 reports what you found.
 
-Note the SHA you ran it against. A suite result belongs to one commit, and it stops being evidence the moment another lands.
+Note the SHA you ran it against. A suite result belongs to one commit: when another lands, run this step again on the new head.
 
 Done when the suite has run and you can name its result and the SHA it judged, or state the concrete reason it could not run — or the setting leaves it to CI.
 
@@ -76,12 +76,6 @@ Then, where the project keeps a board, move the issue to the Review stage now, n
 Report the PR number and URL, then hand to [`/ep-ship`](../ship/SKILL.md), which sweeps it to merged and follows it into production.
 
 Done when the PR is open, non-draft, based correctly, linked to its issue, and the board — where there is one — reads review.
-
-## Guardrails
-
-- **A PR body is a summary, never a substitute.** The commits are the record that reaches the default branch; when the body is the only place something is explained, the explanation is in the wrong place.
-- **The suite report names a commit.** A report without a SHA reads as reassurance rather than evidence, and where CI does not run the suite it is the only evidence the PR has.
-- **The story's goal is the PR's scope.** Work you notice that the goal needs lands as a commit, and step 3 runs again on the new head. A **small fix** lands as a commit too, even when the goal does not need it. Anything larger goes under **Found in passing**, and the user settles it before the merge. A **sibling** of the defect the branch fixes goes in the body as an **open question**, for the user to answer before the merge ([Vocabulary](../router/VOCABULARY.md#sibling)).
 
 ## Settings
 

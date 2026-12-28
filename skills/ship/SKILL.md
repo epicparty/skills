@@ -49,7 +49,7 @@ Find the run whose `headSha` is your merge commit. A run against an older SHA is
 
 - **Deployed.** The run is green, and the **receipt** the setting names exists — a release tag, a release commit, a version the live app reports. The receipt is the evidence the deploy finished rather than merely started.
 - **Skipped.** The workflow decided nothing it ships changed, and skipped. That is the pipeline working. Report it as skipped, not as failed.
-- **Failed.** Read the failing job's log (`gh run view <run-id> --log-failed`). The fix is a normal PR through `/ep-implement` and `/ep-ship` again, never a hand-push to the default branch.
+- **Failed.** Read the failing job's log (`gh run view <run-id> --log-failed`). The fix is a normal PR through `/ep-implement` and `/ep-ship` again, never a hand-push to the default branch or a workflow re-run with edited inputs.
 
 Done when every triggered deploy has reached deployed, skipped, or failed, and you can say which.
 
@@ -100,22 +100,19 @@ Done when the issue is closed with the board — where there is one — on done,
 
 ## 4. Report
 
-Three sections, in this order. The message lands in a chat the user reads from the bottom up, so the last section is the first one they see. Evidence goes first and the ask goes last.
+Three sections, in this order: the user reads the chat from the bottom, so the ask goes last.
 
 **Details** — the evidence: findings and their dispositions, each deploy run, anything skipped and why, the commands you ran.
 
 **TL;DR** — five lines at most, one per thing that is true at the end: the issue, the PR and its merge commit, each deploy's outcome, the receipt now live, the state of the checkout. Where the **Releases** setting is set and not **None**, the merge waits for the next release: say so, and that `/ep-release` cuts it when the user judges the batch ready.
 
-**Your turn** — closes the message. The actions only a human can take, numbered, each naming the thing to do and where to do it. An item the **Ignored items** setting matches stays off the list, and **Details** names it as ignored. An item on the list means the run has not ended: § 3 kept the checkout and the session for its answer. When the list is empty, write **"Nothing — merged, deployed, and the checkout is clean."** and mean it. A user who cannot tell an empty list from a forgotten one has to go and check for themselves. Anything you are asking them to weigh is an item on this list, and reaching this section means it is already too late to be one — a report that says `Nothing` here and offers opinions up in the details is naming work the merge just made expensive.
+**Your turn** — closes the message. The actions only a human can take, numbered, each naming the thing to do and where to do it. An item the **Ignored items** setting matches stays off the list, and **Details** names it as ignored. An item on the list means the run has not ended: § 3 kept the checkout and the session for its answer. When the list is empty, write **"Nothing — merged, deployed, and the checkout is clean."** Anything you ask the user to weigh is an item here, never an opinion left in the details.
 
-What earns a line in the last two sections is what **changes what the user does next**. A check that went red and that you fixed changed nothing for them — that is detail. A deferred issue they now own, a failed deploy, a decision waiting on them, a dirty file you left untouched: those are theirs, and they go at the bottom where the eye lands first.
+The last two sections hold only what **changes what the user does next**: a deferred issue they now own, a failed deploy, a decision waiting on them, a dirty file you left untouched. A red check you fixed is detail.
 
 ## Guardrails
 
-- **The default branch is deployed by the pipeline.** A red deploy is fixed by a PR, never by pushing to the default branch or re-running a workflow with edited inputs.
-- **A green merge is not a green deploy.** The gate and the deploy are different runs against different things; walking away at merge is how a broken production build goes unnoticed until someone opens the app.
 - **The receipt is the proof.** No receipt means no completed deploy, whatever the run's colour suggested.
-- **Preserve work you did not write.** The clean slate is about *this* task's leftovers. Uncommitted changes you cannot account for get reported, never stashed, reset or checked out over.
 
 ## Settings
 

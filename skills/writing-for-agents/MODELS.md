@@ -1,6 +1,6 @@
 # Current models
 
-Checked 2026-12-16 against Claude Opus 5.5, Claude Fable 5.2 and Codex, from Anthropic's prompting guidance and Claude Code's memory docs. This is the one file here that dates: re-check it when the model or the agent you write for changes, and change the date.
+Checked 2026-12-28 against Claude Opus 5.6, Claude Fable 5.2 and Codex, from Anthropic's prompting guidance and Claude Code's memory docs. This is the one file here that dates: re-check it when the model or the agent you write for changes, and change the date.
 
 ## Contents
 
@@ -38,7 +38,7 @@ A line in a file no agent loads is not a rule. Before you edit a file, check tha
 **Claude Code** (from v2.1.277):
 
 - Reads `CLAUDE.md` and `CLAUDE.local.md` from the working directory and every folder above it, every turn.
-- Reads `AGENTS.md` only when no `CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it. A repository with a root `CLAUDE.md` has every `AGENTS.md` skipped, unless the `CLAUDE.md` imports it (`@AGENTS.md`) or is a symlink to it.
+- Reads `AGENTS.md` only when no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md` sits in the working directory or above it, unless the user's **Project instructions** setting (`/config`) says otherwise. A repository with a root `CLAUDE.md` has every `AGENTS.md` skipped, unless the `CLAUDE.md` imports it (`@AGENTS.md`) or is a symlink to it.
 - Loads a file in a subfolder only when the agent reads a file in that folder. A rule there does not bind work elsewhere.
 - Loads every `@import` every turn, the same as the file that imports it. An import moves text out of the file, not out of context.
 - Loads a skill's description every turn and its body only when the skill fires.

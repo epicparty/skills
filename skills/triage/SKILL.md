@@ -99,45 +99,33 @@ Done when one verdict is named, and each row above it has been ruled out in a se
 
 The report, and the note § 7 posts, name issues with the prefix the **Tracker** setting gives.
 
-One shape, every time, so a verdict reads the same on any story. Details first and the ask last, because the user reads the chat from the bottom. In this sample the project's prefix is `SHOP-`, its axes are `priority` and `type`, and its board has a `Status`:
+One shape, every time, so a verdict reads the same on any story. Details first and the ask last, because the user reads the chat from the bottom:
 
 ```md
-## [SHOP-184](…/issues/184) **"billing/invoices: retire the PDF export"**
+## [<issue>](<link>) **"<title>"**
 
-Filed 2026-06-02 by jdoe · open · Backlog · `priority:p2` `type:refactor`
-Blocked by — · Blocks SHOP-190 · PRs —
+Filed <date> by <author> · <open or closed> · <status> · <labels>
+Blocked by <issues> · Blocks <issues> · PRs <PRs>
 
-**Asks:** Shop Owners lose the legacy PDF export, and the invoice page's print view is the only printable invoice.
+**Asks:** <one sentence: who gets or loses what>
 
-### Premise — viable
-- Still true: `src/billing/export.ts:88` serves the legacy export today.
-- Not overtaken: SHOP-172 (closed) removed the export *button*, not the endpoint. No merged PR touches it.
-- Consistent: ADR 0009 names the print view as the invoice's one printable form.
+### Premise — <viable, or what broke it>
+- <each finding of § 2, with its citation>
 
 ### Decisions
 | Decision | Grade | Note |
-| --- | --- | --- |
-| Drop the stored PDFs in the same PR | thin | No reason given. Recommend a later stage of this story: removing live data lands after the code that stops reading it has deployed. |
-| A journey test covers the print view | held | Prior art named. |
-| What a Shop Owner with a bookmarked export link sees after the change | missing | No numbered story covers it. |
 
 ### Labels
 | Axis | Now | Proposed | Why |
-| --- | --- | --- | --- |
-| `priority` | `p2` | `p1` | SHOP-190 is `p1` and blocked on this. |
-| process | — | `ready-for-agent` | Once both answers are in the body, it passes the bar. |
-| `Status` | Backlog | Ready | Follows the process label. |
 
-### Verdict — Settle
-Close ruled out: the premise holds. Needs info and Split ruled out: nothing only the reporter knows, one goal. Grill ruled out: the two decisions stand alone.
+### Verdict — <verdict>
+<each row above it in § 5, ruled out in a sentence>
 
-1. **The bookmarked export link** — what does a Shop Owner who follows one see after the change?
-   ➡️ A redirect to that invoice's print view: ADR 0009 makes it the one printable form, and the bookmark still lands somewhere useful.
-2. **The stored PDFs** — are they deleted in this PR?
-   ➡️ No, in a later stage of this story: removing live data lands after the code that stops reading it has deployed.
+1. **<question>** — <what is undecided, and for whom>
+   ➡️ <your recommended answer, with its reason>
 
 ### Your turn
-1. Answer the two questions — I ask them one at a time, next — and I write the answers into the body, set the labels and status above, and post this note.
+1. <what you do on the user's word: ask the questions, write the answers into the body, set the labels and status above, post this note>
 2. Say **later** and I post this note with the questions, and add the discovery label until they are answered.
 ```
 
@@ -182,10 +170,8 @@ Done when the issue carries the labels, status, body and comment the verdict nam
 
 ## Guardrails
 
-- **Triage reads.** Every write to the issue waits for § 7 and the user's word. A verdict is a recommendation; the labels are theirs. A missing setting is the one earlier write: it is written when the user answers it.
+- **A missing setting is the one write before § 7**: it is written when the user answers it.
 - **Every row cites.** A premise finding names a path, an issue or an ADR. A label change names the neighbour or the rule that moved it. A grade with no note is an opinion.
-- **Ready is a real verdict.** A story with nothing left to decide gets a ready label, not a manufactured question. A grilling nobody needed costs the user an hour.
-- **Facts are yours, decisions are the user's.** A thin decision gets a recommendation beside it and stays open until they close it.
 - **Depth follows stakes.** A low-priority copy tweak earns a two-minute premise check; a story on a critical path earns every step in full. Say which you did.
 
 ## Settings

@@ -72,7 +72,7 @@ Read every card and move each one whose stage no longer matches what exists. Tak
 3. **Triage, Backlog or Ready**: the label table above.
 4. **Queued, or a draft in Ideas**: leave it. Both are the user's own moves.
 
-Never queue a story the user did not queue: a skill's only Queued writes are the return that step 2 makes and a story filed under **As you recommend**. Name every card you moved, from which stage to which, and why. A card moved in silence is a card the user can no longer trust.
+Name every card you moved, from which stage to which, and why. A card moved in silence is a card the user can no longer trust.
 
 ## GitHub Projects commands
 
