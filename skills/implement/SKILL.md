@@ -16,9 +16,9 @@ The story is the spec. Where it and your judgement disagree, the story wins unti
 
 Fetch the issue **and its comments** — the comments often carry decisions the body never got. The tracker is the **Tracker** setting when the settings home has one, or GitHub when `gh repo view` finds the repo. Where the work arrived with no issue, say so and build from what the conversation settled.
 
-Check this checkout before anything runs, the way `/ep-orchestrate`'s worker § 1 does — clean, at `origin/<default>` — on the default branch, or a fresh branch with no commits past it, or the story's own pushed branch when resuming a parked story — and set up for its kind per the **Checkout** setting where it is set. A checkout that fails is somebody's work: stop, name what fails, and change nothing. A worker `/ep-orchestrate` started has done this already.
+Then follow [`CLAIM.md`](./CLAIM.md) **before** cutting the branch: check this checkout and, with an issue, claim the story. A worker of `/ep-orchestrate` has done both already. A checkout that fails the check, or a lost race, stops you here.
 
-Then, with an issue, claim it the way `/ep-orchestrate`'s [worker § 2](../orchestrate/SKILL.md#2-claim-it) does — a claim comment read back, then the assignee and the Building stage — **before** cutting the branch: the claim comment is what holds the story against other workers. A worker that loses the race stops here, and one `/ep-orchestrate` started has claimed already. Without an issue there is nothing to claim. Run directly, the user's request is the go-ahead: claim the story from whatever stage it is in. Hold it to the Ready bar ([`STORIES.md`](../to-story/STORIES.md) `## Ready`) all the same — a gap is an **open question** you raise before building, not a reason to stop.
+Run directly, the user's request is the go-ahead: claim the story from whatever stage it is in. Hold it to the Ready bar ([`STORIES.md`](../to-story/STORIES.md) `## Ready`) all the same — a gap is an **open question** you raise before building, not a reason to stop.
 
 Done when you can state the outcome, the seams, and the test level the story named.
 
