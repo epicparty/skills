@@ -2,7 +2,7 @@
 
 <!-- upstream: mattpocock/skills skills/engineering/tdd/SKILL.md -->
 
-The red → green loop of [`/ep-implement` § 5](./SKILL.md#5-build-it-test-first), and what makes it produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle — consult them before and during the loop, not after.
+The red → green loop of [`/ep-implement` § 5](./SKILL.md#5-build-it-test-first). Every section applies on every cycle: read them before the loop, not after.
 
 ## What a good test is
 
@@ -18,9 +18,9 @@ A good test verifies behaviour through a public interface, reads like a specific
 
 A **seam** is the public boundary you test at: the interface where you observe behaviour without reaching inside. Tests live at the module's external seam, never against internals; a deep module's internal seams serve only its own tests ([`SEAMS.md`](../to-story/SEAMS.md#principles)).
 
-**Test only at agreed seams.** The story names them — [`/ep-to-story` § 3](../to-story/SKILL.md#3-settle-the-seams) put them to the user. A seam the story does not name is an **open question** before its first test is written: give each proposed seam a one-line note on what it catches and what it misses. Agreeing the seams up front is how testing effort lands on the critical paths and the complex logic instead of every edge case.
+**Test only at agreed seams.** The story names them — [`/ep-to-story` § 3](../to-story/SKILL.md#3-settle-the-seams) put them to the user. A seam the story does not name is an **open question** before its first test is written: give each proposed seam a one-line note on what it catches and what it misses.
 
-When the shape of the interface is itself in question — how deep the module is, where the seam belongs, what the interface should expose — [`SEAMS.md`](../to-story/SEAMS.md) holds the vocabulary: module, interface, depth, seam, adapter, leverage, locality.
+When the shape of the interface is itself in question, [`SEAMS.md`](../to-story/SEAMS.md) holds the vocabulary.
 
 ## Anti-patterns
 
@@ -32,7 +32,7 @@ When the shape of the interface is itself in question — how deep the module is
 - **Unpaired absence** — a test that asserts something never happens (no email sent, no row written, no error raised) passes just as well when the code under it never ran. Pair it with a sibling test where the same setup, one input changed, makes it happen: the pair proves the test can see the thing it says is absent.
 - **Matching the message** — an error asserted by its message text breaks on a reworded message and passes on the wrong error with similar words. Assert what callers branch on: the error's type, code or status, and the message only where a person reads it as the contract.
 - **Testing what has no logic** — a pure constant or a mapping with no logic is used, not tested: its test is a copy of it. Test the behaviour that uses it instead.
-- **Horizontal slicing** — writing all tests first, then all implementation. Bulk tests verify _imagined_ behaviour: they test the _shape_ of things rather than what the user sees, they go insensitive to real changes, and they commit to a test structure before the implementation is understood. Work in **vertical slices** instead — one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
+- **Horizontal slicing** — writing all tests first, then all implementation. Bulk tests verify _imagined_ behaviour, before the implementation is understood. Work in **vertical slices** instead — one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
 
 ## Rules of the loop
 

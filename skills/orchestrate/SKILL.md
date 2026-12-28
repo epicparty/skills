@@ -56,7 +56,7 @@ Done when the story is deployed and the checkout is clean, or deployed with its 
 
 ## Escalation
 
-Autonomy is the default and the bar to break it is high. Before asking anything, **exhaust the harness**: read the routed standard, read the neighbouring implementation, run the dry run, take the reversible path. A question you could have answered by looking costs a day of wall-clock and buys nothing.
+Autonomy is the default and the bar to break it is high. Before asking anything, **exhaust the harness**: read the routed standard, read the neighbouring implementation, run the dry run, take the reversible path.
 
 Two things earn a question, and each has exactly one surface.
 
@@ -85,11 +85,11 @@ Everything else about how the work is built you decide, do, and record in the PR
 
 **The branch is the parking place.** Commit what exists and push it, because work that lives only in a checkout is one reset from gone — `git stash` puts it exactly where the next reset destroys it. A worker started for one story then stops; under **In sequence**, the coordinator takes the next free story.
 
-A parked story is resumed by whichever worker next claims it, on the story's branch, at the stage its park comment records. Without a record — a worker that died rather than parked — a pushed branch with no PR rejoins at `/ep-implement`, which continues from the first step the branch has not finished, and an open PR rejoins at `/ep-ship`. Never at `/ep-to-pr` on a guess: a branch parked mid-build is not ready for review. Ten minutes or a week later costs the same, because the branch and the PR carry the state.
+A parked story is resumed by whichever worker next claims it, on the story's branch, at the stage its park comment records. Without a record — a worker that died rather than parked — a pushed branch with no PR rejoins at `/ep-implement`, which continues from the first step the branch has not finished, and an open PR rejoins at `/ep-ship`. Never at `/ep-to-pr` on a guess: a branch parked mid-build is not ready for review.
 
 ## Guardrails
 
-- **You never set the Ready signal on a story the user did not mark.** That gate is the user's, and a skill that queues its own work has removed the only control the gate exists to give. Two writes are the exceptions: the return in [`COORDINATOR.md` § 1](./COORDINATOR.md#1-reconcile-what-is-in-flight), of a story the user marked whose claim produced nothing, and a story filed under **As you recommend**, which is the user's mark ([Vocabulary](../router/VOCABULARY.md#as-you-recommend)).
+- **You never set the Ready signal on a story the user did not mark.** A skill that queues its own work has removed the only control the user has. Two writes are the exceptions: the return in [`COORDINATOR.md` § 1](./COORDINATOR.md#1-reconcile-what-is-in-flight), of a story the user marked whose claim produced nothing, and a story filed under **As you recommend**, which is the user's mark ([Vocabulary](../router/VOCABULARY.md#as-you-recommend)).
 
 ## Settings
 
@@ -109,7 +109,7 @@ Topic `delivery`. Question: *How do you mark a story you want started now?*
 | **A label** | The label's name, such as `agent-queue` | The project has no board |
 | **None** | — | Stories are named on the run, every time |
 
-The signal says **you want this started now**, which is intent. A ready label says the story is specified well enough to build, which is a property of the story. Keep them apart, so a story can be honestly ready and still not wanted yet: a ready label is never the signal. Only a human sets the signal — a skill sets it only on their explicit yes (`/ep-triage` offers it on a ready story), files a story under their **As you recommend**, or returns it ([Guardrails](#guardrails)) — and naming stories on the run skips it.
+The signal says **you want this started now**, which is intent. A ready label says the story is specified well enough to build, which is a property of the story. A ready label is never the signal. Only a human sets the signal — a skill sets it only on their explicit yes (`/ep-triage` offers it on a ready story), files a story under their **As you recommend**, or returns it ([Guardrails](#guardrails)) — and naming stories on the run skips it.
 
 ### Orchestration
 

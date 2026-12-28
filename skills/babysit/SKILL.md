@@ -12,7 +12,7 @@ A feature is finished when it is **merged**, not when it is written. This skill 
 
 One invocation is one **sweep**: get the work onto a PR, read that PR's state, give every open finding a disposition, push the fixes, then merge if the gate is clear. A sweep over a PR that gained nothing since the last one ends in a no-op report, so sweeps are cheap to repeat — by hand, or on a `/loop` tick.
 
-The PR lives on GitHub. Reach it with whatever this session has wired up — the `gh` CLI, GitHub MCP tools, whatever is available. The steps below name what to read and write, not which tool does it.
+The PR lives on GitHub. Reach it with whatever this session has: the `gh` CLI, GitHub MCP tools.
 
 ## 1. Pin the target
 
@@ -22,9 +22,9 @@ Done when you have the PR's number, or know the branch hasn't got one.
 
 ## 2. Open the PR, if the feature hasn't got one
 
-Skip this step when the PR already exists — which is the usual case, since a sweep is normally the second thing to happen to a branch.
+Skip this step when the PR already exists.
 
-Otherwise the branch needs a PR before there is anything to babysit. Opening one is its own job with its own rules — the title, the reviewer-facing body, the suite report, the board — and they live in [`/ep-to-pr`](../to-pr/SKILL.md). Read [its skill file](../to-pr/SKILL.md) and follow it, then come back with the PR number.
+Otherwise open one: read [`/ep-to-pr`](../to-pr/SKILL.md) and follow it, then come back with the PR number.
 
 Done when the PR exists and you have its number.
 
@@ -83,7 +83,7 @@ For each fixed finding, reply in its thread naming the commit that addressed it,
 gh api graphql -f query='mutation($id:ID!){ resolveReviewThread(input:{threadId:$id}){ thread { isResolved } } }' -F id=<thread-id>
 ```
 
-The thread is the reviewer's only window into what you did; a fix nobody is told about reads as an ignored comment, and that is how a PR stalls. Pushed-back and deferred threads stay unresolved — you replied, the reviewer decides.
+A fix nobody is told about reads as an ignored comment. Pushed-back and deferred threads stay unresolved — you replied, the reviewer decides.
 
 Done when every fixed finding has a reply and a resolved thread, and every other finding has a reply.
 

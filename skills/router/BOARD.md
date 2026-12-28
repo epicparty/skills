@@ -37,9 +37,9 @@ Up to **Ready**, read this table top-down and take the **first** row that matche
 | A ready label | Ready |
 | Every axis set | Backlog |
 
-The triage label outranks a priority deliberately. The two co-occur on real issues: a priority applied at filing time is a guess, and the triage label says a maintainer has still not evaluated the issue. Whoever triages drops it, and only then does the backlog row take effect.
+The triage label outranks a priority deliberately: a priority applied at filing time is a guess, and the triage label says nobody has evaluated the issue yet. Whoever triages drops it.
 
-**Queued is intent; a ready label is a property.** A ready label says the story is specified well enough to build. Queued says the user wants it started now. Keeping them apart is what lets a story be honestly ready and still not be started.
+**Queued is intent; a ready label is a property.** A ready label says the story is specified well enough to build; Queued says the user wants it started now.
 
 ## Rules
 
@@ -47,10 +47,10 @@ The triage label outranks a priority deliberately. The two co-occur on real issu
 - **When creating an issue, leave the status alone.** The automation adds the item asynchronously, so anything set in the same breath as the create races it and silently does nothing. Get the labels right instead; the board catches up on its own.
 - **When filing an idea, create a draft on the board, never an issue.** A draft is the one item you add by hand, because no automation can. An add automation may still write Triage on it, asynchronously, so the script sets Ideas and re-reads until it holds.
 - **When labels move an issue along**, set the new stage in the same pass. By then the item exists.
-- **Only the user queues a story.** No skill puts an issue in Queued that the user did not put there. A user's explicit yes to a skill's offer — `/ep-triage` offers it on a ready story — is the user queuing it. An agent that queues its own work has removed the control the gate exists to give. A skill writes Queued in two cases only, the Ready signal writes `/ep-orchestrate` [Guardrails](../orchestrate/SKILL.md#guardrails) lists: the **return** of a story the user queued, whose claim produced no branch and no PR, once its worker is gone ([`COORDINATOR.md` § 1](../orchestrate/COORDINATOR.md#1-reconcile-what-is-in-flight)) — the user wanted it started, and a worker that died does not cancel that — and a story filed under **As you recommend**, which is the user's mark.
+- **Only the user queues a story.** No skill puts an issue in Queued that the user did not put there. A user's explicit yes to a skill's offer — `/ep-triage` offers it on a ready story — is the user queuing it. An agent that queues its own work has removed the control the gate exists to give. A skill writes Queued in two cases only, the Ready signal writes `/ep-orchestrate` [Guardrails](../orchestrate/SKILL.md#guardrails) lists: the **return** of a story the user queued, whose claim produced no branch and no PR, once its worker is gone ([`COORDINATOR.md` § 1](../orchestrate/COORDINATOR.md#1-reconcile-what-is-in-flight)) and a story filed under **As you recommend**, which is the user's mark.
 - **A claim is a comment, not a status.** A status records no owner, and two workers can both write Building and both read it back. The lock is the claim comment of `/ep-implement`'s [`CLAIM.md`](../implement/CLAIM.md#2-claim-the-story), posted and read back before the branch is cut; Building is written once that claim is won, and only shows it.
-- **Review when the PR opens**, not after CI goes green: Review covers "PR open, awaiting CI and review", so an amber build belongs there too. The write may agree with an automation that already made it; it costs one call and covers a PR opened without a link.
-- **Shipping immediately *before* the merge**, not after. The merge closes the issue, and a close automation then writes Done; a later Shipping write would land on top of Done and stick, because that trigger is spent. Writing first costs nothing and cannot collide.
+- **Review when the PR opens**, not after CI goes green: Review covers "PR open, awaiting CI and review", so an amber build belongs there too. The write covers a PR opened without a link, which no automation sees.
+- **Shipping immediately *before* the merge**, not after. The merge closes the issue, and a close automation then writes Done; a later Shipping write would land on top of Done and stick, because that trigger is spent.
 - **Never set Done by hand**, except when reconciling: moving an issue you have just read as **closed** confirms rather than asserts, and a card closed before the board's automation existed, or written over afterwards, has no other way back to Done. Setting Done on anything else only masks whether the issue actually closed.
 - **Done means closed, not shipped.** A close automation fires on any close, including *not planned*. The merged PR is what says the work landed.
 - **Never hardcode the project, field or option ids.** They are regenerated whenever the board is recreated, so resolve them every time.
@@ -72,7 +72,7 @@ Read every card and move each one whose stage no longer matches what exists. Tak
 3. **Triage, Backlog or Ready**: the label table above.
 4. **Queued, or a draft in Ideas**: leave it. Both are the user's own moves.
 
-Name every card you moved, from which stage to which, and why. A card moved in silence is a card the user can no longer trust.
+Name every card you moved, from which stage to which, and why.
 
 ## GitHub Projects commands
 
